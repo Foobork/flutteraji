@@ -32,7 +32,6 @@ struct Engine {
 
     Engine() : mcts(42) {
         board.reset();
-        mcts.setNNUE(&nnue);
     }
 };
 
@@ -100,7 +99,12 @@ int engine_is_game_over(void* engine) {
 
 int engine_load_nnue(void* engine, const char* path) {
     auto* e = asEngine(engine);
-    return e->nnue.load(std::string(path)) ? 1 : 0;
+    bool ok = e->nnue.load(std::string(path));
+    if (ok) {
+        e->board.nnue_acc.zero();
+        e->mcts.setNNUE(&e->nnue);
+    }
+    return ok ? 1 : 0;
 }
 
 // ============================================================
@@ -231,7 +235,7 @@ int engine_apply_move(void* engine, const char* moveStr) {
     }
     if (!found) return 0;
 
-    e->board.makeMove(move, &e->nnue);
+    e->board.makeMove(move, e->nnue.loaded ? &e->nnue : nullptr);
     // Invalidate cached results
     memset(e->evalScores, 0, sizeof(e->evalScores));
     strncpy(e->bestMoveStr, "resign", sizeof(e->bestMoveStr));

@@ -219,6 +219,7 @@ int Board::generateMoves(Move* moves) const {
 // ============================================================
 void Board::makeMove(const Move& move, const NNUEModel* nnue) {
     if (undoCount >= 1024) return; // Safety check
+    if (nnue && !nnue->loaded) nnue = nullptr;
 
     UndoInfo& undo = undoStack[undoCount++];
     undo.move = move;
@@ -348,6 +349,7 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
 // ============================================
 void Board::unmakeMove(const NNUEModel* nnue) {
     if (undoCount <= 0) return;
+    if (nnue && !nnue->loaded) nnue = nullptr;
     UndoInfo& undo = undoStack[--undoCount];
 
     // NNUE: Remove the moved piece from its final location
