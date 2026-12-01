@@ -23,6 +23,9 @@ struct Engine {
     Board board;
     MCTS  mcts;
     NNUEModel nnue;
+    std::unique_ptr<Node> searchRoot;
+    uint64_t rootHash = 0;
+    int rootPoints[4] = {0, 0, 0, 0};
 
     // Cached results from last search/eval
     float  evalScores[4]  = {0.f, 0.f, 0.f, 0.f};
@@ -32,6 +35,19 @@ struct Engine {
 
     Engine() : mcts(42) {
         board.reset();
+        resetTree();
+    }
+
+    void resetTree() {
+        searchRoot = std::make_unique<Node>();
+        rootHash = board.computePositionHash();
+        memcpy(rootPoints, board.points, sizeof(rootPoints));
+    }
+
+    bool treeMatchesBoard() const {
+        return searchRoot &&
+               rootHash == board.computePositionHash() &&
+               memcmp(rootPoints, board.points, sizeof(rootPoints)) == 0;
     }
 };
 
@@ -78,6 +94,7 @@ int engine_set_position(void* engine, const char* fen) {
     auto* e = asEngine(engine);
     bool ok = e->board.load(std::string(fen));
     if (ok) {
+        e->resetTree();
         // Reset cached results
         memset(e->evalScores, 0, sizeof(e->evalScores));
         strncpy(e->bestMoveStr, "resign", sizeof(e->bestMoveStr));
@@ -103,6 +120,7 @@ int engine_load_nnue(void* engine, const char* path) {
     if (ok) {
         e->board.nnue_acc.zero();
         e->mcts.setNNUE(&e->nnue);
+        e->resetTree();
     }
     return ok ? 1 : 0;
 }
@@ -114,7 +132,10 @@ void engine_search(void* engine, int iterations) {
     auto* e = asEngine(engine);
     if (e->board.turn == GAME_OVER) return;
 
-    Node root;
+    if (!e->treeMatchesBoard()) {
+        e->resetTree();
+    }
+    Node& root = *e->searchRoot;
     e->mcts.search(root, e->board, iterations);
 
     // Cache best move
@@ -235,7 +256,15 @@ int engine_apply_move(void* engine, const char* moveStr) {
     }
     if (!found) return 0;
 
+    bool canReuse = e->treeMatchesBoard();
     e->board.makeMove(move, e->nnue.loaded ? &e->nnue : nullptr);
+    if (canReuse && e->board.turn != GAME_OVER) {
+        e->searchRoot = MCTS::advanceRoot(std::move(e->searchRoot), move);
+        e->rootHash = e->board.computePositionHash();
+        memcpy(e->rootPoints, e->board.points, sizeof(e->rootPoints));
+    } else {
+        e->resetTree();
+    }
     // Invalidate cached results
     memset(e->evalScores, 0, sizeof(e->evalScores));
     strncpy(e->bestMoveStr, "resign", sizeof(e->bestMoveStr));

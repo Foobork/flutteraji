@@ -27,7 +27,6 @@ class _MCTSNode {
 class ChaturajiEngineDart implements ChaturajiEngine {
   final Board _board = Board();
   final NNUEModel _nnue = NNUEModel();
-  final Random _rng = Random(42);
 
   List<double> _evalScores = [0.0, 0.0, 0.0, 0.0];
   String _bestMoveStr = "resign";
@@ -159,17 +158,61 @@ class ChaturajiEngineDart implements ChaturajiEngine {
     return max(0.001, score);
   }
 
+  static bool _canClaimWin(Board board) {
+    if (board.turn == gameOver || board.liveColors.length != 2) return false;
+    final me = board.turn;
+    int? opp;
+    for (final c in board.liveColors) {
+      if (c != me) {
+        opp = c;
+        break;
+      }
+    }
+    if (opp == null) return false;
+
+    int standingDeadKings = 0;
+    for (int i = squaresA8; i <= squaresH1; i++) {
+      if ((i & 0x88) != 0) {
+        i += 7;
+        continue;
+      }
+      if ((board.board[i] & (dead | pieceMask)) == (dead | king)) {
+        standingDeadKings++;
+      }
+    }
+
+    final myPts = board.points[me];
+    final oppFinalPts = board.points[opp] + 3 * (standingDeadKings + 1);
+    if (myPts <= oppFinalPts) return false;
+    for (int c = 0; c < 4; c++) {
+      if (c != me && c != opp && myPts <= board.points[c]) return false;
+    }
+    return true;
+  }
+
   void _simulate(_MCTSNode root, Board board) {
     _MCTSNode node = root;
-    while (node.expanded && board.turn != gameOver && node.children.isNotEmpty) {
+    int depth = 0;
+    while (node.expanded &&
+        board.turn != gameOver &&
+        node.children.isNotEmpty &&
+        depth < 200) {
       node = _selectChild(node, board.turn);
       if (node.move != null) {
         board.makeMove(node.move!);
       }
+      depth++;
     }
 
     if (board.turn != gameOver && !node.expanded) {
-      final legalMoves = board.generateMoves();
+      final rawMoves = board.generateMoves();
+      final List<Move> legalMoves;
+      if (_canClaimWin(board)) {
+        legalMoves = [resignMove];
+      } else {
+        final nonResign = rawMoves.where((m) => m != resignMove).toList();
+        legalMoves = nonResign.isNotEmpty ? nonResign : rawMoves;
+      }
       if (legalMoves.isNotEmpty) {
         double scoreSum = 0.0;
         final scores = <double>[];
@@ -192,13 +235,6 @@ class ChaturajiEngineDart implements ChaturajiEngine {
         node.children.sort((a, b) => b.prior.compareTo(a.prior));
       }
       node.expanded = true;
-
-      if (node.children.isNotEmpty) {
-        node = node.children.first;
-        if (node.move != null) {
-          board.makeMove(node.move!);
-        }
-      }
     }
 
     // Evaluation
@@ -240,16 +276,16 @@ class ChaturajiEngineDart implements ChaturajiEngine {
       sumN += child.visitCount;
     }
     final sqrtSumN = sqrt(max(1.0, sumN));
+    final parentQ =
+        parent.visitCount > 0 ? parent.qSum[turn] / parent.visitCount : 3.0;
+    final fpuQ = max(0.0, parentQ - 1.2);
 
     for (final child in parent.children) {
-      double puct;
-      if (child.visitCount == 0) {
-        puct = 10000.0 + (child.prior * 1000.0) + (_rng.nextDouble() * 0.01);
-      } else {
-        final double q = child.qSum[turn] / child.visitCount;
-        final double u = 12.0 * child.prior * (sqrtSumN / (1.0 + child.visitCount));
-        puct = q + u;
-      }
+      final double q =
+          child.visitCount > 0 ? child.qSum[turn] / child.visitCount : fpuQ;
+      final double u =
+          8.0 * child.prior * (sqrtSumN / (1.0 + child.visitCount));
+      final double puct = q + u;
       if (puct > bestPuct) {
         bestPuct = puct;
         best = child;

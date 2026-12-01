@@ -125,17 +125,69 @@ inline double scoreMove(const Board& board, const Move& move) {
 }
 
 // ============================================================
+// 2-Player Claim Win Check
+// ============================================================
+// Returns true iff exactly 2 players are active and the side to move strictly
+// guarantees outright 1st place by resigning right now (giving the sole
+// survivor +3 for every standing dead king plus +3 for the resigner's king).
+inline bool canClaimWin(const Board& board) {
+    if (board.turn == GAME_OVER || board.popCount() != 2) return false;
+
+    int me = board.turn;
+    int opp = -1;
+    for (int c = 0; c < 4; c++) {
+        if (c != me && board.isColorLive(c)) {
+            opp = c;
+            break;
+        }
+    }
+    if (opp == -1) return false;
+
+    int standingDeadKings = 0;
+    for (int i = SQ_A8; i <= SQ_H1; i++) {
+        if ((i & 0x88) != 0) { i += 7; continue; }
+        if ((board.board[i] & (DEAD | PIECE_MASK)) == (DEAD | KING)) {
+            standingDeadKings++;
+        }
+    }
+
+    int myPts = board.points[me];
+    int oppFinalPts = board.points[opp] + 3 * (standingDeadKings + 1);
+    if (myPts <= oppFinalPts) return false;
+
+    for (int c = 0; c < 4; c++) {
+        if (c != me && c != opp && myPts <= board.points[c]) return false;
+    }
+    return true;
+}
+
+// ============================================================
 // MCTS
 // ============================================================
 class MCTS {
 public:
-    static constexpr double UCT_C = 12.0;      // exploration constant (matches Dart)
-    static constexpr double UNVISITED_BONUS = 1e4;
+    static constexpr double UCT_C         = 8.0;  // exploration constant on 0..6 rank-point scale
+    static constexpr double FPU_REDUCTION = 1.2;  // First Play Urgency penalty (20% of 0..6 scale)
+    static constexpr int    MAX_DESCENT   = 200;
 
-    explicit MCTS(unsigned seed = 42, NNUEModel* model = nullptr) 
+    explicit MCTS(unsigned seed = 42, NNUEModel* model = nullptr)
         : rng_(seed), nnueModel_(model) {}
 
     void setNNUE(NNUEModel* model) { nnueModel_ = model; }
+
+    // Advance root to the child matching `move`, preserving its explored subtree.
+    // Returns a fresh root if `move` was not in the tree or wasn't expanded.
+    static std::unique_ptr<Node> advanceRoot(std::unique_ptr<Node> root, const Move& move) {
+        if (!root || !root->expanded) return std::make_unique<Node>();
+        for (auto& child : root->children) {
+            if (child->move == move && child->expanded) {
+                child->parent = nullptr;
+                child->move = RESIGN_MOVE;
+                return std::move(child);
+            }
+        }
+        return std::make_unique<Node>();
+    }
 
     // Run `iterations` MCTS simulations from rootBoard.
     // Caller owns the root node.
@@ -148,7 +200,7 @@ public:
         }
     }
 
-    // Best move at root: most visited child
+    // Best move at root: most visited child (ties broken by highest prior)
     Move bestMove(const Node& root) const {
         const Node* best = nullptr;
         for (const auto& child : root.children) {
@@ -163,30 +215,53 @@ private:
     NNUEModel*   nnueModel_;
 
     void simulate(Node& root, Board& board) {
-        // ---- 1. Selection: walk down fully-expanded nodes using PUCT ----
+        // ---- 1. Selection: walk down expanded nodes using PUCT + FPU ----
         Node* node = &root;
-        while (node->expanded && board.turn != GAME_OVER) {
+        int depth = 0;
+        while (node->expanded && !node->children.empty() &&
+               board.turn != GAME_OVER && depth < MAX_DESCENT) {
             node = selectChild(node, board.turn);
             board.makeMove(node->move, nnueModel_);
+            depth++;
         }
 
-        // ---- 2. Expansion: add all children of a non-terminal node ----
+        // ---- 2. Expansion: add children of an unexpanded non-terminal leaf ----
         if (board.turn != GAME_OVER && !node->expanded) {
             Move moves[MAX_MOVES];
-            int count = board.generateMoves(moves);
+            int rawCount = board.generateMoves(moves);
+
+            // Filter out premature RESIGN_MOVE unless 2-player Claim Win holds
+            // (or no non-resign moves exist).
+            const bool claimWin = canClaimWin(board);
+            Move filtered[MAX_MOVES];
+            int count = 0;
+            if (claimWin) {
+                // Claiming an outright 1st-place win dominates all other moves
+                filtered[count++] = RESIGN_MOVE;
+            } else {
+                for (int i = 0; i < rawCount; i++) {
+                    if (moves[i] != RESIGN_MOVE) {
+                        filtered[count++] = moves[i];
+                    }
+                }
+                if (count == 0 && rawCount > 0) {
+                    filtered[count++] = RESIGN_MOVE;
+                }
+            }
+
             if (count > 0) {
                 node->children.reserve(count);
                 std::vector<double> scores(count);
                 double scoreSum = 0.0;
                 for (int i = 0; i < count; i++) {
-                    scores[i] = scoreMove(board, moves[i]);
+                    scores[i] = scoreMove(board, filtered[i]);
                     scoreSum += scores[i];
                 }
                 if (scoreSum <= 0.0) scoreSum = 1.0;
 
                 for (int i = 0; i < count; i++) {
                     double normalizedPrior = scores[i] / scoreSum;
-                    auto child = std::make_unique<Node>(moves[i], node, normalizedPrior);
+                    auto child = std::make_unique<Node>(filtered[i], node, normalizedPrior);
                     node->children.push_back(std::move(child));
                 }
 
@@ -197,12 +272,6 @@ private:
                     });
             }
             node->expanded = true;
-
-            // Pick highest tactical prior child to evaluate first
-            if (!node->children.empty()) {
-                node = node->children[0].get();
-                board.makeMove(node->move, nnueModel_);
-            }
         }
 
         // ---- 3. Evaluation (AlphaZero-style leaf eval, no rollout) ----
@@ -236,7 +305,7 @@ private:
         }
     }
 
-    // PUCT child selection — balances exploitation with tactical prior exploration
+    // PUCT child selection with First Play Urgency (FPU)
     Node* selectChild(Node* node, int turn) const {
         double bestVal = -1e18;
         Node* bestChild = nullptr;
@@ -246,18 +315,15 @@ private:
             sumN += child->visitCount;
         }
         double sqrtSumN = std::sqrt(std::max(1.0, sumN));
+        double parentQ = (node->visitCount > 0) ? (node->qSum[turn] / node->visitCount) : 3.0;
+        double fpuQ = std::max(0.0, parentQ - FPU_REDUCTION);
 
         for (const auto& child : node->children) {
-            double val;
-            if (child->visitCount == 0) {
-                val = UNVISITED_BONUS + (child->prior * 1000.0) +
-                      std::uniform_real_distribution<double>(0.0, 0.01)(
-                          const_cast<std::mt19937&>(rng_));
-            } else {
-                double exploit = child->qSum[turn] / child->visitCount;
-                double explore = UCT_C * child->prior * (sqrtSumN / (1.0 + child->visitCount));
-                val = exploit + explore;
-            }
+            double exploit = (child->visitCount > 0)
+                ? (child->qSum[turn] / child->visitCount)
+                : fpuQ;
+            double explore = UCT_C * child->prior * (sqrtSumN / (1.0 + child->visitCount));
+            double val = exploit + explore;
             if (val > bestVal) {
                 bestVal = val;
                 bestChild = child.get();

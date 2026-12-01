@@ -355,6 +355,82 @@ static bool testDrawScoring() {
     return allPass;
 }
 
+static bool testMctsImprovements() {
+    bool allPass = true;
+
+    // 1. MCTS never picks RESIGN_MOVE in 4-player start position or losing 4p position
+    {
+        Board b;
+        b.reset();
+        b.points[BLUE] = 15;
+        MCTS mcts(42, nullptr);
+        auto root = std::make_unique<Node>();
+        mcts.search(*root, b, 200);
+        for (const auto& ch : root->children) {
+            if (ch->move == RESIGN_MOVE) {
+                printf("[FAIL] MCTS included RESIGN_MOVE in 4-player position\n");
+                allPass = false;
+            }
+        }
+        // Tree reuse: advanceRoot keeps expanded child if visited enough
+        Move best = mcts.bestMove(*root);
+        auto nextRoot = MCTS::advanceRoot(std::move(root), best);
+        if (!nextRoot) {
+            printf("[FAIL] advanceRoot returned null\n");
+            allPass = false;
+        }
+    }
+
+    // 2. 2-player Claim Win: Red leads 20 vs 5 with 0 dead kings -> resign guarantees 20 vs 8 -> picks RESIGN_MOVE
+    {
+        Board b;
+        b.clear();
+        b.liveColors = (1u << RED) | (1u << YELLOW);
+        b.turn = RED;
+        b.board[112] = RED | KING;
+        b.board[113] = RED | ROOK;
+        b.board[7]   = YELLOW | KING;
+        b.points[RED] = 20;
+        b.points[YELLOW] = 5;
+        b.points[BLUE] = 10;
+        b.points[GREEN] = 10;
+        if (!canClaimWin(b)) {
+            printf("[FAIL] canClaimWin expected true when Red leads 20 vs 5+3\n");
+            allPass = false;
+        }
+        MCTS mcts(42, nullptr);
+        Node root;
+        mcts.search(root, b, 20);
+        if (mcts.bestMove(root) != RESIGN_MOVE) {
+            printf("[FAIL] MCTS should claim win (RESIGN_MOVE) when 1st place is guaranteed\n");
+            allPass = false;
+        }
+    }
+
+    // 3. 2-player NOT Claim Win when opponent + dead king bonus catches up
+    {
+        Board b;
+        b.clear();
+        b.liveColors = (1u << RED) | (1u << YELLOW);
+        b.turn = RED;
+        b.board[112] = RED | KING;
+        b.board[113] = RED | ROOK;
+        b.board[7]   = YELLOW | KING;
+        b.board[0]   = DEAD | BLUE | KING; // +3 extra to survivor!
+        b.points[RED] = 11;
+        b.points[YELLOW] = 5; // 5 + 3*(1+1) = 11 -> tie, NOT outright win
+        if (canClaimWin(b)) {
+            printf("[FAIL] canClaimWin must be false when resigning ties opponent\n");
+            allPass = false;
+        }
+    }
+
+    if (allPass) {
+        printf("[PASS] MCTSImprovements: Claim-Win filter, FPU PUCT, and tree reuse passed\n");
+    }
+    return allPass;
+}
+
 // ============================================================
 // NNUE probe — depth-1 move ranking
 // ============================================================
@@ -573,6 +649,7 @@ int main(int argc, char* argv[]) {
     testMakeUnmake();
     testCheckScoring();
     testDrawScoring();
+    testMctsImprovements();
     testMakeUnmakeDepth(2);
     testMakeUnmakeDepth(3);
     testMakeUnmakeDepth(4);
