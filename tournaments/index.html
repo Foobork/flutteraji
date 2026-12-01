@@ -534,6 +534,56 @@
     z-index: 99;
   }
   .toast.show { opacity: 1; }
+
+  .engine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .engine-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .engine-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .engine-card h3 {
+    margin: 0;
+    font-size: 0.98rem;
+  }
+  .engine-lang {
+    font-size: 0.74rem;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .engine-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: #c9d1d9;
+  }
+  .engine-card .repo-link {
+    font-size: 0.82rem;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .memo-note {
+    margin: 0 0 12px 0;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
@@ -564,6 +614,7 @@
       <button class="pill active" id="tabGames" onclick="setView('games')">Game Replay</button>
       <button class="pill" id="tabStandings" onclick="setView('standings')">Standings &amp; H2H</button>
       <button class="pill" id="tabIndex" onclick="setView('index')">All 48 Games</button>
+      <button class="pill" id="tabEngines" onclick="setView('engines')">Engines &amp; Memo</button>
     </div>
   </div>
 
@@ -650,6 +701,14 @@
           <button class="ctrl" id="btnCopyFen">Copy FEN</button>
         </div>
       </div>
+
+      <div class="card" id="replayEnginesCard">
+        <div class="card-title">
+          <span>Competing Engines</span>
+          <a href="#" onclick="setView('engines'); return false;" style="font-size:0.8rem;font-weight:400;">Full memo &rarr;</a>
+        </div>
+        <div id="replayEnginesList" style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem;"></div>
+      </div>
     </div>
   </div>
 
@@ -665,11 +724,17 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-bottom:16px;">
       <div class="card-title">Head-to-Head Pairwise Score (Row vs Column)</div>
       <div style="overflow-x:auto;">
         <table class="data-table" id="h2hTable"></table>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Competing Engines &amp; Format Memo</div>
+      <p class="memo-note" id="standingsMemoNote"></p>
+      <div class="engine-grid" id="standingsEngineGrid"></div>
     </div>
   </div>
 
@@ -683,6 +748,15 @@
       <div style="overflow-x:auto;">
         <table class="data-table" id="indexTable"></table>
       </div>
+    </div>
+  </div>
+
+  <!-- ENGINES & MEMO VIEW -->
+  <div id="viewEngines" class="hidden">
+    <div class="card">
+      <div class="card-title">Competing Engines &amp; Tournament Memo</div>
+      <p class="memo-note" id="enginesMemoNote"></p>
+      <div class="engine-grid" id="enginesGrid"></div>
     </div>
   </div>
 </div>
@@ -1168,8 +1242,48 @@
     }
   }
 
+  function renderEngineMemo() {
+    const enginesMeta = (currentTournamentMeta && currentTournamentMeta.engines) || {};
+    const notes = (currentTournamentMeta && currentTournamentMeta.notes) || "";
+    const rankedNames = tournamentData
+      ? Object.entries(tournamentData.summary)
+          .sort((a, b) => b[1].ffa_pairwise - a[1].ffa_pairwise)
+          .map(([n]) => n)
+      : Object.keys(enginesMeta);
+
+    const cardsHtml = rankedNames.map((name, idx) => {
+      const info = enginesMeta[name] || {};
+      const repoHtml = info.repo
+        ? `<div class="repo-link">Project: <a href="${info.repo}" target="_blank" rel="noopener">${info.repoLabel || info.repo} &nearr;</a></div>`
+        : "";
+      return `
+        <div class="engine-card">
+          <div class="engine-card-head">
+            <h3>#${idx + 1} ${name}</h3>
+            ${info.lang ? `<span class="engine-lang">${info.lang}</span>` : ""}
+          </div>
+          <p>${info.summary || ""}</p>
+          ${repoHtml}
+        </div>`;
+    }).join("");
+
+    $("enginesMemoNote").textContent = notes;
+    $("standingsMemoNote").textContent = notes;
+    $("enginesGrid").innerHTML = cardsHtml;
+    $("standingsEngineGrid").innerHTML = cardsHtml;
+
+    $("replayEnginesList").innerHTML = rankedNames.map(name => {
+      const info = enginesMeta[name] || {};
+      const link = info.repo
+        ? `<a href="${info.repo}" target="_blank" rel="noopener"><strong>${name}</strong></a>`
+        : `<strong>${name}</strong>`;
+      return `<div>${link}${info.lang ? ` <span style="color:var(--muted);">(${info.lang})</span>` : ""}: <span style="color:#c9d1d9;">${info.summary || ""}</span></div>`;
+    }).join("");
+  }
+
   function renderStandingsAndIndex() {
     const d = tournamentData;
+    const enginesMeta = (currentTournamentMeta && currentTournamentMeta.engines) || {};
     const ranked = Object.entries(d.summary).sort((a, b) => b[1].ffa_pairwise - a[1].ffa_pairwise);
     $("standingsMeta").textContent = `${d.games.length} games · ${d.config.time_ms} ms/move · seed ${d.config.seed}`;
 
@@ -1179,18 +1293,26 @@
         <th>Avg Raw Pts</th><th>1st / 2nd / 3rd / 4th</th><th>Avg Sims / Move</th><th>Resigns</th>
       </tr></thead>
       <tbody>
-        ${ranked.map(([name, s], i) => `
+        ${ranked.map(([name, s], i) => {
+          const info = enginesMeta[name];
+          const nameCell = info && info.repo
+            ? `<a href="${info.repo}" target="_blank" rel="noopener"><strong>${name}</strong></a>`
+            : `<strong>${name}</strong>`;
+          return `
           <tr>
             <td><strong>#${i + 1}</strong></td>
-            <td><strong>${name}</strong></td>
+            <td>${nameCell}</td>
             <td>${s.ffa_pairwise.toFixed(3)} &plusmn; ${s.ffa_2se.toFixed(3)}</td>
             <td>${s.rank_points_mean.toFixed(2)}</td>
             <td>${s.raw_points_mean.toFixed(2)}</td>
             <td>${s.placements.map(x => x.toFixed(1)).join(" / ")}</td>
             <td>${Math.round(s.avg_units_per_move).toLocaleString()} (${s.avg_ms_per_move.toFixed(1)}ms)</td>
             <td>${s.resigns}</td>
-          </tr>`).join("")}
+          </tr>`;
+        }).join("")}
       </tbody>`;
+
+    renderEngineMemo();
 
     const names = ranked.map(([n]) => n);
     $("h2hTable").innerHTML = `
@@ -1228,9 +1350,11 @@
     $("viewGames").classList.toggle("hidden", view !== "games");
     $("viewStandings").classList.toggle("hidden", view !== "standings");
     $("viewIndex").classList.toggle("hidden", view !== "index");
+    $("viewEngines").classList.toggle("hidden", view !== "engines");
     $("tabGames").classList.toggle("active", view === "games");
     $("tabStandings").classList.toggle("active", view === "standings");
     $("tabIndex").classList.toggle("active", view === "index");
+    $("tabEngines").classList.toggle("active", view === "engines");
     if (view !== "games") stopPlay();
   };
 

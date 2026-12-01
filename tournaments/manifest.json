@@ -8,7 +8,34 @@
       "json": "2026-12-02_4way_150ms/tournament.json",
       "pgn4": "2026-12-02_4way_150ms/tournament.pgn4",
       "graph": "2026-12-02_4way_150ms/tournament_graph.txt",
-      "readme": "2026-12-02_4way_150ms/README.md"
+      "readme": "2026-12-02_4way_150ms/README.md",
+      "notes": "All four engines competed single-threaded on the same CPU at 150 ms/move across 48 balanced games (6 cyclic neighbor orders x 4 seat rotations x 2 rounds) from shared 4-ply non-king development openings, refereed by Flutteraji's C++ rules engine (6/4/2/0 rank points, double/triple check bonuses, threefold-repetition draw +2 survivor bonus, standing dead-king splits).",
+      "engines": {
+        "Flutteraji": {
+          "repo": "https://github.com/Foobork/flutteraji",
+          "repoLabel": "Foobork/flutteraji",
+          "lang": "C++ (AVX2) / Flutter",
+          "summary": "FPU-PUCT MCTS with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 10 Dual-Head NNUE v2 (1408->256->64 value + factorized from/piece-to/tactical PolicyNet, ~404k params, trained on 8,000 cloud self-play games)."
+        },
+        "chaturaji-engine": {
+          "repo": "https://github.com/manfredmirsch/chaturaji-engine",
+          "repoLabel": "manfredmirsch/chaturaji-engine",
+          "lang": "Rust (release + LTO)",
+          "summary": "FPU-PUCT MCTS with subtree reuse, an embedded learned PolicyNet, and a 7.2M-step self-play NNUE (weights from the nnue-state release, commit ee10a25)."
+        },
+        "Chaturaj-Greedy": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python",
+          "summary": "Paranoid alpha-beta search with a hand-crafted material and threat evaluation heuristic from the Chaturaj project (commit 2a2194a)."
+        },
+        "Chaturaj-MLP": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python / PyTorch",
+          "summary": "AlphaZero-style PUCT MCTS paired with Chaturaj's 3M-parameter PyTorch MLP (BEST_taran0915_model.pt), running single-threaded on CPU."
+        }
+      }
     }
   ]
 }

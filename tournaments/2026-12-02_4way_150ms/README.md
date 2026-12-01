@@ -10,6 +10,15 @@
   - [`tournament.json`](tournament.json) — complete per-ply JSON (moves, running scores, sims/nodes, wall-clock ms, FENs)
   - [`tournament_graph.txt`](tournament_graph.txt) — native analysis graph importable directly into [Flutteraji (WebAssembly or Desktop)](https://foobork.github.io/flutteraji/)
 
+## Competing Engines
+
+| Engine | Project | Language | Architecture & Configuration |
+|---|---|---|---|
+| **chaturaji-engine** | [manfredmirsch/chaturaji-engine](https://github.com/manfredmirsch/chaturaji-engine) | Rust (`release` + LTO) | FPU-PUCT MCTS with subtree reuse, embedded learned `PolicyNet`, and 7.2M-step self-play NNUE (`nnue-state` release weights, commit `ee10a25`). |
+| **Flutteraji** | [Foobork/flutteraji](https://github.com/Foobork/flutteraji) | C++ (AVX2) / Flutter | FPU-PUCT MCTS with subtree reuse, 2-player Claim-Win filter, and **Gen 10 Dual-Head NNUE v2** (`1408→256→64` value + factorized `from`/`piece-to`/`tactical` PolicyNet, ~404k params, trained on 8,000 cloud self-play games). |
+| **Chaturaj-Greedy** | [ArnoUUU/Chaturaj](https://github.com/ArnoUUU/Chaturaj) | Python | Paranoid alpha-beta search with a hand-crafted material & threat evaluation heuristic (commit `2a2194a`). |
+| **Chaturaj-MLP** | [ArnoUUU/Chaturaj](https://github.com/ArnoUUU/Chaturaj) | Python / PyTorch | AlphaZero-style PUCT MCTS paired with Chaturaj's 3M-parameter PyTorch MLP (`BEST_taran0915_model.pt`) running single-threaded on CPU. |
+
 ## Standings
 
 | Rank | Engine | FFA Pairwise | Rank Pts / 6 | Avg Raw Pts | 1st / 2nd / 3rd / 4th | Avg Sims/Nodes per Move | Resigns |
