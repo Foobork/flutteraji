@@ -35,8 +35,10 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | Multi-Dataset Replay Merger | ✅ Complete | `nnue/merge_datasets.py` | Fast streaming `.bin` dataset merger |
 | Python Training Pipeline | ✅ Complete | `nnue/train.py` | Stable Log-Softmax KL loss & Cosine LR decay |
 | Tactical Move Ordering (PUCT) | ✅ Complete | `engine/mcts.h`, `lib/chaturaji/mcts.dart` | MVV-LVA, Checks, Promotions, King Defense |
-| Cloud Training Workflow | ✅ Complete | `.github/workflows/train_nnue.yml` | 1-Click cloud pipeline on GitHub Actions |
-| Default Production Model | ✅ Active | `nnue/checkpoints/gen8.nnue` | **NEW CHAMPION (595 vs 365 against Gen 4)** |
+| Cloud Training Workflow | ✅ Complete | `.github/workflows/train_nnue.yml` | 8-shard parallel self-play + train + symmetric 1v3 FFA eval |
+| True 1v3 FFA Match Harness | ✅ Complete | `engine/ffa_match.h` | Multi-threaded symmetric 1v3 + 3v1 paired-opening FFA eval |
+| Dynamic NNUE Hidden Width | ✅ Complete | `engine/nnue.{h,cpp}`, `lib/chaturaji/nnue.dart`, `nnue/` | Supports 32–256 hidden neurons from `.nnue` header |
+| Default Production Model | ✅ Active | `nnue/checkpoints/gen9.nnue` | **Gen 9 (`hidden=64`)** — `0.520 ± 0.026` vs Gen 8 (800g 1v3 FFA) |
 
 ---
 
@@ -52,7 +54,8 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | **Gen 5** | 1.1M (Gen 4 Self-Play) | 236–244 vs Gen 4 | Plateaued. Narrow dataset distribution. |
 | **Gen 6** | 1.2M (2k iters, Temp 16) | 478–482 vs Gen 4 | Plateaued. Opening noise (`tempPlies = 16`) degraded opening play. |
 | **Gen 7** | 1.0M (1.5k iters, Multi-Threaded) | 446–514 vs Gen 4 | Parallel self-play; offensive parity. |
-| **Gen 8** | **1.2M (Tactical PUCT MCTS)** | **595–365 vs Gen 4** | **NEW CHAMPION.** Decisive +230 pt win margin; won on offense and defense! 🏆 |
+| **Gen 8** | 1.2M (Tactical PUCT MCTS) | 595–365 vs Gen 4 (legacy 2v2); `0.488 ± 0.054` (200g 1v3 FFA) | Earlier 2v2 win did not hold under true 1v3 FFA; value-only plateau. |
+| **Gen 9** | **1.17M (8,000g GH Actions, `hidden=64`, FPU+ClaimWin)** | **`0.520 ± 0.026` vs Gen 8 (800g 1v3 FFA)**; **43.8% H2H vs `chaturaji-engine`** | **Current default.** Positive on all 4 splits vs Gen 8; gained +7.3 pts vs `chaturaji-engine` in 48g 4-way Arena (19.0 firsts). Next big lever: learned PolicyNet. |
 
 ---
 

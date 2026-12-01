@@ -32,9 +32,10 @@ else:
 # 3. Copy NNUE model checkpoints
 nnue_dest = DIST_DIR / 'nnue' / 'checkpoints'
 nnue_dest.mkdir(parents=True, exist_ok=True)
-shutil.copy2(REPO_ROOT / 'nnue' / 'checkpoints' / 'gen8.nnue', nnue_dest / 'gen8.nnue')
-if (REPO_ROOT / 'nnue' / 'checkpoints' / 'gen4.nnue').exists():
-    shutil.copy2(REPO_ROOT / 'nnue' / 'checkpoints' / 'gen4.nnue', nnue_dest / 'gen4.nnue')
+for ckpt in ('gen9.nnue', 'gen8.nnue', 'gen4.nnue'):
+    src = REPO_ROOT / 'nnue' / 'checkpoints' / ckpt
+    if src.exists():
+        shutil.copy2(src, nnue_dest / ckpt)
 
 # 4. Copy LICENSE and add README.txt
 shutil.copy2(REPO_ROOT / 'LICENSE', DIST_DIR / 'LICENSE')

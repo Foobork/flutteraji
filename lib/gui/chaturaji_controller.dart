@@ -37,20 +37,24 @@ class ChaturajiController extends ValueNotifier<ChaturajiGame> {
 
   Future<void> _loadNNUEFromBundle() async {
     try {
+      const candidates = [
+        ('nnue/checkpoints/gen9.nnue', 'Gen 9'),
+        ('assets/nnue/checkpoints/gen9.nnue', 'Gen 9'),
+        ('nnue/checkpoints/gen8.nnue', 'Gen 8'),
+        ('assets/nnue/checkpoints/gen8.nnue', 'Gen 8'),
+        ('nnue/checkpoints/gen4.nnue', 'Gen 4'),
+        ('assets/nnue/checkpoints/gen4.nnue', 'Gen 4'),
+      ];
       ByteData? byteData;
-      try {
-        byteData = await rootBundle.load('nnue/checkpoints/gen8.nnue');
-      } catch (_) {
+      String loadedLabel = '';
+      for (final (assetPath, label) in candidates) {
         try {
-          byteData = await rootBundle.load('assets/nnue/checkpoints/gen8.nnue');
-        } catch (_) {
-          try {
-            byteData = await rootBundle.load('nnue/checkpoints/gen4.nnue');
-          } catch (_) {
-            byteData = await rootBundle.load('assets/nnue/checkpoints/gen4.nnue');
-          }
-        }
+          byteData = await rootBundle.load(assetPath);
+          loadedLabel = label;
+          break;
+        } catch (_) {}
       }
+      if (byteData == null) return;
       final bytes = byteData.buffer.asUint8List(
         byteData.offsetInBytes,
         byteData.lengthInBytes,
@@ -61,7 +65,7 @@ class ChaturajiController extends ValueNotifier<ChaturajiGame> {
           useNNUE = true;
           _syncEngine();
           notifyListeners();
-          print("NNUE model loaded from bundle assets (Gen 8)");
+          print("NNUE model loaded from bundle assets ($loadedLabel)");
         }
       }
     } catch (e) {

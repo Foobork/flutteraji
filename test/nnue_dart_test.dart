@@ -46,4 +46,26 @@ void main() {
     expect(probs[yellow], closeTo(0.24874, 0.001));
     expect(probs[green], closeTo(0.23788, 0.001));
   });
+
+  test('Pure Dart NNUE inference matches C++ on start position for Gen 9 (hidden=64)', () {
+    final model = NNUEModel();
+    final file = File('nnue/checkpoints/gen9.nnue');
+    expect(file.existsSync(), isTrue);
+
+    final bytes = file.readAsBytesSync();
+    expect(model.loadFromBytes(bytes), isTrue);
+    expect(model.hiddenSize, equals(64));
+
+    final board = Board();
+    board.load(startPosition);
+
+    final probs = model.evaluateColors(board);
+    print('Dart Gen 9 Start Position: $probs');
+
+    // C++ output: [0.271310, 0.240018, 0.241300, 0.247372]
+    expect(probs[red], closeTo(0.27131, 0.001));
+    expect(probs[blue], closeTo(0.24002, 0.001));
+    expect(probs[yellow], closeTo(0.24130, 0.001));
+    expect(probs[green], closeTo(0.24737, 0.001));
+  });
 }

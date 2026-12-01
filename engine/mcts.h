@@ -192,10 +192,16 @@ public:
     // Run `iterations` MCTS simulations from rootBoard.
     // Caller owns the root node.
     void search(Node& root, const Board& rootBoard, int iterations) {
+        Board preparedRoot;
+        memcpy(&preparedRoot, &rootBoard, sizeof(Board));
+        preparedRoot.undoCount = 0;  // simulations start fresh — don't inherit game history
+        if (nnueModel_ && nnueModel_->loaded && !preparedRoot.nnue_acc.initialized) {
+            nnueModel_->refresh_accumulator(preparedRoot, preparedRoot.nnue_acc);
+        }
+
         for (int i = 0; i < iterations; i++) {
             Board board;
-            memcpy(&board, &rootBoard, sizeof(Board));
-            board.undoCount = 0;  // simulations start fresh — don't inherit game history
+            memcpy(&board, &preparedRoot, sizeof(Board));
             simulate(root, board);
         }
     }
