@@ -21,7 +21,8 @@ static constexpr int NNUE_FEAT_SIZE   = 1408;  // 1280 alive + 128 dead
 static constexpr int NNUE_ACC_SIZE    = 256;
 static constexpr int NNUE_DENSE_SIZE  = 9;
 static constexpr int NNUE_HIDDEN_IN   = NNUE_ACC_SIZE + NNUE_DENSE_SIZE;  // 265
-static constexpr int NNUE_HIDDEN_SIZE = 32;
+static constexpr int NNUE_HIDDEN_SIZE = 32;    // default (models may specify up to NNUE_MAX_HIDDEN)
+static constexpr int NNUE_MAX_HIDDEN  = 256;
 static constexpr int NNUE_OUT_SIZE    = 4;
 
 static constexpr int NNUE_ALIVE_OFFSET = 0;
@@ -56,9 +57,10 @@ struct NNUEModel {
     std::vector<float> acc_bias;    // [NNUE_ACC_SIZE]
     std::vector<float> hid_weight;  // [HIDDEN_SIZE * HIDDEN_IN]
     std::vector<float> hid_bias;    // [HIDDEN_SIZE]
-    std::vector<float> out_weight;  // [OUT_SIZE * HIDDEN_SIZE]
+    std::vector<float> out_weight;  // [OUT_SIZE * hidden_size]
     std::vector<float> out_bias;    // [OUT_SIZE]
 
+    int  hidden_size = NNUE_HIDDEN_SIZE;
     bool loaded = false;
 
     bool load(const std::string& path) {
@@ -70,17 +72,21 @@ struct NNUEModel {
             fclose(f); return false;
         }
 
-        uint32_t version, feat_size, acc_size, dense_size, hidden_size, out_size;
+        uint32_t version, feat_size, acc_size, dense_size, h_size, out_size;
         fread(&version,     4, 1, f);
         fread(&feat_size,   4, 1, f);
         fread(&acc_size,    4, 1, f);
         fread(&dense_size,  4, 1, f);
-        fread(&hidden_size, 4, 1, f);
+        fread(&h_size,      4, 1, f);
         fread(&out_size,    4, 1, f);
 
-        if ((int)feat_size != NNUE_FEAT_SIZE || (int)acc_size != NNUE_ACC_SIZE) {
+        if ((int)feat_size != NNUE_FEAT_SIZE || (int)acc_size != NNUE_ACC_SIZE ||
+            (int)dense_size != NNUE_DENSE_SIZE || (int)out_size != NNUE_OUT_SIZE ||
+            h_size == 0 || (int)h_size > NNUE_MAX_HIDDEN) {
             fclose(f); return false;
         }
+
+        hidden_size = (int)h_size;
 
         auto read_floats = [&](std::vector<float>& v, size_t n) {
             v.resize(n);
@@ -89,9 +95,9 @@ struct NNUEModel {
 
         read_floats(acc_weight, NNUE_FEAT_SIZE * NNUE_ACC_SIZE);
         read_floats(acc_bias,   NNUE_ACC_SIZE);
-        read_floats(hid_weight, NNUE_HIDDEN_SIZE * (acc_size + dense_size));
-        read_floats(hid_bias,   NNUE_HIDDEN_SIZE);
-        read_floats(out_weight, NNUE_OUT_SIZE * NNUE_HIDDEN_SIZE);
+        read_floats(hid_weight, (size_t)hidden_size * (acc_size + dense_size));
+        read_floats(hid_bias,   hidden_size);
+        read_floats(out_weight, (size_t)NNUE_OUT_SIZE * hidden_size);
         read_floats(out_bias,   NNUE_OUT_SIZE);
 
         fclose(f);

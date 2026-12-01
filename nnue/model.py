@@ -46,8 +46,9 @@ class ChaturajiNNUE(nn.Module):
     HIDDEN_SIZE      = 32
     OUTPUT_SIZE      = 4   # one value per player (in canonical [self,left,across,right] order)
 
-    def __init__(self) -> None:
+    def __init__(self, hidden_size: int = HIDDEN_SIZE) -> None:
         super().__init__()
+        self.hidden_size = int(hidden_size)
 
         # Sparse accumulator layer.
         # Each of the 1,408 feature slots has a 256-dim weight vector.
@@ -61,14 +62,14 @@ class ChaturajiNNUE(nn.Module):
         # Explicit bias (EmbeddingBag doesn't have one built in)
         self.acc_bias = nn.Parameter(torch.zeros(self.ACCUMULATOR_SIZE))
 
-        # Hidden layer: concatenated [accumulator(256) + dense(9)] → 32
+        # Hidden layer: concatenated [accumulator(256) + dense(9)] → hidden_size
         self.hidden = nn.Linear(
             self.ACCUMULATOR_SIZE + DENSE_SIZE,
-            self.HIDDEN_SIZE,
+            self.hidden_size,
         )
 
-        # Value head: 32 → 4
-        self.value_head = nn.Linear(self.HIDDEN_SIZE, self.OUTPUT_SIZE)
+        # Value head: hidden_size → 4
+        self.value_head = nn.Linear(self.hidden_size, self.OUTPUT_SIZE)
 
         # Weight initialisation: small uniform for accumulator, default for linear layers
         nn.init.uniform_(self.accumulator.weight, -0.01, 0.01)

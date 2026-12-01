@@ -64,15 +64,16 @@ def value_loss(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
 # Training
 # ---------------------------------------------------------------------------
 def train(
-    data_path:  Path,
-    out_path:   Path,
-    epochs:     int   = 25,
-    batch_size: int   = 1024,
-    lr:         float = 1e-3,
-    val_split:  float = 0.05,
-    q_weight:   float = 0.10,
-    threads:    int   = 4,
-    seed:       int   = 42,
+    data_path:   Path,
+    out_path:    Path,
+    epochs:      int   = 25,
+    batch_size:  int   = 1024,
+    lr:          float = 1e-3,
+    val_split:   float = 0.05,
+    q_weight:    float = 0.10,
+    hidden_size: int   = 32,
+    threads:     int   = 4,
+    seed:        int   = 42,
 ) -> None:
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
@@ -100,11 +101,11 @@ def train(
 
     print(f"Dataset : {len(full_ds):,} positions  "
           f"(train {n_train:,} / val {n_val:,})")
-    print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   Threads: {threads}")
+    print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   Hidden: {hidden_size}   Threads: {threads}")
     print(f"Output  : {out_path}\n")
 
     # --- Model ---
-    model = ChaturajiNNUE()
+    model = ChaturajiNNUE(hidden_size=hidden_size)
 
     # EmbeddingBag produces sparse gradients → needs SparseAdam.
     # All other parameters use regular Adam.
@@ -193,20 +194,22 @@ def main() -> None:
     parser.add_argument('--lr',        type=float, default=1e-3)
     parser.add_argument('--val-split', type=float, default=0.05)
     parser.add_argument('--q-weight',  type=float, default=0.10, help='Weight for MCTS Q-values (0.0=Result, 1.0=Q)')
+    parser.add_argument('--hidden',    type=int,   default=32,   help='Hidden layer width (default: 32, max: 256)')
     parser.add_argument('--threads',   type=int,   default=4)
     parser.add_argument('--seed',      type=int,   default=42)
     args = parser.parse_args()
 
     train(
-        data_path  = args.data,
-        out_path   = args.out,
-        epochs     = args.epochs,
-        batch_size = args.batch,
-        lr         = args.lr,
-        val_split  = args.val_split,
-        q_weight   = args.q_weight,
-        threads    = args.threads,
-        seed       = args.seed,
+        data_path   = args.data,
+        out_path    = args.out,
+        epochs      = args.epochs,
+        batch_size  = args.batch,
+        lr          = args.lr,
+        val_split   = args.val_split,
+        q_weight    = args.q_weight,
+        hidden_size = args.hidden,
+        threads     = args.threads,
+        seed        = args.seed,
     )
 
 

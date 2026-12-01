@@ -96,7 +96,7 @@ static std::vector<PositionRecord> playSingleGame(
             chosen = mcts.bestMove(root);
         }
 
-        board.makeMove(chosen);
+        board.makeMove(chosen, nnueModel);
         ply++;
 
         // Safety valve: cap game length to avoid infinite games

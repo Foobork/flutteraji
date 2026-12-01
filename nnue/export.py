@@ -53,14 +53,15 @@ VERSION = 1
 def export(checkpoint_path: Path, output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Load weights
-    model = ChaturajiNNUE()
+    # Load weights and auto-detect hidden layer width from checkpoint
     state = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
+    hidden_size = int(state['hidden.bias'].shape[0])
+    model = ChaturajiNNUE(hidden_size=hidden_size)
     model.load_state_dict(state)
     model.eval()
 
     ACC_SIZE    = model.ACCUMULATOR_SIZE               # 256
-    HIDDEN_SIZE = model.HIDDEN_SIZE                    # 32
+    HIDDEN_SIZE = model.hidden_size                    # 32, 64, 128, ...
     HIDDEN_IN   = ACC_SIZE + DENSE_SIZE                # 265
     OUT_SIZE    = model.OUTPUT_SIZE                    # 4
 

@@ -28,7 +28,8 @@ Running without arguments runs the built-in test suite and perft benchmark.
 | `eval` | Hand-crafted evaluation for all four players on the start position |
 | `mcts` | Run MCTS from the start position; print best move and child stats |
 | `selfplay` | Generate self-play training data (`selfplay --help` for options) |
-| `match` | Head-to-head match between two NNUE models |
+| `ffa` | Multi-threaded rotated 1v3 FFA match with paired openings (`ffa --candidate ... --baseline ...`) |
+| `match` | Legacy 2v2 paired-seat match between two NNUE models |
 | `probe` | Rank moves by NNUE eval (`probe --nnue <file> [--fen "..."]`) |
 | `bench` | Measure NNUE evaluation speed (`bench --nnue <file>`) |
 | `api` | Exercise the C API surface used by Dart FFI |

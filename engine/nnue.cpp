@@ -95,8 +95,8 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
     memset(x + NNUE_ACC_SIZE + 9, 0, (272 - 265) * sizeof(float));
 
     // 3. Hidden layer + ClippedReLU
-    float h[NNUE_HIDDEN_SIZE];
-    for (int i = 0; i < NNUE_HIDDEN_SIZE; i++) {
+    float h[NNUE_MAX_HIDDEN];
+    for (int i = 0; i < hidden_size; i++) {
         __m256 v_sum = _mm256_setzero_ps();
         const float* row = hid_weight.data() + i * NNUE_HIDDEN_IN;
         for (int j = 0; j < 33; j++) {
@@ -113,8 +113,8 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
     float logits[NNUE_OUT_SIZE];
     for (int i = 0; i < NNUE_OUT_SIZE; i++) {
         float v = out_bias[i];
-        const float* row = out_weight.data() + i * NNUE_HIDDEN_SIZE;
-        for (int j = 0; j < NNUE_HIDDEN_SIZE; j++)
+        const float* row = out_weight.data() + i * hidden_size;
+        for (int j = 0; j < hidden_size; j++)
             v += row[j] * h[j];
         logits[i] = v;
     }

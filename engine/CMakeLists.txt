@@ -12,11 +12,15 @@ else()
     add_compile_options(-mavx2 -mfma -O3)
 endif()
 
+find_package(Threads REQUIRED)
+
 # Shared library for Dart FFI
 add_library(chaturaji_engine SHARED api.cpp board.cpp nnue.cpp)
 set_target_properties(chaturaji_engine PROPERTIES OUTPUT_NAME "chaturaji")
+target_link_libraries(chaturaji_engine PRIVATE Threads::Threads)
 
 # CLI for testing
 add_executable(chaturaji_cli main.cpp board.cpp nnue.cpp)
 set_target_properties(chaturaji_cli PROPERTIES OUTPUT_NAME "chaturaji")
+target_link_libraries(chaturaji_cli PRIVATE Threads::Threads)
 

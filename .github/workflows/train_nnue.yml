@@ -4,25 +4,33 @@ on:
   workflow_dispatch:
     inputs:
       model_tag:
-        description: 'Model generation tag (e.g. gen8)'
+        description: 'Model generation tag (e.g. gen9)'
         required: true
-        default: 'gen8'
-      games:
-        description: 'Number of self-play games'
+        default: 'gen9'
+      teacher:
+        description: 'Teacher/baseline .nnue checkpoint path'
         required: true
-        default: '2500'
+        default: 'nnue/checkpoints/gen8.nnue'
+      games_per_shard:
+        description: 'Self-play games per shard (8 shards total)'
+        required: true
+        default: '1000'
       iters:
-        description: 'MCTS iterations per move'
+        description: 'MCTS iterations per move in self-play'
         required: true
         default: '1500'
       temp_plies:
         description: 'Opening temperature plies'
         required: true
-        default: '6'
+        default: '8'
       q_weight:
         description: 'MCTS Q-value target weight (0.0=Result, 1.0=Q)'
         required: true
-        default: '0.35'
+        default: '0.25'
+      hidden_size:
+        description: 'NNUE hidden layer width (32, 64, 128)'
+        required: true
+        default: '64'
       epochs:
         description: 'Training epochs'
         required: true
@@ -31,14 +39,75 @@ on:
         description: 'Training batch size'
         required: true
         default: '1024'
-      match_games:
-        description: 'Tournament evaluation games vs Gen 4'
+      match_openings:
+        description: 'Paired 4-ply openings for symmetric 1v3 FFA match (x8 games)'
         required: true
-        default: '80'
+        default: '50'
+      base_seed:
+        description: 'Base RNG seed'
+        required: true
+        default: '909'
 
 jobs:
-  train:
-    name: Self-Play, Train, and Evaluate (${{ github.event.inputs.model_tag }})
+  selfplay:
+    name: Self-Play Shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install numpy for dataset parser
+        run: pip install --no-cache-dir numpy
+
+      - name: Build C++ Chaturaji Engine
+        run: |
+          cmake -B engine/build -S engine -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --config Release -j$(nproc)
+
+      - name: Validate C++ Engine (Shard 0)
+        if: matrix.shard == 0
+        run: ./engine/build/chaturaji validate
+
+      - name: Generate Self-Play Games (Shard ${{ matrix.shard }})
+        run: |
+          SHARD_SEED=$(( ${{ github.event.inputs.base_seed }} + ${{ matrix.shard }} * 10007 ))
+          ./engine/build/chaturaji selfplay \
+            --nnue ${{ github.event.inputs.teacher }} \
+            --games ${{ github.event.inputs.games_per_shard }} \
+            --iters ${{ github.event.inputs.iters }} \
+            --temp-plies ${{ github.event.inputs.temp_plies }} \
+            --threads $(nproc) \
+            --seed ${SHARD_SEED} \
+            --out engine/selfplay_s${{ matrix.shard }}.txt
+
+      - name: Parse Shard to Binary
+        run: |
+          mkdir -p nnue/data/shards
+          python nnue/parse_selfplay.py \
+            --input engine/selfplay_s${{ matrix.shard }}.txt \
+            --output nnue/data/shards/shard_${{ matrix.shard }}.bin \
+            --skip-opening 0
+
+      - name: Upload Shard Dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: selfplay-shard-${{ matrix.shard }}
+          path: nnue/data/shards/shard_${{ matrix.shard }}.bin
+          retention-days: 7
+
+  train-and-eval:
+    name: Train & 1v3 FFA Eval (${{ github.event.inputs.model_tag }})
+    needs: selfplay
     runs-on: ubuntu-latest
 
     steps:
@@ -49,61 +118,43 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
 
-      - name: Install Python Dependencies
+      - name: Install PyTorch (CPU) & NumPy
         run: |
-          python -m pip install --upgrade pip
-          pip install torch numpy
-
-      - name: Install C++ Build Tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake g++ build-essential
+          pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch
+          pip install --no-cache-dir numpy
 
       - name: Build C++ Chaturaji Engine
         run: |
           cmake -B engine/build -S engine -DCMAKE_BUILD_TYPE=Release
           cmake --build engine/build --config Release -j$(nproc)
 
-      - name: Validate C++ Engine
-        run: |
-          ./engine/build/chaturaji validate
+      - name: Download All Self-Play Shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: selfplay-shard-*
+          path: nnue/data/shards
+          merge-multiple: true
 
-      - name: Run Multi-Threaded Self-Play (${{ github.event.inputs.games }} games @ ${{ github.event.inputs.iters }} iters)
+      - name: Merge Shard Datasets
         run: |
-          ./engine/build/chaturaji selfplay \
-            --nnue nnue/checkpoints/gen4.nnue \
-            --games ${{ github.event.inputs.games }} \
-            --iters ${{ github.event.inputs.iters }} \
-            --temp-plies ${{ github.event.inputs.temp_plies }} \
-            --threads $(nproc) \
-            --seed 888 \
-            --out engine/selfplay_${{ github.event.inputs.model_tag }}.txt
-
-      - name: Parse Self-Play Dataset to Binary
-        run: |
-          python nnue/parse_selfplay.py \
-            --input engine/selfplay_${{ github.event.inputs.model_tag }}.txt \
-            --output nnue/data/${{ github.event.inputs.model_tag }}_fresh.bin \
-            --skip-opening 0
-
-      - name: Merge Replay Buffer
-        run: |
+          ls -lh nnue/data/shards/
           python nnue/merge_datasets.py \
-            --inputs nnue/data/${{ github.event.inputs.model_tag }}_fresh.bin nnue/data/gen4.bin \
-            --output nnue/data/${{ github.event.inputs.model_tag }}_combined.bin
+            --inputs nnue/data/shards/shard_*.bin \
+            --output nnue/data/${{ github.event.inputs.model_tag }}_merged.bin
 
-      - name: Train PyTorch NNUE Model (${{ github.event.inputs.epochs }} epochs)
+      - name: Train PyTorch NNUE (${{ github.event.inputs.epochs }} epochs, hidden=${{ github.event.inputs.hidden_size }})
         run: |
           python nnue/train.py \
-            --data nnue/data/${{ github.event.inputs.model_tag }}_combined.bin \
+            --data nnue/data/${{ github.event.inputs.model_tag }}_merged.bin \
             --out nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt \
             --epochs ${{ github.event.inputs.epochs }} \
             --batch ${{ github.event.inputs.batch_size }} \
             --lr 1e-3 \
             --q-weight ${{ github.event.inputs.q_weight }} \
-            --threads $(nproc)
+            --hidden ${{ github.event.inputs.hidden_size }} \
+            --threads $(nproc) \
+            --seed ${{ github.event.inputs.base_seed }}
 
       - name: Export NNUE Binary Weights
         run: |
@@ -111,23 +162,29 @@ jobs:
             -c nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt \
             -o nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue
 
-      - name: Run Tournament Match vs Gen 4 (${{ github.event.inputs.match_games }} games)
+      - name: Run Symmetric 1v3 FFA Match vs Teacher
         run: |
-          ./engine/build/chaturaji match \
-            --nnue1 nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue \
-            --nnue2 nnue/checkpoints/gen4.nnue \
-            --games ${{ github.event.inputs.match_games }} \
-            --iters 1000 | tee engine/match_result_${{ github.event.inputs.model_tag }}.txt
+          ./engine/build/chaturaji ffa \
+            --candidate nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue \
+            --baseline ${{ github.event.inputs.teacher }} \
+            --openings ${{ github.event.inputs.match_openings }} \
+            --iters 1000 \
+            --threads $(nproc) \
+            --symmetric \
+            --seed ${{ github.event.inputs.base_seed }} | tee engine/ffa_result_${{ github.event.inputs.model_tag }}.txt
 
-      - name: Analyze Tournament Match
-        run: |
-          python nnue/analyze_match.py engine/match_result_${{ github.event.inputs.model_tag }}.txt || true
+          {
+            echo "## ${{ github.event.inputs.model_tag }} Symmetric 1v3 FFA vs \`${{ github.event.inputs.teacher }}\`"
+            echo '```'
+            cat engine/ffa_result_${{ github.event.inputs.model_tag }}.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Model Weights & Match Results
+      - name: Upload Model Weights & FFA Results
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.inputs.model_tag }}-artifacts
           path: |
             nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue
             nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt
-            engine/match_result_${{ github.event.inputs.model_tag }}.txt
+            engine/ffa_result_${{ github.event.inputs.model_tag }}.txt

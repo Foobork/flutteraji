@@ -8,6 +8,7 @@
 #include "mcts.h"
 #include "selfplay.h"
 #include "match.h"
+#include "ffa_match.h"
 #include "nnue.h"
 #define CHATURAJI_BUILD_DLL  // needed when api.cpp is compiled inline into the exe
 #include "api.h"
@@ -627,9 +628,14 @@ int main(int argc, char* argv[]) {
         return selfPlayMain(argc - 1, argv + 1);
     }
 
-    // match mode
+    // match mode (legacy 2v2)
     if (argc > 1 && std::string(argv[1]) == "match") {
         return matchMain(argc - 1, argv + 1);
+    }
+
+    // ffa mode (true rotated 1v3 FFA)
+    if (argc > 1 && std::string(argv[1]) == "ffa") {
+        return ffaMatchMain(argc - 1, argv + 1);
     }
 
     // probe mode

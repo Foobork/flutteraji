@@ -7,8 +7,11 @@ class NNUEModel {
   static const int accSize = 256;
   static const int denseSize = 9;
   static const int hiddenIn = accSize + denseSize; // 265
-  static const int hiddenSize = 32;
+  static const int defaultHiddenSize = 32;
+  static const int maxHiddenSize = 256;
   static const int outSize = 4;
+
+  int hiddenSize = defaultHiddenSize;
 
   static const int aliveOffset = 0;
   static const int deadOffset = 1280;
@@ -45,14 +48,23 @@ class NNUEModel {
     offset += 4;
     final aSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
-    // dSize = byteData.getUint32(offset, Endian.little); offset += 4;
+    final dSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
-    // hSize = byteData.getUint32(offset, Endian.little); offset += 4;
+    final hSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
-    // oSize = byteData.getUint32(offset, Endian.little); offset += 4;
+    final oSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
 
-    if (fSize != featSize || aSize != accSize) return false;
+    if (fSize != featSize ||
+        aSize != accSize ||
+        dSize != denseSize ||
+        oSize != outSize ||
+        hSize == 0 ||
+        hSize > maxHiddenSize) {
+      return false;
+    }
+
+    hiddenSize = hSize;
 
     // Helper to read float32 array
     Float32List readFloatArray(int count) {
