@@ -15,23 +15,30 @@
 // Self-play configuration
 // ============================================================
 struct SelfPlayConfig {
-    int         games      = 100;   // number of games to play
-    int         iters      = 400;   // MCTS iterations per move
-    int         tempPlies  = 8;     // plies with temperature > 0 (opening diversity)
-    int         seed       = 42;
-    int         threads    = 6;     // parallel worker threads
-    const char* outFile    = "selfplay.txt";
-    const char* nnuePath   = nullptr;
-    bool        verbose    = false; // print game summaries to stderr
+    int         games        = 100;   // number of games to play
+    int         iters        = 400;   // MCTS iterations per move
+    int         tempPlies    = 8;     // plies with temperature > 0 (opening diversity)
+    double      dirichletEps = 0.20;  // root Dirichlet noise epsilon (0 = disabled)
+    int         seed         = 42;
+    int         threads      = 6;     // parallel worker threads
+    const char* outFile      = "selfplay.txt";
+    const char* nnuePath     = nullptr;
+    bool        verbose      = false; // print game summaries to stderr
 };
 
 // ============================================================
 // One recorded position
 // ============================================================
+struct PolicyVisit {
+    Move move;
+    int  visits;
+};
+
 struct PositionRecord {
     char   fen[256];
     int    rankPoints[4];   // filled in at game end: 6/4/2/0
     float  rootQ[4];        // MCTS evaluation (average outcome) after search
+    std::vector<PolicyVisit> policy; // all non-resign legal moves & visit counts
 };
 
 // ============================================================
@@ -51,7 +58,7 @@ static std::vector<PositionRecord> playSingleGame(
     while (board.turn != GAME_OVER) {
         // Run MCTS from this position
         Node root;
-        mcts.search(root, board, cfg.iters);
+        mcts.search(root, board, cfg.iters, cfg.dirichletEps);
 
         // Record the position before the move
         PositionRecord rec;
@@ -70,7 +77,15 @@ static std::vector<PositionRecord> playSingleGame(
             for (int c = 0; c < 4; c++) rec.rootQ[c] = 3.0f;
         }
 
-        records.push_back(rec);
+        // Store ALL non-resign legal moves and their MCTS visit counts for PolicyNet training
+        rec.policy.reserve(root.children.size());
+        for (const auto& child : root.children) {
+            if (child->move != RESIGN_MOVE) {
+                rec.policy.push_back({child->move, child->visitCount});
+            }
+        }
+
+        records.push_back(std::move(rec));
 
         // Move selection:
         // - during opening (ply < tempPlies): sample proportional to visit^1 (temperature=1)
@@ -170,12 +185,22 @@ static int runSelfPlay(const SelfPlayConfig& cfg) {
             {
                 std::lock_guard<std::mutex> lock(outMutex);
                 for (const auto& rec : records) {
-                    fprintf(out, "%s | %d %d %d %d | %.3f %.3f %.3f %.3f\n",
+                    fprintf(out, "%s | %d %d %d %d | %.3f %.3f %.3f %.3f",
                             rec.fen,
                             rec.rankPoints[0], rec.rankPoints[1],
                             rec.rankPoints[2], rec.rankPoints[3],
                             rec.rootQ[0], rec.rootQ[1],
                             rec.rootQ[2], rec.rootQ[3]);
+                    if (!rec.policy.empty()) {
+                        fputs(" |", out);
+                        for (const auto& pv : rec.policy) {
+                            int fc = pv.move.from & 7, fr = 8 - (pv.move.from >> 4);
+                            int tc = pv.move.to   & 7, tr = 8 - (pv.move.to   >> 4);
+                            fprintf(out, " %c%d%c%d:%d",
+                                    'a' + fc, fr, 'a' + tc, tr, pv.visits);
+                        }
+                    }
+                    fputc('\n', out);
                 }
                 fflush(out);
             }
@@ -217,6 +242,8 @@ static int selfPlayMain(int argc, char* argv[]) {
             cfg.iters = std::stoi(argv[++i]);
         } else if ((arg == "--temp-plies") && i + 1 < argc) {
             cfg.tempPlies = std::stoi(argv[++i]);
+        } else if ((arg == "--dirichlet") && i + 1 < argc) {
+            cfg.dirichletEps = std::stod(argv[++i]);
         } else if ((arg == "--threads" || arg == "-t") && i + 1 < argc) {
             cfg.threads = std::stoi(argv[++i]);
         } else if ((arg == "--out" || arg == "-o") && i + 1 < argc) {

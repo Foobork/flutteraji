@@ -53,13 +53,33 @@ void NNUEModel::update_feature(Accumulator& acc, int color, int ptype, int sq0x8
     }
 }
 
-void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const {
+static inline float dot_avx_h(const float* w, const float* h, int n) {
+    __m256 v_sum = _mm256_setzero_ps();
+    int j = 0;
+    for (; j + 8 <= n; j += 8) {
+        __m256 v_w = _mm256_loadu_ps(w + j);
+        __m256 v_h = _mm256_load_ps(h + j);
+        v_sum = _mm256_fmadd_ps(v_w, v_h, v_sum);
+    }
+    float sum = hsum_avx(v_sum);
+    for (; j < n; j++) sum += w[j] * h[j];
+    return sum;
+}
+
+void NNUEModel::evaluate_value_and_policy(
+    const Board& board,
+    float output[NNUE_OUT_SIZE],
+    const Move* moves,
+    int count,
+    double* priors) const
+{
     if (!board.nnue_acc.initialized) {
         // Fallback or just-in-time refresh if not initialized
         refresh_accumulator(board, const_cast<Board&>(board).nnue_acc);
     }
 
-    const float* acc = board.nnue_acc.v[board.turn];
+    const int active = board.turn;
+    const float* acc = board.nnue_acc.v[active];
 
     // 1. ClippedReLU on the accumulator (local copy to avoid mutating the board's acc)
     alignas(32) float x[272];
@@ -83,7 +103,7 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
     float canon_pts[4]   = {};
     float canon_alive[4] = {};
     for (int c = 0; c < 4; c++) {
-        int ci = NNUE_RELATION[board.turn][c];
+        int ci = NNUE_RELATION[active][c];
         canon_pts[ci]   = board.points[c] / 54.0f;
         canon_alive[ci] = alive[c] ? 1.0f : 0.0f;
     }
@@ -95,7 +115,7 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
     memset(x + NNUE_ACC_SIZE + 9, 0, (272 - 265) * sizeof(float));
 
     // 3. Hidden layer + ClippedReLU
-    float h[NNUE_MAX_HIDDEN];
+    alignas(32) float h[NNUE_MAX_HIDDEN];
     for (int i = 0; i < hidden_size; i++) {
         __m256 v_sum = _mm256_setzero_ps();
         const float* row = hid_weight.data() + i * NNUE_HIDDEN_IN;
@@ -109,14 +129,11 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
         h[i] = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
     }
 
-    // 4. Output layer + Softmax
+    // 4. Value head + Softmax
     float logits[NNUE_OUT_SIZE];
     for (int i = 0; i < NNUE_OUT_SIZE; i++) {
-        float v = out_bias[i];
         const float* row = out_weight.data() + i * hidden_size;
-        for (int j = 0; j < hidden_size; j++)
-            v += row[j] * h[j];
-        logits[i] = v;
+        logits[i] = out_bias[i] + dot_avx_h(row, h, hidden_size);
     }
 
     float max_l = logits[0];
@@ -127,6 +144,73 @@ void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const 
         sum += output[i];
     }
     for (int i = 0; i < NNUE_OUT_SIZE; i++) output[i] /= sum;
+
+    // 5. Optional Policy head (evaluated only for the provided legal moves)
+    if (!has_policy || !moves || !priors || count <= 0) return;
+
+    // Cache dot products for the small number of unique from/tac indices in this position
+    float from_cache[NNUE_POL_FROM_SIZE];
+    bool  from_valid[NNUE_POL_FROM_SIZE] = {};
+    float tac_cache[NNUE_POL_TAC_SIZE];
+    bool  tac_valid[NNUE_POL_TAC_SIZE] = {};
+
+    double max_pl = -1e30;
+    for (int i = 0; i < count; i++) {
+        const Move& m = moves[i];
+        if (m.from < 0 || m.to < 0) {
+            // RESIGN_MOVE
+            priors[i] = -20.0;
+            if (priors[i] > max_pl) max_pl = priors[i];
+            continue;
+        }
+
+        int canon_from = nnue_canonical_sq(m.from, active);
+        int canon_to   = nnue_canonical_sq(m.to,   active);
+        uint8_t moving = board.board[m.from];
+        uint8_t target = board.board[m.to];
+        int piece_idx  = nnue_piece_idx(moving & PIECE_MASK);
+        int pto_idx    = piece_idx * 64 + canon_to;
+
+        int cap_class = 0;
+        if (target != EMPTY) {
+            if ((target & DEAD) == 0) {
+                cap_class = 1 + nnue_piece_idx(target & PIECE_MASK); // 1..5
+            } else {
+                cap_class = ((target & PIECE_MASK) == KING) ? 7 : 6;
+            }
+        }
+        bool is_promo = (piece_idx == 0 && canon_to < 8);
+        int tac_idx = cap_class + (is_promo ? 8 : 0);
+
+        if (!from_valid[canon_from]) {
+            from_cache[canon_from] = pol_from_bias[canon_from] +
+                dot_avx_h(pol_from_weight.data() + canon_from * hidden_size, h, hidden_size);
+            from_valid[canon_from] = true;
+        }
+        if (!tac_valid[tac_idx]) {
+            tac_cache[tac_idx] = pol_tac_bias[tac_idx] +
+                dot_avx_h(pol_tac_weight.data() + tac_idx * hidden_size, h, hidden_size);
+            tac_valid[tac_idx] = true;
+        }
+        float pto_val = pol_pto_bias[pto_idx] +
+            dot_avx_h(pol_pto_weight.data() + pto_idx * hidden_size, h, hidden_size);
+
+        double logit = (double)(from_cache[canon_from] + pto_val + tac_cache[tac_idx]);
+        priors[i] = logit;
+        if (logit > max_pl) max_pl = logit;
+    }
+
+    double psum = 0.0;
+    for (int i = 0; i < count; i++) {
+        priors[i] = exp(priors[i] - max_pl);
+        psum += priors[i];
+    }
+    if (psum <= 0.0) psum = 1.0;
+    for (int i = 0; i < count; i++) priors[i] /= psum;
+}
+
+void NNUEModel::evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const {
+    evaluate_value_and_policy(board, output, nullptr, 0, nullptr);
 }
 
 float NNUEModel::player_value(const Board& board, int for_player) const {

@@ -204,56 +204,73 @@ class ChaturajiEngineDart implements ChaturajiEngine {
       depth++;
     }
 
+    final evalPoints = [0.0, 0.0, 0.0, 0.0];
+    bool evaluated = false;
+
     if (board.turn != gameOver && !node.expanded) {
       final rawMoves = board.generateMoves();
+      final bool claimWin = _canClaimWin(board);
       final List<Move> legalMoves;
-      if (_canClaimWin(board)) {
+      if (claimWin) {
         legalMoves = [resignMove];
       } else {
         final nonResign = rawMoves.where((m) => m != resignMove).toList();
         legalMoves = nonResign.isNotEmpty ? nonResign : rawMoves;
       }
       if (legalMoves.isNotEmpty) {
-        double scoreSum = 0.0;
-        final scores = <double>[];
-        for (final m in legalMoves) {
-          final s = _scoreMove(board, m);
-          scores.add(s);
-          scoreSum += s;
+        final List<double> priors;
+        if (_nnue.isLoaded && _nnue.hasPolicy && !claimWin) {
+          final vp = _nnue.evaluateValueAndPolicy(board, legalMoves);
+          for (int c = 0; c < 4; c++) {
+            final rel = NNUEModel.relation[board.turn][c];
+            evalPoints[c] = vp.value[rel] * 12.0;
+          }
+          priors = vp.priors;
+          evaluated = true;
+        } else {
+          double scoreSum = 0.0;
+          final scores = <double>[];
+          for (final m in legalMoves) {
+            final s = _scoreMove(board, m);
+            scores.add(s);
+            scoreSum += s;
+          }
+          if (scoreSum <= 0.0) scoreSum = 1.0;
+          priors = List.generate(legalMoves.length, (i) => scores[i] / scoreSum);
         }
-        if (scoreSum <= 0.0) scoreSum = 1.0;
 
         for (int i = 0; i < legalMoves.length; i++) {
           node.children.add(_MCTSNode(
             move: legalMoves[i],
             parent: node,
-            prior: scores[i] / scoreSum,
+            prior: priors[i],
           ));
         }
 
-        // Sort children so highest tactical prior is first
+        // Sort children so highest prior is first
         node.children.sort((a, b) => b.prior.compareTo(a.prior));
       }
       node.expanded = true;
     }
 
     // Evaluation
-    final evalPoints = [0.0, 0.0, 0.0, 0.0];
-    if (board.turn == gameOver) {
-      final rp = _calculateRankPoints(board.points);
-      for (int c = 0; c < 4; c++) {
-        evalPoints[c] = rp[c].toDouble();
-      }
-    } else if (_nnue.isLoaded) {
-      final probs = _nnue.evaluateCanonical(board);
-      for (int c = 0; c < 4; c++) {
-        final rel = NNUEModel.relation[board.turn][c];
-        evalPoints[c] = probs[rel] * 12.0;
-      }
-    } else {
-      // Fallback
-      for (int c = 0; c < 4; c++) {
-        evalPoints[c] = 3.0;
+    if (!evaluated) {
+      if (board.turn == gameOver) {
+        final rp = _calculateRankPoints(board.points);
+        for (int c = 0; c < 4; c++) {
+          evalPoints[c] = rp[c].toDouble();
+        }
+      } else if (_nnue.isLoaded) {
+        final probs = _nnue.evaluateCanonical(board);
+        for (int c = 0; c < 4; c++) {
+          final rel = NNUEModel.relation[board.turn][c];
+          evalPoints[c] = probs[rel] * 12.0;
+        }
+      } else {
+        // Fallback
+        for (int c = 0; c < 4; c++) {
+          evalPoints[c] = 3.0;
+        }
       }
     }
 

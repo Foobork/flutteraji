@@ -13,6 +13,7 @@
 
 // Forward declaration
 class Board;
+struct Move;
 
 // ---------------------------------------------------------------------------
 // Architecture constants — must match Python model.py / features.py
@@ -24,6 +25,11 @@ static constexpr int NNUE_HIDDEN_IN   = NNUE_ACC_SIZE + NNUE_DENSE_SIZE;  // 265
 static constexpr int NNUE_HIDDEN_SIZE = 32;    // default (models may specify up to NNUE_MAX_HIDDEN)
 static constexpr int NNUE_MAX_HIDDEN  = 256;
 static constexpr int NNUE_OUT_SIZE    = 4;
+
+// Policy head dimensions (NNUE format v2)
+static constexpr int NNUE_POL_FROM_SIZE = 64;   // canonical from-square (0..63)
+static constexpr int NNUE_POL_PTO_SIZE  = 320;  // moving piece_idx (0..4) * 64 + canonical to-square
+static constexpr int NNUE_POL_TAC_SIZE  = 16;   // cap_class (0..7) + (is_promo ? 8 : 0)
 
 static constexpr int NNUE_ALIVE_OFFSET = 0;
 static constexpr int NNUE_DEAD_OFFSET  = 1280;  // 4 * 5 * 64
@@ -60,8 +66,17 @@ struct NNUEModel {
     std::vector<float> out_weight;  // [OUT_SIZE * hidden_size]
     std::vector<float> out_bias;    // [OUT_SIZE]
 
+    // Policy head weights (populated when version >= 2)
+    std::vector<float> pol_from_weight; // [64 * hidden_size]
+    std::vector<float> pol_from_bias;   // [64]
+    std::vector<float> pol_pto_weight;  // [320 * hidden_size]
+    std::vector<float> pol_pto_bias;    // [320]
+    std::vector<float> pol_tac_weight;  // [16 * hidden_size]
+    std::vector<float> pol_tac_bias;    // [16]
+
     int  hidden_size = NNUE_HIDDEN_SIZE;
-    bool loaded = false;
+    bool has_policy  = false;
+    bool loaded      = false;
 
     bool load(const std::string& path) {
         FILE* f = fopen(path.c_str(), "rb");
@@ -80,33 +95,60 @@ struct NNUEModel {
         fread(&h_size,      4, 1, f);
         fread(&out_size,    4, 1, f);
 
-        if ((int)feat_size != NNUE_FEAT_SIZE || (int)acc_size != NNUE_ACC_SIZE ||
+        if ((version != 1 && version != 2) ||
+            (int)feat_size != NNUE_FEAT_SIZE || (int)acc_size != NNUE_ACC_SIZE ||
             (int)dense_size != NNUE_DENSE_SIZE || (int)out_size != NNUE_OUT_SIZE ||
             h_size == 0 || (int)h_size > NNUE_MAX_HIDDEN) {
             fclose(f); return false;
         }
 
         hidden_size = (int)h_size;
+        has_policy  = false;
 
-        auto read_floats = [&](std::vector<float>& v, size_t n) {
+        auto read_floats = [&](std::vector<float>& v, size_t n) -> bool {
             v.resize(n);
-            fread(v.data(), sizeof(float), n, f);
+            return fread(v.data(), sizeof(float), n, f) == n;
         };
 
-        read_floats(acc_weight, NNUE_FEAT_SIZE * NNUE_ACC_SIZE);
-        read_floats(acc_bias,   NNUE_ACC_SIZE);
-        read_floats(hid_weight, (size_t)hidden_size * (acc_size + dense_size));
-        read_floats(hid_bias,   hidden_size);
-        read_floats(out_weight, (size_t)NNUE_OUT_SIZE * hidden_size);
-        read_floats(out_bias,   NNUE_OUT_SIZE);
+        bool ok =
+            read_floats(acc_weight, (size_t)NNUE_FEAT_SIZE * NNUE_ACC_SIZE) &&
+            read_floats(acc_bias,   NNUE_ACC_SIZE) &&
+            read_floats(hid_weight, (size_t)hidden_size * (acc_size + dense_size)) &&
+            read_floats(hid_bias,   hidden_size) &&
+            read_floats(out_weight, (size_t)NNUE_OUT_SIZE * hidden_size) &&
+            read_floats(out_bias,   NNUE_OUT_SIZE);
+
+        if (ok && version >= 2) {
+            ok =
+                read_floats(pol_from_weight, (size_t)NNUE_POL_FROM_SIZE * hidden_size) &&
+                read_floats(pol_from_bias,   NNUE_POL_FROM_SIZE) &&
+                read_floats(pol_pto_weight,  (size_t)NNUE_POL_PTO_SIZE * hidden_size) &&
+                read_floats(pol_pto_bias,    NNUE_POL_PTO_SIZE) &&
+                read_floats(pol_tac_weight,  (size_t)NNUE_POL_TAC_SIZE * hidden_size) &&
+                read_floats(pol_tac_bias,    NNUE_POL_TAC_SIZE);
+            if (ok) has_policy = true;
+        } else {
+            pol_from_weight.clear(); pol_from_bias.clear();
+            pol_pto_weight.clear();  pol_pto_bias.clear();
+            pol_tac_weight.clear();  pol_tac_bias.clear();
+        }
 
         fclose(f);
-        loaded = true;
-        return true;
+        loaded = ok;
+        return ok;
     }
 
-    // Evaluate using the incremental accumulator in the board
+    // Evaluate value using the incremental accumulator in the board
     void evaluate(const Board& board, float output[NNUE_OUT_SIZE]) const;
+
+    // Evaluate BOTH value and policy priors in a single hidden-layer pass.
+    // If !has_policy or count == 0, only computes value `output`.
+    void evaluate_value_and_policy(
+        const Board& board,
+        float output[NNUE_OUT_SIZE],
+        const Move* moves,
+        int count,
+        double* priors) const;
 
     // Refresh the entire accumulator from scratch
     void refresh_accumulator(const Board& board, Accumulator& acc) const;

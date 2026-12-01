@@ -45,24 +45,34 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import numpy as np
 from chaturaji_board import ChaturajiBoard, ROTATION_MAP
-from features import encode
+from features import encode, encode_move
 
 # ---------------------------------------------------------------------------
 # Binary format constants
 # ---------------------------------------------------------------------------
-MAGIC        = b'CHT2'
-MAX_FEATURES = 40          # exact maximum is lower, but 40 is safe padding
-DENSE_SIZE   = 9
-TARGET_SIZE  = 4
+MAGIC            = b'CHT2'
+MAGIC_V3         = b'CHT3'
+MAX_FEATURES     = 40          # exact maximum is lower, but 40 is safe padding
+DENSE_SIZE       = 9
+TARGET_SIZE      = 4
+MAX_POLICY_MOVES = 64          # legal non-resign moves stored per CHT3 record
 
 # Struct formats (little-endian)
 # Header: magic(4s) n_records(I) max_features(H) dense_size(B) target_size(B) record_size(I)
 HEADER_FMT  = '<4sIHBBI'
 HEADER_SIZE = struct.calcsize(HEADER_FMT)   # 16 bytes
 
-# Record: n_active(H) features(40H) dense(9f) target(4B) q_target(4f)
+# CHT2 Record: n_active(H) features(40H) dense(9f) target(4B) q_target(4f)
 RECORD_FMT  = f'<H{MAX_FEATURES}H{DENSE_SIZE}f{TARGET_SIZE}B4f'
 RECORD_SIZE = struct.calcsize(RECORD_FMT)   # 2 + 80 + 36 + 4 + 16 = 138 bytes
+
+# CHT3 Record: CHT2 + n_policy(H) + 64x[from(B), pto(H), tac(B), prob_u16(H)]
+# Pack arrays contiguously for fast numpy/struct unpacking:
+#   n_policy(H), from(64B), pto(64H), tac(64B), prob_u16(64H)
+POLICY_FMT     = f'<H{MAX_POLICY_MOVES}B{MAX_POLICY_MOVES}H{MAX_POLICY_MOVES}B{MAX_POLICY_MOVES}H'
+POLICY_SIZE    = struct.calcsize(POLICY_FMT)  # 2 + 64 + 128 + 64 + 128 = 386 bytes
+RECORD_FMT_V3  = RECORD_FMT + POLICY_FMT[1:]
+RECORD_SIZE_V3 = struct.calcsize(RECORD_FMT_V3)  # 138 + 386 = 524 bytes
 
 
 # ---------------------------------------------------------------------------
@@ -89,7 +99,9 @@ def parse_selfplay(
     """
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    records: list[bytes] = []
+    records_v2: list[bytes] = []
+    records_pol: list[bytes] = []
+    has_any_policy = False
     skipped = 0
     errors  = 0
 
@@ -108,6 +120,7 @@ def parse_selfplay(
             fen_full = parts[0].strip()
             target_str = parts[1].strip()
             q_str = parts[2].strip() if len(parts) > 2 else None
+            pol_str = parts[3].strip() if len(parts) > 3 else None
 
             # New FEN format: <pieces> <points> <turn_char> <ply>
             # Example: ... 0/0/0/0 r 0
@@ -174,43 +187,88 @@ def parse_selfplay(
             else:
                 canon_q = [float(x) for x in canon_target]
 
-            # Pack record
+            # Pack base CHT2 record
             n_active = len(indices)
             padded   = indices + [0] * (MAX_FEATURES - n_active)
-            record   = struct.pack(RECORD_FMT, n_active, *padded, *dense.tolist(), *canon_target, *canon_q)
-            records.append(record)
+            rec_v2   = struct.pack(RECORD_FMT, n_active, *padded, *dense.tolist(), *canon_target, *canon_q)
+            records_v2.append(rec_v2)
+
+            # Parse optional 4th column: MCTS legal move visit counts
+            pol_entries: list[tuple[int, int, int, int]] = []
+            if pol_str:
+                for tok in pol_str.split():
+                    if ':' not in tok:
+                        continue
+                    m_str, v_str = tok.split(':', 1)
+                    if m_str == 'resign':
+                        continue
+                    try:
+                        c_from, pto_idx, tac_idx = encode_move(board, m_str)
+                        visits = int(v_str)
+                        pol_entries.append((c_from, pto_idx, tac_idx, max(0, visits)))
+                    except Exception:
+                        continue
+
+            if pol_entries:
+                has_any_policy = True
+                # If > MAX_POLICY_MOVES, keep highest-visit moves first
+                if len(pol_entries) > MAX_POLICY_MOVES:
+                    pol_entries.sort(key=lambda e: e[3], reverse=True)
+                    pol_entries = pol_entries[:MAX_POLICY_MOVES]
+                total_v = sum(e[3] for e in pol_entries)
+                n_pol = len(pol_entries)
+                p_from = [0] * MAX_POLICY_MOVES
+                p_pto  = [0] * MAX_POLICY_MOVES
+                p_tac  = [0] * MAX_POLICY_MOVES
+                p_prob = [0] * MAX_POLICY_MOVES
+                for k, (cf, pto, tac, v) in enumerate(pol_entries):
+                    p_from[k] = cf
+                    p_pto[k]  = pto
+                    p_tac[k]  = tac
+                    if total_v > 0:
+                        p_prob[k] = min(65535, int(round((v / total_v) * 65535.0)))
+                    else:
+                        p_prob[k] = min(65535, int(round(65535.0 / n_pol)))
+                records_pol.append(struct.pack(POLICY_FMT, n_pol, *p_from, *p_pto, *p_tac, *p_prob))
+            else:
+                records_pol.append(b'\x00' * POLICY_SIZE)
 
     if errors:
         print(f"  {errors} lines had errors and were skipped.", file=sys.stderr)
 
-    n_records = len(records)
+    n_records = len(records_v2)
+    out_magic = MAGIC_V3 if has_any_policy else MAGIC
+    out_rec_size = RECORD_SIZE_V3 if has_any_policy else RECORD_SIZE
 
     # Write binary file
     with open(output_path, 'wb') as f:
         # Header
         header = struct.pack(
             HEADER_FMT,
-            MAGIC,
+            out_magic,
             n_records,
             MAX_FEATURES,
             DENSE_SIZE,
             TARGET_SIZE,
-            RECORD_SIZE,
+            out_rec_size,
         )
         f.write(header)
-
-        # Records
-        for rec in records:
-            f.write(rec)
+        if has_any_policy:
+            for r2, rp in zip(records_v2, records_pol):
+                f.write(r2)
+                f.write(rp)
+        else:
+            for r2 in records_v2:
+                f.write(r2)
 
     size_kb = output_path.stat().st_size / 1024
     if verbose:
-        print(f"\nWrote {n_records:,} records to {output_path}")
+        print(f"\nWrote {n_records:,} records to {output_path} (format={out_magic.decode()})")
         print(f"Skipped {skipped:,} opening positions (skip_opening={skip_opening})")
-        print(f"File size: {size_kb:.1f} KB  ({RECORD_SIZE} bytes/record)")
+        print(f"File size: {size_kb:.1f} KB  ({out_rec_size} bytes/record)")
         if n_records > 0:
             print(f"\nSample record 0:")
-            _print_sample(records[0])
+            _print_sample(records_v2[0])
 
     return n_records
 

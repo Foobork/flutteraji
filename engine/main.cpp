@@ -478,13 +478,35 @@ static int nnueProbeMain(int argc, char* argv[]) {
     printf("  %-8s (left):   %.1f%%\n", color_names[(active+1)%4], root_probs[1] * 100);
     printf("  %-8s (across): %.1f%%\n", color_names[(active+2)%4], root_probs[2] * 100);
     printf("  %-8s (right):  %.1f%%\n", color_names[(active+3)%4], root_probs[3] * 100);
+
+    // Generate moves
+    Move moves[MAX_MOVES];
+    int moveCount = board.generateMoves(moves);
+
+    if (nnue.has_policy) {
+        Move nonResign[MAX_MOVES];
+        int nrCount = 0;
+        for (int i = 0; i < moveCount; i++) {
+            if (moves[i] != RESIGN_MOVE) nonResign[nrCount++] = moves[i];
+        }
+        double priors[MAX_MOVES] = {};
+        float vtmp[NNUE_OUT_SIZE];
+        nnue.evaluate_value_and_policy(board, vtmp, nonResign, nrCount, priors);
+        std::vector<int> idx(nrCount);
+        for (int i = 0; i < nrCount; i++) idx[i] = i;
+        std::sort(idx.begin(), idx.end(), [&](int a, int b) { return priors[a] > priors[b]; });
+        printf("\nPolicyNet priors (top moves):\n");
+        for (int k = 0; k < nrCount; k++) {
+            int i = idx[k];
+            int fc = nonResign[i].from & 7, fr = 8 - (nonResign[i].from >> 4);
+            int tc = nonResign[i].to   & 7, tr = 8 - (nonResign[i].to   >> 4);
+            printf("  %c%d%c%d      %6.2f%%\n", 'a'+fc, fr, 'a'+tc, tr, priors[i] * 100.0);
+        }
+    }
+
     printf("\nDepth-1 move ranking (by active player's winning probability after move):\n");
     printf("  %-8s  %6s  %s\n", "Move", "Self%", "Probs [self / left / across / right]");
     printf("  %s\n", std::string(68, '-').c_str());
-
-    // Generate moves, evaluate each
-    Move moves[MAX_MOVES];
-    int moveCount = board.generateMoves(moves);
 
     struct MoveResult {
         Move move;

@@ -190,8 +190,8 @@ public:
     }
 
     // Run `iterations` MCTS simulations from rootBoard.
-    // Caller owns the root node.
-    void search(Node& root, const Board& rootBoard, int iterations) {
+    // Caller owns the root node. If dirichletEps > 0, blends Dir(0.3) noise into root priors.
+    void search(Node& root, const Board& rootBoard, int iterations, double dirichletEps = 0.0) {
         Board preparedRoot;
         memcpy(&preparedRoot, &rootBoard, sizeof(Board));
         preparedRoot.undoCount = 0;  // simulations start fresh — don't inherit game history
@@ -199,10 +199,15 @@ public:
             nnueModel_->refresh_accumulator(preparedRoot, preparedRoot.nnue_acc);
         }
 
+        bool noiseApplied = false;
         for (int i = 0; i < iterations; i++) {
             Board board;
             memcpy(&board, &preparedRoot, sizeof(Board));
             simulate(root, board);
+            if (!noiseApplied && dirichletEps > 0.0 && root.expanded && root.children.size() > 1) {
+                applyDirichletNoise(root, dirichletEps, 0.3);
+                noiseApplied = true;
+            }
         }
     }
 
@@ -231,7 +236,10 @@ private:
             depth++;
         }
 
-        // ---- 2. Expansion: add children of an unexpanded non-terminal leaf ----
+        // ---- 2. Expansion + 3. Evaluation (single hidden-layer pass when PolicyNet loaded) ----
+        double evalPoints[4] = {0.0, 0.0, 0.0, 0.0};
+        bool evaluated = false;
+
         if (board.turn != GAME_OVER && !node->expanded) {
             Move moves[MAX_MOVES];
             int rawCount = board.generateMoves(moves);
@@ -257,17 +265,28 @@ private:
 
             if (count > 0) {
                 node->children.reserve(count);
-                std::vector<double> scores(count);
-                double scoreSum = 0.0;
-                for (int i = 0; i < count; i++) {
-                    scores[i] = scoreMove(board, filtered[i]);
-                    scoreSum += scores[i];
+                double priors[MAX_MOVES];
+
+                if (nnueModel_ && nnueModel_->loaded && nnueModel_->has_policy && !claimWin) {
+                    float probs[NNUE_OUT_SIZE];
+                    nnueModel_->evaluate_value_and_policy(board, probs, filtered, count, priors);
+                    for (int c = 0; c < 4; c++) {
+                        int rel = NNUE_RELATION[board.turn][c];
+                        evalPoints[c] = (double)(probs[rel] * 12.0f);
+                    }
+                    evaluated = true;
+                } else {
+                    double scoreSum = 0.0;
+                    for (int i = 0; i < count; i++) {
+                        priors[i] = scoreMove(board, filtered[i]);
+                        scoreSum += priors[i];
+                    }
+                    if (scoreSum <= 0.0) scoreSum = 1.0;
+                    for (int i = 0; i < count; i++) priors[i] /= scoreSum;
                 }
-                if (scoreSum <= 0.0) scoreSum = 1.0;
 
                 for (int i = 0; i < count; i++) {
-                    double normalizedPrior = scores[i] / scoreSum;
-                    auto child = std::make_unique<Node>(filtered[i], node, normalizedPrior);
+                    auto child = std::make_unique<Node>(filtered[i], node, priors[i]);
                     node->children.push_back(std::move(child));
                 }
 
@@ -280,26 +299,27 @@ private:
             node->expanded = true;
         }
 
-        // ---- 3. Evaluation (AlphaZero-style leaf eval, no rollout) ----
-        double evalPoints[4] = {0.0, 0.0, 0.0, 0.0};
-        if (board.turn == GAME_OVER) {
-            auto rp = calculateRankPoints(board.points);
-            for (int c = 0; c < 4; c++) evalPoints[c] = (double)rp[c];
-        } else if (nnueModel_ && nnueModel_->loaded) {
-            float probs[NNUE_OUT_SIZE];
-            nnueModel_->evaluate(board, probs);
-            // NNUE predicts distribution [self, left, across, right] relative to board.turn.
-            // Map back to [Red, Blue, Yellow, Green] and scale to rank-points (sum=12).
-            for (int c = 0; c < 4; c++) {
-                int rel = NNUE_RELATION[board.turn][c];
-                evalPoints[c] = (double)(probs[rel] * 12.0f);
+        // ---- 3. Evaluation (if not already computed jointly with policy above) ----
+        if (!evaluated) {
+            if (board.turn == GAME_OVER) {
+                auto rp = calculateRankPoints(board.points);
+                for (int c = 0; c < 4; c++) evalPoints[c] = (double)rp[c];
+            } else if (nnueModel_ && nnueModel_->loaded) {
+                float probs[NNUE_OUT_SIZE];
+                nnueModel_->evaluate(board, probs);
+                // NNUE predicts distribution [self, left, across, right] relative to board.turn.
+                // Map back to [Red, Blue, Yellow, Green] and scale to rank-points (sum=12).
+                for (int c = 0; c < 4; c++) {
+                    int rel = NNUE_RELATION[board.turn][c];
+                    evalPoints[c] = (double)(probs[rel] * 12.0f);
+                }
+            } else {
+                auto evalScores = evaluate(board);
+                int rounded[4];
+                for (int c = 0; c < 4; c++) rounded[c] = static_cast<int>(std::round(evalScores[c]));
+                auto rp = calculateRankPoints(rounded);
+                for (int c = 0; c < 4; c++) evalPoints[c] = (double)rp[c];
             }
-        } else {
-            auto evalScores = evaluate(board);
-            int rounded[4];
-            for (int c = 0; c < 4; c++) rounded[c] = static_cast<int>(std::round(evalScores[c]));
-            auto rp = calculateRankPoints(rounded);
-            for (int c = 0; c < 4; c++) evalPoints[c] = (double)rp[c];
         }
 
         // ---- 4. Backpropagation ----
@@ -308,6 +328,20 @@ private:
             n->visitCount++;
             for (int c = 0; c < 4; c++) n->qSum[c] += evalPoints[c];
             n = n->parent;
+        }
+    }
+
+    void applyDirichletNoise(Node& root, double eps, double alpha) {
+        std::gamma_distribution<double> gamma(alpha, 1.0);
+        std::vector<double> noise(root.children.size());
+        double sum = 0.0;
+        for (size_t i = 0; i < noise.size(); i++) {
+            noise[i] = gamma(rng_);
+            sum += noise[i];
+        }
+        if (sum <= 0.0) return;
+        for (size_t i = 0; i < root.children.size(); i++) {
+            root.children[i]->prior = (1.0 - eps) * root.children[i]->prior + eps * (noise[i] / sum);
         }
     }
 

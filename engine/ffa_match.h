@@ -202,12 +202,14 @@ static int runFFAMatch(const FFAMatchConfig& cfg) {
     printf("  1v3 FFA Match (%d games, %d iters/move, %d threads)\n",
            totalGames, cfg.iters, numThreads);
     printf("============================================================\n");
-    printf("Candidate : %s (hidden=%d)\n",
+    printf("Candidate : %s (hidden=%d%s)\n",
            useCand ? cfg.candidate.c_str() : "Hand-crafted",
-           useCand ? candModel.hidden_size : 0);
-    printf("Baseline  : %s (hidden=%d)\n",
+           useCand ? candModel.hidden_size : 0,
+           (useCand && candModel.has_policy) ? ", policy" : "");
+    printf("Baseline  : %s (hidden=%d%s)\n",
            useBase ? cfg.baseline.c_str() : "Hand-crafted",
-           useBase ? baseModel.hidden_size : 0);
+           useBase ? baseModel.hidden_size : 0,
+           (useBase && baseModel.has_policy) ? ", policy" : "");
     printf("Format    : %s (%d paired %d-ply openings x 4 seat rotations)\n\n",
            cfg.symmetric ? "Symmetric (1v3 + 3v1)" : "1x Candidate vs 3x Baseline",
            cfg.openings, cfg.openPlies);

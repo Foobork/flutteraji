@@ -23,10 +23,18 @@ on:
         description: 'Opening temperature plies'
         required: true
         default: '8'
+      dirichlet:
+        description: 'Root Dirichlet noise epsilon during self-play (0 disables)'
+        required: true
+        default: '0.20'
       q_weight:
         description: 'MCTS Q-value target weight (0.0=Result, 1.0=Q)'
         required: true
         default: '0.25'
+      policy_weight:
+        description: 'Policy head cross-entropy loss weight (0 disables PolicyNet)'
+        required: true
+        default: '0.50'
       hidden_size:
         description: 'NNUE hidden layer width (32, 64, 128)'
         required: true
@@ -86,6 +94,7 @@ jobs:
             --games ${{ github.event.inputs.games_per_shard }} \
             --iters ${{ github.event.inputs.iters }} \
             --temp-plies ${{ github.event.inputs.temp_plies }} \
+            --dirichlet ${{ github.event.inputs.dirichlet }} \
             --threads $(nproc) \
             --seed ${SHARD_SEED} \
             --out engine/selfplay_s${{ matrix.shard }}.txt
@@ -152,6 +161,7 @@ jobs:
             --batch ${{ github.event.inputs.batch_size }} \
             --lr 1e-3 \
             --q-weight ${{ github.event.inputs.q_weight }} \
+            --policy-weight ${{ github.event.inputs.policy_weight }} \
             --hidden ${{ github.event.inputs.hidden_size }} \
             --threads $(nproc) \
             --seed ${{ github.event.inputs.base_seed }}

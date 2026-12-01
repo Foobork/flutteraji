@@ -12,7 +12,10 @@ import sys
 from pathlib import Path
 
 # Binary format constants matching parse_selfplay.py
-MAGIC        = b'CHT2'
+SUPPORTED_FORMATS = {
+    b'CHT2': 138,
+    b'CHT3': 524,
+}
 MAX_FEATURES = 40
 DENSE_SIZE   = 9
 TARGET_SIZE  = 4
@@ -20,71 +23,72 @@ TARGET_SIZE  = 4
 HEADER_FMT  = '<4sIHBBI'
 HEADER_SIZE = struct.calcsize(HEADER_FMT)   # 16 bytes
 
-RECORD_FMT  = f'<H{MAX_FEATURES}H{DENSE_SIZE}f{TARGET_SIZE}B4f'
-RECORD_SIZE = struct.calcsize(RECORD_FMT)   # 138 bytes
-
 
 def merge_datasets(input_paths: list[Path], output_path: Path) -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    
+
     total_records = 0
     valid_inputs: list[tuple[Path, int]] = []
-    
+    target_magic: bytes | None = None
+    target_rec_size: int | None = None
+
     for p in input_paths:
         if not p.exists():
             print(f"Skipping missing file: {p}", file=sys.stderr)
             continue
-            
+
         file_size = p.stat().st_size
         if file_size < HEADER_SIZE:
             print(f"Skipping empty/corrupt file: {p}", file=sys.stderr)
             continue
-            
+
         with open(p, 'rb') as f:
             header = f.read(HEADER_SIZE)
             magic, n_records, max_f, d_size, t_size, rec_size = struct.unpack(HEADER_FMT, header)
-            
-            if magic != MAGIC:
-                print(f"Skipping {p.name} (magic {magic!r} != expected {MAGIC!r})", file=sys.stderr)
+
+            if magic not in SUPPORTED_FORMATS or rec_size != SUPPORTED_FORMATS[magic]:
+                print(f"Skipping {p.name} (unsupported magic={magic!r}, rec_size={rec_size})", file=sys.stderr)
                 continue
-            if rec_size != RECORD_SIZE:
-                print(f"Skipping {p.name} (record size {rec_size} != expected {RECORD_SIZE})", file=sys.stderr)
+
+            if target_magic is None:
+                target_magic = magic
+                target_rec_size = rec_size
+            elif magic != target_magic or rec_size != target_rec_size:
+                print(f"Skipping {p.name} (format {magic!r} != {target_magic!r})", file=sys.stderr)
                 continue
-                
-            expected_size = HEADER_SIZE + n_records * RECORD_SIZE
+
+            expected_size = HEADER_SIZE + n_records * rec_size
             if file_size != expected_size:
                 print(f"Warning: {p.name} file size ({file_size}) != expected ({expected_size})", file=sys.stderr)
-                
-            print(f"  + {p.name:18}: {n_records:,} records")
+
+            print(f"  + {p.name:18}: {n_records:,} records ({magic.decode()})")
             valid_inputs.append((p, n_records))
             total_records += n_records
 
-    if total_records == 0:
+    if total_records == 0 or target_magic is None or target_rec_size is None:
         raise ValueError("No valid records found to merge!")
 
-    print(f"\nMerging {len(valid_inputs)} files into {output_path} ({total_records:,} total records)...")
-    
+    print(f"\nMerging {len(valid_inputs)} files ({target_magic.decode()}) into {output_path} ({total_records:,} total records)...")
+
     with open(output_path, 'wb') as out_f:
-        # Write merged header
         merged_header = struct.pack(
             HEADER_FMT,
-            MAGIC,
+            target_magic,
             total_records,
             MAX_FEATURES,
             DENSE_SIZE,
             TARGET_SIZE,
-            RECORD_SIZE,
+            target_rec_size,
         )
         out_f.write(merged_header)
-        
-        # Stream record data from each input file in 1MB chunks
+
         CHUNK_SIZE = 1024 * 1024  # 1 MB
         written = 0
-        
+
         for p, n_rec in valid_inputs:
             with open(p, 'rb') as in_f:
                 in_f.seek(HEADER_SIZE)
-                bytes_to_copy = n_rec * RECORD_SIZE
+                bytes_to_copy = n_rec * target_rec_size
                 copied = 0
                 while copied < bytes_to_copy:
                     to_read = min(CHUNK_SIZE, bytes_to_copy - copied)

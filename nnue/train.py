@@ -60,27 +60,58 @@ def value_loss(logits: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     return -(target * log_probs).sum(dim=-1).mean()
 
 
+def policy_loss(
+    pol_logits: torch.Tensor,
+    pol_target: torch.Tensor,
+    pol_mask: torch.Tensor,
+) -> tuple[torch.Tensor, int, int]:
+    """
+    Masked cross-entropy loss over legal moves.
+    Returns (loss, top1_correct, valid_positions).
+    """
+    has_moves = pol_mask.any(dim=-1) & (pol_target.sum(dim=-1) > 0.0)
+    n_valid = int(has_moves.sum().item())
+    if n_valid == 0:
+        return pol_logits.sum() * 0.0, 0, 0
+
+    vl = pol_logits[has_moves]
+    vt = pol_target[has_moves]
+    log_p = F.log_softmax(vl, dim=-1)
+    loss = -(vt * log_p).sum(dim=-1).mean()
+
+    pred_top1 = vl.argmax(dim=-1)
+    tgt_top1  = vt.argmax(dim=-1)
+    correct = int((pred_top1 == tgt_top1).sum().item())
+    return loss, correct, n_valid
+
+
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
 def train(
-    data_path:   Path,
-    out_path:    Path,
-    epochs:      int   = 25,
-    batch_size:  int   = 1024,
-    lr:          float = 1e-3,
-    val_split:   float = 0.05,
-    q_weight:    float = 0.10,
-    hidden_size: int   = 32,
-    threads:     int   = 4,
-    seed:        int   = 42,
+    data_path:     Path,
+    out_path:      Path,
+    epochs:        int   = 25,
+    batch_size:    int   = 1024,
+    lr:            float = 1e-3,
+    val_split:     float = 0.05,
+    q_weight:      float = 0.10,
+    hidden_size:   int   = 32,
+    policy_weight: float = 0.50,
+    threads:       int   = 4,
+    seed:          int   = 42,
 ) -> None:
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
+    # Probe dataset header to see if policy targets are available
+    probe_ds = SelfplayDataset(data_path, q_weight=q_weight, include_policy=False)
+    use_policy = probe_ds.has_policy and policy_weight > 0.0
+    del probe_ds
+
     # --- Dataset split ---
-    full_ds = SelfplayDataset(data_path, q_weight=q_weight)
+    full_ds = SelfplayDataset(data_path, q_weight=q_weight, include_policy=use_policy)
     n_val   = max(1, int(len(full_ds) * val_split))
     n_train = len(full_ds) - n_val
     train_ds, val_ds = random_split(
@@ -88,27 +119,27 @@ def train(
         generator=torch.Generator().manual_seed(seed),
     )
 
+    collate_fn = SelfplayDataset.collate_policy if use_policy else SelfplayDataset.collate
     train_loader = DataLoader(
         train_ds, batch_size=batch_size, shuffle=True,
-        collate_fn=SelfplayDataset.collate,
+        collate_fn=collate_fn,
         num_workers=0,
     )
     val_loader = DataLoader(
         val_ds, batch_size=batch_size, shuffle=False,
-        collate_fn=SelfplayDataset.collate,
+        collate_fn=collate_fn,
         num_workers=0,
     )
 
     print(f"Dataset : {len(full_ds):,} positions  "
-          f"(train {n_train:,} / val {n_val:,})")
-    print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   Hidden: {hidden_size}   Threads: {threads}")
+          f"(train {n_train:,} / val {n_val:,})  format={full_ds.magic.decode()}")
+    print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   "
+          f"Hidden: {hidden_size}   PolicyW: {policy_weight if use_policy else 0.0}   Threads: {threads}")
     print(f"Output  : {out_path}\n")
 
     # --- Model ---
-    model = ChaturajiNNUE(hidden_size=hidden_size)
+    model = ChaturajiNNUE(hidden_size=hidden_size, with_policy=use_policy)
 
-    # EmbeddingBag produces sparse gradients → needs SparseAdam.
-    # All other parameters use regular Adam.
     sparse_params = [model.accumulator.weight]
     dense_params  = [p for name, p in model.named_parameters()
                      if name != 'accumulator.weight']
@@ -120,18 +151,21 @@ def train(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer_dense, T_max=epochs, eta_min=1e-5)
 
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Model params: {n_params:,}\n")
+    print(f"Model params: {n_params:,}  (with_policy={use_policy})\n")
 
     # --- Training loop ---
     best_val_loss = float('inf')
-    header = f"{'Epoch':>5}  {'Train Loss':>10}  {'Val Loss':>10}  {'LR':>9}  {'Time':>6}"
+    if use_policy:
+        header = (f"{'Epoch':>5}  {'TrTotal':>8}  {'TrVal':>7}  {'TrPol':>7}  "
+                  f"{'VaTotal':>8}  {'VaVal':>7}  {'VaPol':>7}  {'Top1':>6}  {'LR':>9}  {'Time':>6}")
+    else:
+        header = f"{'Epoch':>5}  {'Train Loss':>10}  {'Val Loss':>10}  {'LR':>9}  {'Time':>6}"
     print(header)
     print('-' * len(header))
 
     for epoch in range(1, epochs + 1):
         t0 = time.time()
 
-        # Cosine LR decay on SparseAdam optimizer as well
         cur_lr = lr * (0.5 * (1.0 + math.cos(math.pi * (epoch - 1) / max(1, epochs))))
         cur_lr = max(cur_lr, 1e-5)
         for pg in optimizer.param_groups:
@@ -139,44 +173,80 @@ def train(
 
         # Train
         model.train()
-        train_loss_sum = 0.0
-        train_batches  = 0
-        for feat, off, den, tgt in train_loader:
+        tr_tot_sum = 0.0
+        tr_val_sum = 0.0
+        tr_pol_sum = 0.0
+        train_batches = 0
+        for batch in train_loader:
             optimizer.zero_grad()
             optimizer_dense.zero_grad()
-            logits = model(feat, off, den, return_logits=True)
-            loss = value_loss(logits, tgt)
+            if use_policy:
+                feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
+                v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
+                v_loss = value_loss(v_logits, tgt)
+                p_loss, _, _ = policy_loss(p_logits, mpr, mm)
+                loss = v_loss + policy_weight * p_loss
+                tr_val_sum += v_loss.item()
+                tr_pol_sum += p_loss.item()
+            else:
+                feat, off, den, tgt = batch
+                logits = model(feat, off, den, return_logits=True)
+                loss = value_loss(logits, tgt)
             loss.backward()
             optimizer.step()
             optimizer_dense.step()
-            train_loss_sum += loss.item()
-            train_batches  += 1
+            tr_tot_sum += loss.item()
+            train_batches += 1
 
         # Validate
         model.eval()
-        val_loss_sum = 0.0
-        val_batches  = 0
+        va_tot_sum = 0.0
+        va_val_sum = 0.0
+        va_pol_sum = 0.0
+        va_top1_ok = 0
+        va_top1_n  = 0
+        val_batches = 0
         with torch.no_grad():
-            for feat, off, den, tgt in val_loader:
-                logits = model(feat, off, den, return_logits=True)
-                loss = value_loss(logits, tgt)
-                val_loss_sum += loss.item()
-                val_batches  += 1
+            for batch in val_loader:
+                if use_policy:
+                    feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
+                    v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
+                    v_loss = value_loss(v_logits, tgt)
+                    p_loss, ok, nv = policy_loss(p_logits, mpr, mm)
+                    loss = v_loss + policy_weight * p_loss
+                    va_val_sum += v_loss.item()
+                    va_pol_sum += p_loss.item()
+                    va_top1_ok += ok
+                    va_top1_n  += nv
+                else:
+                    feat, off, den, tgt = batch
+                    logits = model(feat, off, den, return_logits=True)
+                    loss = value_loss(logits, tgt)
+                va_tot_sum += loss.item()
+                val_batches += 1
 
         scheduler.step()
 
-        avg_train = train_loss_sum / max(train_batches, 1)
-        avg_val   = val_loss_sum   / max(val_batches, 1)
-        elapsed   = time.time() - t0
+        avg_tr = tr_tot_sum / max(train_batches, 1)
+        avg_va = va_tot_sum / max(val_batches, 1)
+        elapsed = time.time() - t0
 
         improved = ''
-        if avg_val < best_val_loss:
-            best_val_loss = avg_val
+        if avg_va < best_val_loss:
+            best_val_loss = avg_va
             torch.save(model.state_dict(), out_path)
             improved = ' *'
 
-        print(f"{epoch:>5}  {avg_train:>10.4f}  {avg_val:>10.4f}  "
-              f"{cur_lr:>9.2e}  {elapsed:>5.1f}s{improved}")
+        if use_policy:
+            top1_pct = (100.0 * va_top1_ok / max(va_top1_n, 1))
+            print(f"{epoch:>5}  {avg_tr:>8.4f}  {tr_val_sum/max(train_batches,1):>7.4f}  "
+                  f"{tr_pol_sum/max(train_batches,1):>7.4f}  "
+                  f"{avg_va:>8.4f}  {va_val_sum/max(val_batches,1):>7.4f}  "
+                  f"{va_pol_sum/max(val_batches,1):>7.4f}  {top1_pct:>5.1f}%  "
+                  f"{cur_lr:>9.2e}  {elapsed:>5.1f}s{improved}")
+        else:
+            print(f"{epoch:>5}  {avg_tr:>10.4f}  {avg_va:>10.4f}  "
+                  f"{cur_lr:>9.2e}  {elapsed:>5.1f}s{improved}")
 
     print(f"\nBest val loss: {best_val_loss:.4f}")
     print(f"Saved to: {out_path}")
@@ -187,29 +257,31 @@ def train(
 # ---------------------------------------------------------------------------
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train ChaturajiNNUE")
-    parser.add_argument('--data',      type=Path,  default=Path('nnue/data/merged_replay.bin'))
-    parser.add_argument('--out',       type=Path,  default=Path('nnue/checkpoints/gen7.pt'))
-    parser.add_argument('--epochs',    type=int,   default=25)
-    parser.add_argument('--batch',     type=int,   default=1024)
-    parser.add_argument('--lr',        type=float, default=1e-3)
-    parser.add_argument('--val-split', type=float, default=0.05)
-    parser.add_argument('--q-weight',  type=float, default=0.10, help='Weight for MCTS Q-values (0.0=Result, 1.0=Q)')
-    parser.add_argument('--hidden',    type=int,   default=32,   help='Hidden layer width (default: 32, max: 256)')
-    parser.add_argument('--threads',   type=int,   default=4)
-    parser.add_argument('--seed',      type=int,   default=42)
+    parser.add_argument('--data',          type=Path,  default=Path('nnue/data/merged_replay.bin'))
+    parser.add_argument('--out',           type=Path,  default=Path('nnue/checkpoints/gen10.pt'))
+    parser.add_argument('--epochs',        type=int,   default=25)
+    parser.add_argument('--batch',         type=int,   default=1024)
+    parser.add_argument('--lr',            type=float, default=1e-3)
+    parser.add_argument('--val-split',     type=float, default=0.05)
+    parser.add_argument('--q-weight',      type=float, default=0.10, help='Weight for MCTS Q-values (0.0=Result, 1.0=Q)')
+    parser.add_argument('--hidden',        type=int,   default=32,   help='Hidden layer width (default: 32, max: 256)')
+    parser.add_argument('--policy-weight', type=float, default=0.50, help='Policy cross-entropy loss weight (0 disables)')
+    parser.add_argument('--threads',       type=int,   default=4)
+    parser.add_argument('--seed',          type=int,   default=42)
     args = parser.parse_args()
 
     train(
-        data_path   = args.data,
-        out_path    = args.out,
-        epochs      = args.epochs,
-        batch_size  = args.batch,
-        lr          = args.lr,
-        val_split   = args.val_split,
-        q_weight    = args.q_weight,
-        hidden_size = args.hidden,
-        threads     = args.threads,
-        seed        = args.seed,
+        data_path     = args.data,
+        out_path      = args.out,
+        epochs        = args.epochs,
+        batch_size    = args.batch,
+        lr            = args.lr,
+        val_split     = args.val_split,
+        q_weight      = args.q_weight,
+        hidden_size   = args.hidden,
+        policy_weight = args.policy_weight,
+        threads       = args.threads,
+        seed          = args.seed,
     )
 
 

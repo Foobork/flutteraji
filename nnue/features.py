@@ -15,7 +15,7 @@ The canonical() method on ChaturajiBoard handles the rotation.
 
 from __future__ import annotations
 import numpy as np
-from chaturaji_board import ChaturajiBoard, KING
+from chaturaji_board import ChaturajiBoard, KING, PAWN, _rotate
 
 # ---------------------------------------------------------------------------
 # Feature space constants
@@ -23,6 +23,11 @@ from chaturaji_board import ChaturajiBoard, KING
 NUM_PIECE_TYPES = 5   # pawn, knight, bishop, rook, king
 NUM_RELATIONS   = 4   # self, left, across, right
 NUM_SQUARES     = 64
+
+# Policy head dimensions (NNUE v2)
+POL_FROM_SIZE = 64
+POL_PTO_SIZE  = NUM_PIECE_TYPES * NUM_SQUARES  # 320
+POL_TAC_SIZE  = 16  # cap_class (0..7) + (is_promo ? 8 : 0)
 
 # Alive features: 4 × 5 × 64 = 1,280
 ALIVE_SIZE   = NUM_RELATIONS * NUM_PIECE_TYPES * NUM_SQUARES   # 1,280
@@ -117,3 +122,47 @@ def encode(board: ChaturajiBoard) -> tuple[list[int], np.ndarray]:
     dense[8] = b.ply / MAX_PLY                      # game length normalised
 
     return indices, dense
+
+
+def encode_move(board: ChaturajiBoard, move_str: str) -> tuple[int, int, int]:
+    """
+    Encode a legal coordinate move (e.g. 'a2a3') from `board` (in original
+    orientation, before canonical rotation) into canonical policy indices:
+        (canon_from: 0..63, pto_idx: 0..319, tac_idx: 0..15)
+
+    Matches C++ NNUEModel::evaluate_value_and_policy and Dart NNUEModel.
+    """
+    if len(move_str) != 4:
+        raise ValueError(f"Expected 4-char coordinate move, got {move_str!r}")
+    fc = ord(move_str[0]) - ord('a')
+    fr = 8 - int(move_str[1])
+    tc = ord(move_str[2]) - ord('a')
+    tr = 8 - int(move_str[3])
+    if not (0 <= fc < 8 and 0 <= fr < 8 and 0 <= tc < 8 and 0 <= tr < 8):
+        raise ValueError(f"Move square out of range: {move_str!r}")
+
+    moving = board.board[fr][fc]
+    if moving is None:
+        raise ValueError(f"No piece on source square for move {move_str!r}")
+    target = board.board[tr][tc]
+
+    active = board.turn
+    cfr, cfc = _rotate(fr, fc, active)
+    ctr, ctc = _rotate(tr, tc, active)
+    canon_from = cfr * 8 + cfc
+    canon_to   = ctr * 8 + ctc
+
+    pid = moving.piece_type
+    pto_idx = pid * NUM_SQUARES + canon_to
+
+    cap_class = 0
+    if target is not None:
+        if not target.is_dead:
+            cap_class = 1 + target.piece_type  # 1..5
+        else:
+            cap_class = 7 if target.piece_type == KING else 6
+
+    is_promo = (pid == PAWN and canon_to < 8)
+    tac_idx = cap_class + (8 if is_promo else 0)
+
+    return canon_from, pto_idx, tac_idx

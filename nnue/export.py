@@ -44,19 +44,21 @@ sys.path.insert(0, str(Path(__file__).parent))
 import torch
 import numpy as np
 from model   import ChaturajiNNUE
-from features import FEATURE_SIZE, DENSE_SIZE
+from features import FEATURE_SIZE, DENSE_SIZE, POL_FROM_SIZE, POL_PTO_SIZE, POL_TAC_SIZE
 
-MAGIC   = b'CHATNNUE'
-VERSION = 1
+MAGIC      = b'CHATNNUE'
+VERSION_V1 = 1
+VERSION_V2 = 2
 
 
 def export(checkpoint_path: Path, output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Load weights and auto-detect hidden layer width from checkpoint
+    # Load weights and auto-detect hidden width and policy head from checkpoint
     state = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     hidden_size = int(state['hidden.bias'].shape[0])
-    model = ChaturajiNNUE(hidden_size=hidden_size)
+    with_policy = 'pol_from.weight' in state
+    model = ChaturajiNNUE(hidden_size=hidden_size, with_policy=with_policy)
     model.load_state_dict(state)
     model.eval()
 
@@ -64,13 +66,14 @@ def export(checkpoint_path: Path, output_path: Path) -> None:
     HIDDEN_SIZE = model.hidden_size                    # 32, 64, 128, ...
     HIDDEN_IN   = ACC_SIZE + DENSE_SIZE                # 265
     OUT_SIZE    = model.OUTPUT_SIZE                    # 4
+    version     = VERSION_V2 if with_policy else VERSION_V1
 
     # Verify shapes match expectations
     acc_w = model.accumulator.weight.detach().numpy()  # (1408, 256)
     acc_b = model.acc_bias.detach().numpy()            # (256,)
-    hid_w = model.hidden.weight.detach().numpy()       # (32, 265)
-    hid_b = model.hidden.bias.detach().numpy()         # (32,)
-    out_w = model.value_head.weight.detach().numpy()   # (4, 32)
+    hid_w = model.hidden.weight.detach().numpy()       # (H, 265)
+    hid_b = model.hidden.bias.detach().numpy()         # (H,)
+    out_w = model.value_head.weight.detach().numpy()   # (4, H)
     out_b = model.value_head.bias.detach().numpy()     # (4,)
 
     assert acc_w.shape == (FEATURE_SIZE, ACC_SIZE),    f"acc_weight shape {acc_w.shape}"
@@ -84,15 +87,15 @@ def export(checkpoint_path: Path, output_path: Path) -> None:
         # Header
         f.write(MAGIC)
         f.write(struct.pack('<IIIIII',
-            VERSION,
+            version,
             FEATURE_SIZE,   # 1408
             ACC_SIZE,       # 256
             DENSE_SIZE,     # 9
-            HIDDEN_SIZE,    # 32
+            HIDDEN_SIZE,    # 32, 64, ...
             OUT_SIZE,       # 4
         ))
 
-        # Weights (all float32, little-endian)
+        # Base value weights (all float32, little-endian)
         f.write(acc_w.astype('<f4').tobytes())
         f.write(acc_b.astype('<f4').tobytes())
         f.write(hid_w.astype('<f4').tobytes())
@@ -100,8 +103,31 @@ def export(checkpoint_path: Path, output_path: Path) -> None:
         f.write(out_w.astype('<f4').tobytes())
         f.write(out_b.astype('<f4').tobytes())
 
+        # Optional v2 policy head weights
+        if with_policy:
+            pf_w = model.pol_from.weight.detach().numpy()
+            pf_b = model.pol_from.bias.detach().numpy()
+            pp_w = model.pol_pto.weight.detach().numpy()
+            pp_b = model.pol_pto.bias.detach().numpy()
+            pt_w = model.pol_tac.weight.detach().numpy()
+            pt_b = model.pol_tac.bias.detach().numpy()
+
+            assert pf_w.shape == (POL_FROM_SIZE, HIDDEN_SIZE), f"pol_from_w {pf_w.shape}"
+            assert pf_b.shape == (POL_FROM_SIZE,),             f"pol_from_b {pf_b.shape}"
+            assert pp_w.shape == (POL_PTO_SIZE, HIDDEN_SIZE),  f"pol_pto_w {pp_w.shape}"
+            assert pp_b.shape == (POL_PTO_SIZE,),              f"pol_pto_b {pp_b.shape}"
+            assert pt_w.shape == (POL_TAC_SIZE, HIDDEN_SIZE),  f"pol_tac_w {pt_w.shape}"
+            assert pt_b.shape == (POL_TAC_SIZE,),              f"pol_tac_b {pt_b.shape}"
+
+            f.write(pf_w.astype('<f4').tobytes())
+            f.write(pf_b.astype('<f4').tobytes())
+            f.write(pp_w.astype('<f4').tobytes())
+            f.write(pp_b.astype('<f4').tobytes())
+            f.write(pt_w.astype('<f4').tobytes())
+            f.write(pt_b.astype('<f4').tobytes())
+
     size_kb = output_path.stat().st_size / 1024
-    print(f"Exported:    {output_path}")
+    print(f"Exported:    {output_path} (v{version}, policy={with_policy})")
     print(f"File size:   {size_kb:.1f} KB")
     print(f"Architecture: feat={FEATURE_SIZE} acc={ACC_SIZE} "
           f"hidden_in={HIDDEN_IN} hidden={HIDDEN_SIZE} out={OUT_SIZE}")

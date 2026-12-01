@@ -159,6 +159,13 @@ class ChaturajiBoard:
         # --- Parse turn ---
         board.turn = _CHAR_TO_COLOR[turn_str[0]]
 
+        # --- Parse optional ply (4th FEN field from C++ engine) ---
+        if ply == 0 and len(parts) >= 4:
+            try:
+                board.ply = int(parts[3])
+            except ValueError:
+                pass
+
         return board
 
     # ------------------------------------------------------------------

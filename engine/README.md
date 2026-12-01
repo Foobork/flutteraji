@@ -52,9 +52,10 @@ engine\chaturaji.exe match --help
 | `board.h` / `board.cpp` | 0x88 board, move gen, make/unmake, FEN |
 | `eval.h` | Hand-crafted evaluation (baseline) |
 | `mcts.h` | MCTS with UCT; NNUE or hand-crafted leaf eval |
-| `nnue.h` / `nnue.cpp` | NNUE load + AVX2 inference, incremental accumulator |
-| `selfplay.h` | Self-play driver for training data |
-| `match.h` | NNUE vs NNUE match harness |
+| `nnue.h` / `nnue.cpp` | NNUE v1/v2 load + AVX2 inference (incremental accumulator + optional PolicyNet head) |
+| `selfplay.h` | Self-play driver for value & policy training data (`--dirichlet`) |
+| `ffa_match.h` | Multi-threaded symmetric 1v3 FFA match harness |
+| `match.h` | Legacy 2v2 NNUE vs NNUE match harness |
 | `api.h` / `api.cpp` | C API for Dart FFI |
 | `main.cpp` | CLI entry points |
 | `build.bat` | CMake Release build |
