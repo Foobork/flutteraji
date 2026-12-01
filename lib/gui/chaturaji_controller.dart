@@ -38,6 +38,8 @@ class ChaturajiController extends ValueNotifier<ChaturajiGame> {
   Future<void> _loadNNUEFromBundle() async {
     try {
       const candidates = [
+        ('nnue/checkpoints/gen10.nnue', 'Gen 10 (Policy+Value)'),
+        ('assets/nnue/checkpoints/gen10.nnue', 'Gen 10 (Policy+Value)'),
         ('nnue/checkpoints/gen9.nnue', 'Gen 9'),
         ('assets/nnue/checkpoints/gen9.nnue', 'Gen 9'),
         ('nnue/checkpoints/gen8.nnue', 'Gen 8'),

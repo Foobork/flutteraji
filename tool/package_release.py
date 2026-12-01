@@ -32,7 +32,7 @@ else:
 # 3. Copy NNUE model checkpoints
 nnue_dest = DIST_DIR / 'nnue' / 'checkpoints'
 nnue_dest.mkdir(parents=True, exist_ok=True)
-for ckpt in ('gen9.nnue', 'gen8.nnue', 'gen4.nnue'):
+for ckpt in ('gen10.nnue', 'gen9.nnue', 'gen8.nnue', 'gen4.nnue'):
     src = REPO_ROOT / 'nnue' / 'checkpoints' / ckpt
     if src.exists():
         shutil.copy2(src, nnue_dest / ckpt)

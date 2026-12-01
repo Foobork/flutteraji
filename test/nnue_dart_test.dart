@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutteraji/chaturaji/board.dart';
+import 'package:flutteraji/chaturaji/move.dart';
 import 'package:flutteraji/chaturaji/nnue.dart';
 import 'package:test/test.dart';
 
@@ -67,5 +68,39 @@ void main() {
     expect(probs[blue], closeTo(0.24002, 0.001));
     expect(probs[yellow], closeTo(0.24130, 0.001));
     expect(probs[green], closeTo(0.24737, 0.001));
+  });
+
+  test('Pure Dart NNUE v2 value + policy matches C++ on start position for Gen 10', () {
+    final model = NNUEModel();
+    final file = File('nnue/checkpoints/gen10.nnue');
+    expect(file.existsSync(), isTrue);
+
+    final bytes = file.readAsBytesSync();
+    expect(model.loadFromBytes(bytes), isTrue);
+    expect(model.hiddenSize, equals(64));
+    expect(model.hasPolicy, isTrue);
+
+    final board = Board();
+    board.load(startPosition);
+
+    final moves = board.generateMoves().where((m) => m != resignMove).toList();
+    final vp = model.evaluateValueAndPolicy(board, moves);
+    print('Dart Gen 10 Value: ${vp.value}');
+
+    // C++ output: [0.262691, 0.247338, 0.246600, 0.243371]
+    expect(vp.value[0], closeTo(0.26269, 0.001));
+    expect(vp.value[1], closeTo(0.24734, 0.001));
+    expect(vp.value[2], closeTo(0.24660, 0.001));
+    expect(vp.value[3], closeTo(0.24337, 0.001));
+
+    // C++ PolicyNet priors: a2a3=36.66%, b2b3=19.47%, c2c3=16.94%, d2d3=14.77%, d1e2=2.09%
+    final priorByCoord = <String, double>{
+      for (int i = 0; i < moves.length; i++) moves[i].toCoordinate(): vp.priors[i],
+    };
+    expect(priorByCoord['a2a3'], closeTo(0.3666, 0.001));
+    expect(priorByCoord['b2b3'], closeTo(0.1947, 0.001));
+    expect(priorByCoord['c2c3'], closeTo(0.1694, 0.001));
+    expect(priorByCoord['d2d3'], closeTo(0.1477, 0.001));
+    expect(priorByCoord['d1e2'], closeTo(0.0209, 0.001));
   });
 }
