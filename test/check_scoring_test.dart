@@ -131,5 +131,176 @@ void main() {
 
       expect(board.points[red], 0, reason: "Single check is worth 0");
     });
+
+    test('Double Check (+1) - Second attacker added to already-checked king', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[119] = red | king; // h1
+      board.board[67] = blue | king; // d4
+      board.board[64] = yellow | king; // a4
+      board.board[7] = green | king; // h8
+      board.board[112] = red | bishop; // a1 (already checks Blue at d4)
+      board.board[114] = red | rook; // c1
+      board.turn = red;
+
+      // Red Rook c1 -> c4 newly attacks both Blue (d4) and Yellow (a4),
+      // even though Blue was already in check from Red's Bishop on a1.
+      board.makeMove(Move(114, 66));
+
+      expect(
+        board.points[red],
+        1,
+        reason: "Adding a new attacker to an already-checked king counts",
+      );
+    });
+
+    test('Double Check (+1) - Already checked by 3rd player, newly checked by mover', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[119] = red | king; // h1
+      board.board[67] = blue | king; // d4
+      board.board[64] = yellow | king; // a4
+      board.board[7] = green | king; // h8
+      board.board[3] = green | rook; // d8 (already checks Blue at d4)
+      board.board[114] = red | rook; // c1
+      board.turn = red;
+
+      board.makeMove(Move(114, 66)); // c1 -> c4
+
+      expect(
+        board.points[red],
+        1,
+        reason: "3rd-player existing check must not suppress mover's new double check",
+      );
+    });
+
+    test('Double Check (+1) - Capturing an existing checker on target square', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[112] = red | king; // a1
+      board.board[0] = blue | king; // a8
+      board.board[22] = yellow | king; // g7
+      board.board[18] = green | king; // c7
+      board.board[52] = blue | bishop; // e5 (already checks Yellow at g7)
+      board.board[67] = red | bishop; // d4
+      board.turn = red;
+
+      // Red Bishop d4xe5 captures Blue Bishop (+5) and creates new (Red, e5)
+      // attacks on both Yellow (g7) and Green (c7) (+1 double check).
+      board.makeMove(Move(67, 52));
+
+      expect(
+        board.points[red],
+        6,
+        reason: "Capture (+5) + Double Check (+1) when replacing enemy checker on e5",
+      );
+    });
+
+    test('No Bonus (+0) - Standing unchanged check plus one new check', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[118] = red | king; // g1
+      board.board[67] = blue | king; // d4
+      board.board[36] = yellow | king; // e6
+      board.board[16] = green | king; // a7
+      board.board[112] = red | bishop; // a1 (already checks Blue at d4)
+      board.board[7] = red | rook; // h8
+      board.turn = red;
+
+      // Red Rook h8 -> h6 checks Yellow (e6); Blue's attack from a1 is unchanged.
+      board.makeMove(Move(7, 39));
+
+      expect(
+        board.points[red],
+        0,
+        reason: "Only 1 king is newly threatened; unchanged standing check does not count",
+      );
+    });
+
+    test('No Bonus (+0) - Standing unchanged double check on quiet move', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[112] = red | king; // a1
+      board.board[3] = blue | king; // d8
+      board.board[71] = yellow | king; // h4
+      board.board[16] = green | king; // a7
+      board.board[67] = red | rook; // d4 (already checks Blue d8 and Yellow h4)
+      board.board[102] = red | pawn; // g2
+      board.turn = red;
+
+      board.makeMove(Move(102, 86)); // g2 -> g3
+
+      expect(
+        board.points[red],
+        0,
+        reason: "Unchanged standing double check must not score again",
+      );
+    });
+
+    test('No Bonus (+0) - Two new attackers on the same single king', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[119] = red | king; // h1
+      board.board[52] = blue | king; // e5
+      board.board[7] = yellow | king; // h8
+      board.board[0] = green | king; // a8
+      board.board[112] = red | bishop; // a1 (blocked by c3)
+      board.board[82] = red | rook; // c3
+      board.turn = red;
+
+      // Red Rook c3 -> c5 gives both direct check and discovered check on Blue (e5).
+      board.makeMove(Move(82, 50));
+
+      expect(
+        board.points[red],
+        0,
+        reason: "Two new attackers on the same king count as 1 king (+0)",
+      );
+    });
+
+    test('Triple Check (+5) - Already-checked king + direct + 3rd-player discovered', () {
+      board.clear();
+      board.liveColors = {red, blue, yellow, green};
+      board.board[119] = red | king; // h1
+      board.board[64] = blue | king; // a4
+      board.board[71] = yellow | king; // h4
+      board.board[52] = green | king; // e5
+      board.board[16] = green | rook; // a7 (already checks Blue at a4)
+      board.board[112] = blue | bishop; // a1 (blocked by c3, lines up with Green at e5)
+      board.board[82] = red | rook; // c3
+      board.turn = red;
+
+      // Red Rook c3 -> c4:
+      //  1) Newly threatens Blue (a4, already checked by Green Rook on a7)
+      //  2) Newly threatens Yellow (h4)
+      //  3) Uncovers Blue Bishop (a1) onto Green (e5)
+      board.makeMove(Move(82, 66));
+
+      expect(
+        board.points[red],
+        5,
+        reason: "All 3 live enemy kings are newly threatened (+5)",
+      );
+    });
+
+    test('No Bonus (+0) - Standing dead king does not count toward double check', () {
+      board.clear();
+      board.liveColors = {red, yellow, green};
+      board.board[112] = red | king; // a1
+      board.board[34] = dead | blue | king; // c6 (dead/resigned king)
+      board.board[38] = yellow | king; // g6 (live)
+      board.board[7] = green | king; // h8 (safe)
+      board.board[83] = red | knight; // d3
+      board.turn = red;
+
+      // Knight d3 -> e5 attacks dead Blue King (c6) and live Yellow King (g6).
+      board.makeMove(Move(83, 52));
+
+      expect(
+        board.points[red],
+        0,
+        reason: "Dead kings are excluded from double/triple check bonuses",
+      );
+    });
   });
 }

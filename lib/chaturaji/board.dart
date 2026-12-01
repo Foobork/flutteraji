@@ -281,18 +281,26 @@ class Board {
   }
 
   void makeMove(Move move) {
-    // Identify which kings are currently in check BEFORE the move
-    final Set<int> kingsInCheckBefore = {};
-    for (final color in liveColors) {
-      if (color == turn) continue;
-      if (isKingInCheck(color)) {
-        kingsInCheckBefore.add(color);
-      }
-    }
-
     if (move == resignMove) {
       markDead(turn);
     } else {
+      // Record live enemy king squares and per-color attacker masks BEFORE the move.
+      // See RULES.md §4: a live enemy king is newly threatened if, after the move,
+      // any active color d != c attacks it from a square that color d did not attack it from before.
+      final Map<int, int> enemyKingSq = {};
+      final Map<int, Uint32List> attackersBefore = {};
+      for (final color in liveColors) {
+        if (color == turn) continue;
+        final ksq = getKingSquare(color);
+        if (ksq != -1) {
+          enemyKingSq[color] = ksq;
+          attackersBefore[color] = getSquareAttackers(
+            ksq,
+            liveColors.difference({color}),
+          );
+        }
+      }
+
       final from = move.from;
       final to = move.to;
 
@@ -326,15 +334,24 @@ class Board {
         }
       }
 
-      // Check for double/triple checks
+      // Check for double/triple checks (newly threatened live enemy kings)
       int newChecks = 0;
       for (final color in liveColors) {
         if (color == turn) continue;
+        final ksq = enemyKingSq[color];
+        if (ksq == null) continue;
 
-        final bool wasInCheck = kingsInCheckBefore.contains(color);
-        final bool isInCheck = isKingInCheck(color);
-
-        if (isInCheck && !wasInCheck) {
+        final before = attackersBefore[color]!;
+        final after = getSquareAttackers(ksq, liveColors.difference({color}));
+        bool newlyThreatened = false;
+        for (int i = 0; i < 8; i++) {
+          final a = after[i];
+          if ((a & (a ^ before[i])) != 0) {
+            newlyThreatened = true;
+            break;
+          }
+        }
+        if (newlyThreatened) {
           newChecks++;
         }
       }
@@ -487,6 +504,86 @@ class Board {
     }
 
     return false;
+  }
+
+  /// Returns an 8-element bitmask (two 32-bit words per color) recording every
+  /// live piece square of a color in [byColors] that attacks [square].
+  /// Index `(color << 1) | (sq64 >> 5)` holds bit `1 << (sq64 & 31)`.
+  Uint32List getSquareAttackers(int square, Set<int> byColors) {
+    final out = Uint32List(8);
+
+    void mark(int pos, int color) {
+      final sq64 = ((pos >> 4) << 3) | (pos & 7);
+      out[(color << 1) | (sq64 >> 5)] |= 1 << (sq64 & 31);
+    }
+
+    // Knights
+    for (final offset in pieceOffsets[knight]!) {
+      final pos = square + offset;
+      if ((pos & 0x88) == 0) {
+        final piece = board[pos];
+        if (piece != empty &&
+            (piece & dead) == 0 &&
+            (piece & pieceMask) == knight) {
+          final c = piece & colorMask;
+          if (byColors.contains(c)) mark(pos, c);
+        }
+      }
+    }
+
+    // Kings
+    for (final offset in pieceOffsets[king]!) {
+      final pos = square + offset;
+      if ((pos & 0x88) == 0) {
+        final piece = board[pos];
+        if (piece != empty &&
+            (piece & dead) == 0 &&
+            (piece & pieceMask) == king) {
+          final c = piece & colorMask;
+          if (byColors.contains(c)) mark(pos, c);
+        }
+      }
+    }
+
+    // Sliding pieces (Rook, Bishop)
+    final sliders = {rook: pieceOffsets[rook]!, bishop: pieceOffsets[bishop]!};
+    for (final entry in sliders.entries) {
+      final type = entry.key;
+      for (final offset in entry.value) {
+        var pos = square;
+        while (true) {
+          pos += offset;
+          if ((pos & 0x88) != 0) break;
+          final piece = board[pos];
+          if (piece != empty) {
+            if ((piece & dead) == 0 && (piece & pieceMask) == type) {
+              final c = piece & colorMask;
+              if (byColors.contains(c)) mark(pos, c);
+            }
+            break; // Blocked by any piece
+          }
+        }
+      }
+    }
+
+    // Pawns
+    for (final color in byColors) {
+      for (var i = 1; i <= 2; i++) {
+        final offset = pawnOffsets[color][i];
+        final pos = square - offset;
+        if ((pos & 0x88) == 0) {
+          final piece = board[pos];
+          if (piece != empty &&
+              (piece & dead) == 0 &&
+              (piece & pieceMask) == pawn &&
+              (piece & colorMask) == color) {
+            mark(pos, color);
+          }
+        }
+      }
+    }
+
+    return out;
   }
 }
 

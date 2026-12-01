@@ -236,19 +236,24 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
         nnue->refresh_accumulator(*this, nnue_acc);
     }
 
-    // Identify kings in check BEFORE move
-    uint32_t kingsInCheckBefore = 0;
-    for (uint8_t color = 0; color < 4; color++) {
-        if (color == turn || !isColorLive(color)) continue;
-        if (isKingInCheck(color)) {
-            kingsInCheckBefore |= (1u << color);
-        }
-    }
-
     if (move == RESIGN_MOVE) {
         markDead(turn, nnue, -1);
         undo.deadColors[undo.deadCount++] = turn;
     } else {
+        // Record live enemy king squares and per-color attacker bitmasks BEFORE the move.
+        // See RULES.md §4: a live enemy king is newly threatened if, after the move,
+        // any active color d != c attacks it from a square that color d did not attack it from before.
+        int enemyKingSq[4] = {-1, -1, -1, -1};
+        uint64_t attackersBefore[4][4] = {};
+        for (uint8_t color = 0; color < 4; color++) {
+            if (color == turn || !isColorLive(color)) continue;
+            int ksq = getKingSquare(color);
+            enemyKingSq[color] = ksq;
+            if (ksq != -1) {
+                getSquareAttackers(ksq, liveColors & ~(1u << color), attackersBefore[color]);
+            }
+        }
+
         undo.captured = board[move.to];
         undo.movedPiece = board[move.from];
 
@@ -300,13 +305,22 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
             nnue->update_feature(nnue_acc, board[move.to] & COLOR_MASK, board[move.to] & PIECE_MASK, move.to, false, true);
         }
 
-        // 7. Check bonuses
+        // 7. Double / triple check bonuses (newly threatened live enemy kings)
         int newChecks = 0;
         for (uint8_t color = 0; color < 4; color++) {
             if (color == turn || !isColorLive(color)) continue;
-            bool wasBefore = (kingsInCheckBefore & (1u << color)) != 0;
-            bool isNow = isKingInCheck(color);
-            if (isNow && !wasBefore) newChecks++;
+            int ksq = enemyKingSq[color];
+            if (ksq == -1) continue;
+            uint64_t attackersAfter[4];
+            getSquareAttackers(ksq, liveColors & ~(1u << color), attackersAfter);
+            bool newlyThreatened = false;
+            for (int d = 0; d < 4; d++) {
+                if ((attackersAfter[d] & ~attackersBefore[color][d]) != 0) {
+                    newlyThreatened = true;
+                    break;
+                }
+            }
+            if (newlyThreatened) newChecks++;
         }
 
         if (newChecks == 2) { points[turn] += 1; undo.newChecks = 1; }
@@ -438,6 +452,69 @@ bool Board::isSquareAttacked(int square, uint32_t byColors) const {
         }
     }
     return false;
+}
+
+void Board::getSquareAttackers(int square, uint32_t byColors, uint64_t out[4]) const {
+    out[0] = out[1] = out[2] = out[3] = 0;
+
+    auto mark = [&](int pos, uint8_t color) {
+        int sq64 = ((pos >> 4) << 3) | (pos & 7);
+        out[color] |= (1ULL << sq64);
+    };
+
+    for (int d = 0; d < 8; d++) {
+        int pos = square + KNIGHT_OFFSETS[d];
+        if ((pos & 0x88) == 0) {
+            uint8_t p = board[pos];
+            if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == KNIGHT) {
+                uint8_t c = p & COLOR_MASK;
+                if (byColors & (1u << c)) mark(pos, c);
+            }
+        }
+    }
+    for (int d = 0; d < 8; d++) {
+        int pos = square + KING_OFFSETS[d];
+        if ((pos & 0x88) == 0) {
+            uint8_t p = board[pos];
+            if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == KING) {
+                uint8_t c = p & COLOR_MASK;
+                if (byColors & (1u << c)) mark(pos, c);
+            }
+        }
+    }
+    struct { const int* offsets; int count; uint8_t type; } sliders[] = {
+        {ROOK_OFFSETS, 4, ROOK},
+        {BISHOP_OFFSETS, 4, BISHOP}
+    };
+    for (auto& s : sliders) {
+        for (int d = 0; d < s.count; d++) {
+            int pos = square;
+            while (true) {
+                pos += s.offsets[d];
+                if ((pos & 0x88) != 0) break;
+                uint8_t p = board[pos];
+                if (p != EMPTY) {
+                    if (!(p & DEAD) && (p & PIECE_MASK) == s.type) {
+                        uint8_t c = p & COLOR_MASK;
+                        if (byColors & (1u << c)) mark(pos, c);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    for (uint8_t color = 0; color < 4; color++) {
+        if (!(byColors & (1u << color))) continue;
+        for (int j = 1; j <= 2; j++) {
+            int pos = square - PAWN_OFFSETS[color][j];
+            if ((pos & 0x88) == 0) {
+                uint8_t p = board[pos];
+                if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == PAWN && (p & COLOR_MASK) == color) {
+                    mark(pos, color);
+                }
+            }
+        }
+    }
 }
 
 // ============================================================

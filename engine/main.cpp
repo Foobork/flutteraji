@@ -129,6 +129,132 @@ static void testMakeUnmakeDepth(int depth) {
     }
 }
 
+static bool testCheckScoring() {
+    bool allPass = true;
+    auto checkCase = [&](const char* name, Board& b, Move m, int expectedRedPts) {
+        std::string fenBefore = b.generateFen();
+        b.makeMove(m, nullptr);
+        int got = b.points[RED];
+        b.unmakeMove(nullptr);
+        std::string fenAfter = b.generateFen();
+        if (got != expectedRedPts || fenAfter != fenBefore) {
+            printf("[FAIL] CheckScoring '%s': got %d pts (expected %d), fenRestored=%s\n",
+                   name, got, expectedRedPts, fenAfter == fenBefore ? "yes" : "NO");
+            allPass = false;
+        }
+    };
+
+    // 1. Second attacker added to already-checked king (+1)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[119] = RED | KING;    // h1
+        b.board[67]  = BLUE | KING;   // d4
+        b.board[64]  = YELLOW | KING; // a4
+        b.board[7]   = GREEN | KING;  // h8
+        b.board[112] = RED | BISHOP;  // a1 (already checks Blue d4)
+        b.board[114] = RED | ROOK;    // c1
+        checkCase("2nd attacker on already-checked king", b, {114, 66}, 1);
+    }
+
+    // 2. Already checked by 3rd player, newly forked by mover (+1)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[119] = RED | KING;    // h1
+        b.board[67]  = BLUE | KING;   // d4
+        b.board[64]  = YELLOW | KING; // a4
+        b.board[7]   = GREEN | KING;  // h8
+        b.board[3]   = GREEN | ROOK;  // d8 (already checks Blue d4)
+        b.board[114] = RED | ROOK;    // c1
+        checkCase("already checked by 3rd player", b, {114, 66}, 1);
+    }
+
+    // 3. Capturing an existing checker on target square (+5 capture + 1 double check = 6)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[112] = RED | KING;    // a1
+        b.board[0]   = BLUE | KING;   // a8
+        b.board[22]  = YELLOW | KING; // g7
+        b.board[18]  = GREEN | KING;  // c7
+        b.board[52]  = BLUE | BISHOP; // e5 (already checks Yellow g7)
+        b.board[67]  = RED | BISHOP;  // d4
+        checkCase("capture existing checker on target", b, {67, 52}, 6);
+    }
+
+    // 4. Standing unchanged check + one new check (0)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[118] = RED | KING;    // g1
+        b.board[67]  = BLUE | KING;   // d4
+        b.board[36]  = YELLOW | KING; // e6
+        b.board[16]  = GREEN | KING;  // a7
+        b.board[112] = RED | BISHOP;  // a1 (already checks Blue d4)
+        b.board[7]   = RED | ROOK;    // h8
+        checkCase("standing check + one new check", b, {7, 39}, 0);
+    }
+
+    // 5. Standing unchanged double check on quiet move (0)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[112] = RED | KING;    // a1
+        b.board[3]   = BLUE | KING;   // d8
+        b.board[71]  = YELLOW | KING; // h4
+        b.board[16]  = GREEN | KING;  // a7
+        b.board[67]  = RED | ROOK;    // d4
+        b.board[102] = RED | PAWN;    // g2
+        checkCase("standing unchanged double check", b, {102, 86}, 0);
+    }
+
+    // 6. Two new attackers on the same single king (0)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[119] = RED | KING;    // h1
+        b.board[52]  = BLUE | KING;   // e5
+        b.board[7]   = YELLOW | KING; // h8
+        b.board[0]   = GREEN | KING;  // a8
+        b.board[112] = RED | BISHOP;  // a1
+        b.board[82]  = RED | ROOK;    // c3
+        checkCase("two new attackers on same king", b, {82, 50}, 0);
+    }
+
+    // 7. Triple check: already-checked king + direct + 3rd-player discovered (+5)
+    {
+        Board b; b.clear();
+        b.liveColors = 0x0F; b.turn = RED;
+        b.board[119] = RED | KING;    // h1
+        b.board[64]  = BLUE | KING;   // a4
+        b.board[71]  = YELLOW | KING; // h4
+        b.board[52]  = GREEN | KING;  // e5
+        b.board[16]  = GREEN | ROOK;  // a7 (already checks Blue a4)
+        b.board[112] = BLUE | BISHOP; // a1 (blocked by c3 -> Green e5)
+        b.board[82]  = RED | ROOK;    // c3
+        checkCase("triple check with already-checked + 3rd-player discovered", b, {82, 66}, 5);
+    }
+
+    // 8. Dead king excluded (0)
+    {
+        Board b; b.clear();
+        b.liveColors = (1u << RED) | (1u << YELLOW) | (1u << GREEN);
+        b.turn = RED;
+        b.board[112] = RED | KING;          // a1
+        b.board[34]  = DEAD | BLUE | KING;  // c6 (dead)
+        b.board[38]  = YELLOW | KING;       // g6 (live)
+        b.board[7]   = GREEN | KING;        // h8
+        b.board[83]  = RED | KNIGHT;        // d3
+        checkCase("dead king excluded", b, {83, 52}, 0);
+    }
+
+    if (allPass) {
+        printf("[PASS] CheckScoring: all 8 edge cases + unmake passed\n");
+    }
+    return allPass;
+}
+
 // ============================================================
 // NNUE probe — depth-1 move ranking
 // ============================================================
@@ -345,6 +471,7 @@ int main(int argc, char* argv[]) {
     // Basic tests
     testFenRoundTrip();
     testMakeUnmake();
+    testCheckScoring();
     testMakeUnmakeDepth(2);
     testMakeUnmakeDepth(3);
     testMakeUnmakeDepth(4);

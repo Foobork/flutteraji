@@ -8,7 +8,7 @@ Chaturaji analysis tool and engine. Flutteraji combines a Flutter UI for explori
 
 ## Features
 
-- **Chaturaji rules**: Full implementation of piece movement, scoring, and check / double-check / triple-check detection (Dart and C++).
+- **Chaturaji rules**: Full implementation of piece movement, scoring, and check / double-check / triple-check detection (Dart and C++). See [`RULES.md`](RULES.md) for the complete rules specification.
 - **Interactive analysis UI**: Play moves, rotate the board by player perspective, undo/reset, and inspect MCTS visit counts (N) and value estimates (Q).
 - **Graph-based exploration**: Track positions as a directed graph; export and import analysis graphs.
 - **FEN support**: Load and generate Forsyth–Edwards Notation adapted for four-player Chaturaji.

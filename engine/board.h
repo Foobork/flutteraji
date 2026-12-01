@@ -163,6 +163,7 @@ public:
     int getKingSquare(uint8_t color) const;
     bool isKingInCheck(uint8_t color) const;
     bool isSquareAttacked(int square, uint32_t byColors) const;
+    void getSquareAttackers(int square, uint32_t byColors, uint64_t out[4]) const;
 
     // --- Material ---
     int getMaterial(uint8_t color) const;
