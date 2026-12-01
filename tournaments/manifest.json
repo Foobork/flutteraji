@@ -1,0 +1,14 @@
+{
+  "tournaments": [
+    {
+      "id": "2026-12-02_4way_150ms",
+      "title": "4-Way Chaturaji Engine Championship (Gen 10)",
+      "date": "2026-12-02",
+      "subtitle": "48 games · 150 ms/move · Flutteraji Gen 10 (Policy+Value) vs chaturaji-engine vs Chaturaj",
+      "json": "2026-12-02_4way_150ms/tournament.json",
+      "pgn4": "2026-12-02_4way_150ms/tournament.pgn4",
+      "graph": "2026-12-02_4way_150ms/tournament_graph.txt",
+      "readme": "2026-12-02_4way_150ms/README.md"
+    }
+  ]
+}

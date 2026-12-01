@@ -4,7 +4,7 @@
 
 Chaturaji analysis tool and engine. Flutteraji combines a Flutter UI for exploring four-player Chaturaji with a C++ search engine and an NNUE value network trained via self-play.
 
-🎮 **[Play Live Web Demo (WASM)](https://foobork.github.io/flutteraji/)**
+🎮 **[Play Live Web Demo (WASM)](https://foobork.github.io/flutteraji/)** · 🏆 **[Interactive Tournament & Game Viewer](https://foobork.github.io/flutteraji/tournaments/)**
 
 ## Features
 

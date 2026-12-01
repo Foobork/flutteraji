@@ -40,6 +40,11 @@ jobs:
       - name: Build Web (WebAssembly with JS fallback)
         run: flutter build web --wasm --pwa-strategy=none --base-href "/flutteraji/" --release
 
+      - name: Bundle Tournament & Game Viewer into GitHub Pages
+        run: |
+          mkdir -p build/web/tournaments
+          cp -r tournaments/* build/web/tournaments/
+
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
         with:

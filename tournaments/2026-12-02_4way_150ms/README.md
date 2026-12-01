@@ -4,6 +4,7 @@
 - **Format:** 48-game balanced 4-player Free-For-All (6 cyclic neighbor orders × 4 seat rotations × 2 round(s))
 - **Time Control:** `150 ms/move` (single-threaded CPU, 4-ply paired openings, `seed=2026`)
 - **Rules Referee:** Flutteraji `chaturaji.dll` (full Chaturaji rules: 6/4/2/0 rank points, double/triple check bonuses, threefold repetition +2 survivor bonus, standing dead-king splits)
+- **Interactive Replay:** [Watch all 48 games in the browser (GitHub Pages)](https://foobork.github.io/flutteraji/tournaments/#t=2026-12-02_4way_150ms&g=1&p=0)
 - **Full Game Scores:**
   - [`tournament.pgn4`](tournament.pgn4) — all 48 games in human-readable 4-player Chaturaji PGN4 format
   - [`tournament.json`](tournament.json) — complete per-ply JSON (moves, running scores, sims/nodes, wall-clock ms, FENs)
