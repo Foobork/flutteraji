@@ -90,6 +90,10 @@ struct UndoInfo {
     // or just an opponent king captured).
     uint8_t deadCount;
     uint8_t deadColors[4];
+
+    // Repetition history state before move
+    int prevRepStart;
+    int prevHistoryCount;
 };
 
 // --- Board ---
@@ -101,6 +105,11 @@ public:
     uint8_t turn;
     int ply;
 
+    // Repetition history (Zobrist hashes since start; repStart = last irreversible ply)
+    uint64_t posHistory[1024];
+    int historyCount;
+    int repStart;
+
     // Incremental NNUE
     mutable Accumulator nnue_acc;
 
@@ -108,7 +117,7 @@ public:
     UndoInfo undoStack[1024];
     int undoCount;
 
-    Board() : undoCount(0) {
+    Board() : historyCount(0), repStart(0), undoCount(0) {
         clear();
     }
 
@@ -117,6 +126,8 @@ public:
         memset(points, 0, sizeof(points));
         liveColors = 0;
         turn = RED;
+        historyCount = 0;
+        repStart = 0;
         undoCount = 0;
         ply = 0;
         nnue_acc.zero();
@@ -165,8 +176,10 @@ public:
     bool isSquareAttacked(int square, uint32_t byColors) const;
     void getSquareAttackers(int square, uint32_t byColors, uint64_t out[4]) const;
 
-    // --- Material ---
+    // --- Material & Scoring ---
     int getMaterial(uint8_t color) const;
+    uint64_t computePositionHash() const;
+    void awardDrawPoints();
 
 private:
     void markDead(uint8_t deadColor, const NNUEModel* nnue = nullptr, int skip_sq = -1);

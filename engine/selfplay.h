@@ -103,6 +103,12 @@ static std::vector<PositionRecord> playSingleGame(
         if (ply > 512) break;
     }
 
+    // If capped with multiple active players remaining, award draw survivor points
+    if (board.turn != GAME_OVER) {
+        board.awardDrawPoints();
+        board.turn = GAME_OVER;
+    }
+
     // Compute final rank-points from the terminal board state
     auto rankPts = calculateRankPoints(board.points);
 

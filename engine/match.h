@@ -67,6 +67,11 @@ static int runMatch(const MatchConfig& cfg) {
             ply++;
         }
 
+        if (board.turn != GAME_OVER) {
+            board.awardDrawPoints();
+            board.turn = GAME_OVER;
+        }
+
         auto rp = calculateRankPoints(board.points);
         int m1_g_pts = 0, m2_g_pts = 0;
         

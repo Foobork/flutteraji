@@ -83,6 +83,26 @@ class Board {
   int turn = red;
   int ply = 0;
 
+  // Repetition history: pairs of 32-bit Zobrist hash words (lo, hi) per ply;
+  // repStart is the entry index of the last irreversible position.
+  List<int> posHistory = [];
+  int repStart = 0;
+
+  static final Uint32List _zobristPiece = _initZobrist(64 * 40 * 2, 0x43484154);
+  static final Uint32List _zobristTurn = _initZobrist(4 * 2, 0x5552414A);
+
+  static Uint32List _initZobrist(int len, int seed) {
+    final table = Uint32List(len);
+    int s = seed & 0xFFFFFFFF;
+    for (int i = 0; i < len; i++) {
+      s ^= (s << 13) & 0xFFFFFFFF;
+      s ^= s >>> 17;
+      s ^= (s << 5) & 0xFFFFFFFF;
+      table[i] = s & 0xFFFFFFFF;
+    }
+    return table;
+  }
+
   /// empty constructor
   Board();
 
@@ -93,6 +113,8 @@ class Board {
     liveColors = Set<int>.from(other.liveColors);
     turn = other.turn;
     ply = other.ply;
+    posHistory = List<int>.from(other.posHistory);
+    repStart = other.repStart;
   }
 
   /// reset to start position
@@ -139,7 +161,7 @@ class Board {
         }
         final color = colors[c]!;
         final piece = pieceTypes[position[++i]]!;
-        if (piece == king) {
+        if (!deadMarker && piece == king) {
           liveColors.add(color);
         }
         board[square] = color | piece;
@@ -161,6 +183,10 @@ class Board {
       ply = int.parse(tokens[3]);
     } else {
       ply = 0;
+    }
+
+    if (turn != gameOver) {
+      _recordCurrentPosition(irreversible: true);
     }
 
     return true;
@@ -213,6 +239,8 @@ class Board {
     liveColors = {};
     turn = red;
     ply = 0;
+    posHistory.clear();
+    repStart = 0;
   }
 
   List<Move> generateMoves() {
@@ -281,6 +309,13 @@ class Board {
   }
 
   void makeMove(Move move) {
+    // Ensure initial position is recorded even if board was set up manually (without load())
+    if (posHistory.isEmpty && turn != gameOver) {
+      _recordCurrentPosition(irreversible: true);
+    }
+
+    bool irreversible = move == resignMove;
+
     if (move == resignMove) {
       markDead(turn);
     } else {
@@ -303,6 +338,8 @@ class Board {
 
       final from = move.from;
       final to = move.to;
+      irreversible =
+          (board[to] != empty) || ((board[from] & pieceMask) == pawn);
 
       // Points for capture
       points[turn] += (capturePoints[board[to]] ?? 0);
@@ -365,13 +402,87 @@ class Board {
 
     // Change turn
     ply++;
-    if (liveColors.length == 1) {
-      deadKingPoints(liveColors.first);
+    if (liveColors.length <= 1) {
+      if (liveColors.length == 1) {
+        deadKingPoints(liveColors.first);
+      }
       turn = gameOver;
     } else {
       do {
         turn = (turn + 1) & colorMask;
       } while (!liveColors.contains(turn));
+
+      final reps = _recordCurrentPosition(irreversible: irreversible);
+      if (reps >= 3) {
+        awardDrawPoints();
+        turn = gameOver;
+      }
+    }
+  }
+
+  /// Records the current position's hash and returns its repetition count
+  /// since the last irreversible move.
+  int _recordCurrentPosition({required bool irreversible}) {
+    int lo = 0;
+    int hi = 0;
+    if (turn < 4) {
+      lo = _zobristTurn[turn * 2];
+      hi = _zobristTurn[turn * 2 + 1];
+    }
+    for (int i = squaresA8; i <= squaresH1; i++) {
+      if ((i & 0x88) != 0) {
+        i += 7;
+        continue;
+      }
+      final p = board[i];
+      if (p == empty) continue;
+      final pt = ((p & pieceMask) >> 2) - 1;
+      if (pt < 0 || pt >= 5) continue;
+      final idx = (((p & dead) != 0) ? 20 : 0) + (p & colorMask) * 5 + pt;
+      final sq64 = ((i >> 4) << 3) | (i & 7);
+      final off = (sq64 * 40 + idx) * 2;
+      lo ^= _zobristPiece[off];
+      hi ^= _zobristPiece[off + 1];
+    }
+    posHistory.add(lo);
+    posHistory.add(hi);
+
+    final count = posHistory.length >> 1;
+    if (irreversible) {
+      repStart = count - 1;
+      return 1;
+    }
+
+    int reps = 0;
+    for (int i = repStart; i < count; i++) {
+      if (posHistory[i * 2] == lo && posHistory[i * 2 + 1] == hi) {
+        reps++;
+      }
+    }
+    return reps;
+  }
+
+  /// Awards draw survivor points when a game ends with 2+ active players.
+  /// See RULES.md §5: each active survivor gets +2 plus an equal share of
+  /// any standing dead kings (3 points each).
+  void awardDrawPoints() {
+    final survivors = liveColors.length;
+    if (survivors <= 1) return;
+
+    int standingDeadKings = 0;
+    for (int i = squaresA8; i <= squaresH1; i++) {
+      if ((i & 0x88) != 0) {
+        i += 7;
+        continue;
+      }
+      if ((board[i] & (dead | pieceMask)) == (dead | king)) {
+        standingDeadKings++;
+      }
+    }
+
+    final bonus = 2 + (standingDeadKings * 3) ~/ survivors;
+    for (final c in liveColors) {
+      points[c] += bonus;
     }
   }
 

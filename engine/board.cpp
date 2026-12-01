@@ -93,6 +93,12 @@ bool Board::load(const std::string& fen) {
 
     nnue_acc.zero();
 
+    if (turn != GAME_OVER) {
+        posHistory[0] = computePositionHash();
+        historyCount = 1;
+        repStart = 0;
+    }
+
     return true;
 }
 
@@ -231,11 +237,22 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
     undo.promoted = 0;
     undo.newChecks = 0;
     undo.deadCount = 0;
+    undo.prevRepStart = repStart;
+    undo.prevHistoryCount = historyCount;
+
+    // Ensure initial position is recorded even if board was set up manually (without load())
+    if (historyCount == 0 && turn != GAME_OVER) {
+        posHistory[0] = computePositionHash();
+        historyCount = 1;
+        repStart = 0;
+    }
 
     // Initialize accumulator if needed
     if (nnue && !nnue_acc.initialized) {
         nnue->refresh_accumulator(*this, nnue_acc);
     }
+
+    bool irreversible = (move == RESIGN_MOVE);
 
     if (move == RESIGN_MOVE) {
         markDead(turn, nnue, -1);
@@ -257,6 +274,7 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
 
         undo.captured = board[move.to];
         undo.movedPiece = board[move.from];
+        irreversible = (undo.captured != EMPTY) || ((undo.movedPiece & PIECE_MASK) == PAWN);
 
         // 1. NNUE: Remove the moved piece and captured piece
         if (nnue) {
@@ -340,6 +358,24 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
         do {
             turn = (turn + 1) & COLOR_MASK;
         } while (!isColorLive(turn));
+
+        // Record position hash and check threefold repetition
+        uint64_t h = computePositionHash();
+        if (historyCount < 1024) {
+            posHistory[historyCount++] = h;
+        }
+        if (irreversible) {
+            repStart = historyCount - 1;
+        } else {
+            int reps = 0;
+            for (int i = repStart; i < historyCount; i++) {
+                if (posHistory[i] == h) reps++;
+            }
+            if (reps >= 3) {
+                awardDrawPoints();
+                turn = GAME_OVER;
+            }
+        }
     }
     ply++;
 }
@@ -384,6 +420,8 @@ void Board::unmakeMove(const NNUEModel* nnue) {
     turn = undo.turn;
     liveColors = undo.liveColors;
     memcpy(points, undo.points, sizeof(points));
+    repStart = undo.prevRepStart;
+    historyCount = undo.prevHistoryCount;
     ply--;
 
     if (undo.move != RESIGN_MOVE) {
@@ -554,4 +592,75 @@ void Board::deadKingPoints(uint8_t color) {
         if ((i & 0x88) != 0) { i += 7; continue; }
         if ((board[i] & (DEAD | PIECE_MASK)) == (DEAD | KING)) points[color] += 3;
     }
+}
+
+void Board::awardDrawPoints() {
+    int survivors = popCount();
+    if (survivors <= 1) return;
+
+    int standingDeadKings = 0;
+    for (int i = SQ_A8; i <= SQ_H1; i++) {
+        if ((i & 0x88) != 0) { i += 7; continue; }
+        if ((board[i] & (DEAD | PIECE_MASK)) == (DEAD | KING)) {
+            standingDeadKings++;
+        }
+    }
+
+    // See RULES.md §5: each active survivor gets +2, plus an equal share of
+    // any standing dead kings (3 points each).
+    int bonus = 2 + (standingDeadKings * 3) / survivors;
+    for (uint8_t c = 0; c < 4; c++) {
+        if (isColorLive(c)) {
+            points[c] += bonus;
+        }
+    }
+}
+
+namespace {
+struct ZobristTable {
+    uint64_t piece[64][40];
+    uint64_t turnKey[4];
+
+    static uint64_t splitmix64(uint64_t x) {
+        x += 0x9E3779B97F4A7C15ULL;
+        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+        x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+        return x ^ (x >> 31);
+    }
+
+    ZobristTable() {
+        uint64_t seed = 0x434841545552414AULL; // "CHATURAJ"
+        for (int sq = 0; sq < 64; sq++) {
+            for (int idx = 0; idx < 40; idx++) {
+                seed = splitmix64(seed);
+                piece[sq][idx] = seed;
+            }
+        }
+        for (int t = 0; t < 4; t++) {
+            seed = splitmix64(seed);
+            turnKey[t] = seed;
+        }
+    }
+};
+
+const ZobristTable& zobrist() {
+    static const ZobristTable table;
+    return table;
+}
+} // namespace
+
+uint64_t Board::computePositionHash() const {
+    const auto& z = zobrist();
+    uint64_t h = (turn < 4) ? z.turnKey[turn] : 0ULL;
+    for (int i = SQ_A8; i <= SQ_H1; i++) {
+        if ((i & 0x88) != 0) { i += 7; continue; }
+        uint8_t p = board[i];
+        if (p == EMPTY) continue;
+        int pt = ((p & PIECE_MASK) >> 2) - 1; // 0..4
+        if (pt < 0 || pt >= 5) continue;
+        int idx = ((p & DEAD) ? 20 : 0) + (p & COLOR_MASK) * 5 + pt;
+        int sq64 = ((i >> 4) << 3) | (i & 7);
+        h ^= z.piece[sq64][idx];
+    }
+    return h;
 }

@@ -255,6 +255,106 @@ static bool testCheckScoring() {
     return allPass;
 }
 
+static bool testDrawScoring() {
+    bool allPass = true;
+
+    // 1. 4-player threefold repetition (+2 each) + unmake restoration
+    {
+        Board b;
+        b.reset();
+        Move cycle[8] = {
+            {113, 82}, {16, 34}, {6, 37}, {103, 85},
+            {82, 113}, {34, 16}, {37, 6}, {85, 103}
+        };
+        for (int i = 0; i < 8; i++) b.makeMove(cycle[i], nullptr);
+        if (b.turn != RED || b.points[0] != 0) {
+            printf("[FAIL] DrawScoring 4p rep ended too early\n");
+            allPass = false;
+        }
+        for (int i = 0; i < 8; i++) b.makeMove(cycle[i], nullptr);
+        if (b.turn != GAME_OVER ||
+            b.points[0] != 2 || b.points[1] != 2 || b.points[2] != 2 || b.points[3] != 2) {
+            printf("[FAIL] DrawScoring 4p rep: turn=%d pts=%d/%d/%d/%d\n",
+                   b.turn, b.points[0], b.points[1], b.points[2], b.points[3]);
+            allPass = false;
+        }
+        // Unmake last move restores pre-draw state
+        b.unmakeMove(nullptr);
+        if (b.turn != GREEN || b.points[0] != 0 || b.points[1] != 0 || b.points[2] != 0 || b.points[3] != 0) {
+            printf("[FAIL] DrawScoring unmake did not restore pre-draw state\n");
+            allPass = false;
+        }
+    }
+
+    // 2. 3 survivors + 1 standing dead king (+3 each: 2 + 3/3)
+    {
+        Board b;
+        b.reset();
+        b.makeMove({113, 82}, nullptr);
+        b.makeMove(RESIGN_MOVE, nullptr); // Blue resigns, king stays standing
+        Move cycle[6] = {
+            {6, 37}, {103, 85}, {82, 113},
+            {37, 6}, {85, 103}, {113, 82}
+        };
+        for (int r = 0; r < 2; r++) {
+            for (int i = 0; i < 6; i++) b.makeMove(cycle[i], nullptr);
+        }
+        if (b.turn != GAME_OVER ||
+            b.points[0] != 3 || b.points[1] != 0 || b.points[2] != 3 || b.points[3] != 3) {
+            printf("[FAIL] DrawScoring 3p+deadKing: turn=%d pts=%d/%d/%d/%d\n",
+                   b.turn, b.points[0], b.points[1], b.points[2], b.points[3]);
+            allPass = false;
+        }
+    }
+
+    // 3. 2 survivors + 2 standing dead kings (+5 each: 2 + 6/2)
+    {
+        Board b;
+        b.clear();
+        b.liveColors = (1u << RED) | (1u << YELLOW);
+        b.turn = RED;
+        b.board[112] = RED | KING;
+        b.board[113] = RED | KNIGHT;
+        b.board[7]   = YELLOW | KING;
+        b.board[6]   = YELLOW | KNIGHT;
+        b.board[0]   = DEAD | BLUE | KING;
+        b.board[119] = DEAD | GREEN | KING;
+        Move cycle[4] = {{113, 82}, {6, 37}, {82, 113}, {37, 6}};
+        for (int r = 0; r < 2; r++) {
+            for (int i = 0; i < 4; i++) b.makeMove(cycle[i], nullptr);
+        }
+        if (b.turn != GAME_OVER ||
+            b.points[0] != 5 || b.points[1] != 0 || b.points[2] != 5 || b.points[3] != 0) {
+            printf("[FAIL] DrawScoring 2p+2deadKings: turn=%d pts=%d/%d/%d/%d\n",
+                   b.turn, b.points[0], b.points[1], b.points[2], b.points[3]);
+            allPass = false;
+        }
+    }
+
+    // 4. Last king standing gets +3 dead king, NOT +2 draw bonus
+    {
+        Board b;
+        b.clear();
+        b.liveColors = (1u << RED) | (1u << YELLOW);
+        b.turn = RED;
+        b.board[112] = RED | KING;
+        b.board[113] = RED | ROOK;
+        b.board[97]  = YELLOW | KING;
+        b.board[0]   = DEAD | BLUE | KING;
+        b.makeMove({113, 97}, nullptr);
+        if (b.turn != GAME_OVER || b.points[RED] != 6) {
+            printf("[FAIL] DrawScoring last-king-standing: turn=%d red=%d\n",
+                   b.turn, b.points[RED]);
+            allPass = false;
+        }
+    }
+
+    if (allPass) {
+        printf("[PASS] DrawScoring: threefold repetition, dead-king split, and unmake passed\n");
+    }
+    return allPass;
+}
+
 // ============================================================
 // NNUE probe — depth-1 move ranking
 // ============================================================
@@ -472,6 +572,7 @@ int main(int argc, char* argv[]) {
     testFenRoundTrip();
     testMakeUnmake();
     testCheckScoring();
+    testDrawScoring();
     testMakeUnmakeDepth(2);
     testMakeUnmakeDepth(3);
     testMakeUnmakeDepth(4);

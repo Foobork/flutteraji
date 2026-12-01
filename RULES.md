@@ -76,8 +76,11 @@ When an active player **M** makes a non-resignation move, M can earn a bonus for
 
 ---
 
-## 5. Game End & Winning
+## 5. Game End, Draws & Winning
 
-- **Last King Standing:** When only 1 active player remains, the game ends immediately. The last surviving player receives **+3 points** for every standing dead King still on the board.
+- **Last King Standing:** When only 1 active player remains, the game ends immediately. The last surviving player receives **+3 points** for every standing dead King still on the board (and does **not** receive the draw survivor bonus).
+- **Draw (Threefold Repetition or Move Limit):** If the exact same board position (piece placement, dead/live flags, and player to move) occurs **3 times** with 2 or more active players remaining — or if a self-play/match game reaches the ply cap with 2 or more active players remaining — the game ends immediately in a draw:
+  - Every **active surviving player** receives **+2 points**.
+  - Any **standing dead Kings** still on the board (worth 3 points each) are split evenly among the active survivors: `+(standing_dead_kings * 3) ~/ num_survivors` (integer division).
+  - Eliminated players receive **+0 points**.
 - **Winner:** The player with the highest total score wins (even if eliminated earlier). Ties are possible.
-- **Current engine scope note:** Threefold-repetition detection and multi-survivor draw bonuses (`+2` per survivor plus split standing dead Kings) are not yet tracked in `Board`.
