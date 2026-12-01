@@ -258,7 +258,7 @@ class Board {
       }
 
       final int piece = board[from];
-      if (piece == empty || piece & colorMask != turn) {
+      if (piece == empty || (piece & colorMask) != turn || (piece & dead) != 0) {
         continue;
       }
 
@@ -267,7 +267,7 @@ class Board {
       if (pieceType == pawn) {
         // single square, non-capturing
         final int to = from + pawnOffsets[turn][0];
-        if (board[to] == empty) {
+        if ((to & 0x88) == 0 && board[to] == empty) {
           moves.add(Move(from, to));
         }
 
