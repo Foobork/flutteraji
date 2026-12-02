@@ -1,0 +1,3498 @@
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "1"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Chaturaj-MLP"]
+[RedPoints "19"]
+[BluePoints "21"]
+[YellowPoints "5"]
+[GreenPoints "1"]
+[RankPoints "4.0/6.0/2.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*yK7/3*bP1*yP2/1*bP*bB3*yP*yP/rBrP*bP5/2rP3*gP1/rR1rK*yP*gP3/8/3rN4 19/21/5/1 ? 82"]
+[Termination "normal"]
+[Result "R:19 B:21 Y:5 G:1"]
+
+1. a2-a3 {book} .. a7-c6 {book} .. g7-g6 {book} .. h2-f1 {book}
+2. c2-c3 .. b5-c5 .. e7-e6 .. g3-f3
+3. d1-c2 .. a6-f1 .. e8-d7 .. h4-g3
+4. a3-a4 .. f1-a6 .. f8-g7 .. g2-f2
+5. b2-b3 .. b8-c8 .. d7-e8 .. g1-f1
+6. d2-d3 .. c8-d8 .. e8-f8 .. f1-e1
+7. a1-a3 .. b7-c7 .. f8-e8 .. h3-g2
+8. c1-b2 .. a6-b7 .. e8-f8 .. f2-e2
+9. b2-a1 .. a5-a6 .. f8-e8 .. g3-f2
+10. a3-a2 .. c6-e7 .. g8-e7 .. e2-d2
+11. c3-c4 .. d8-e7 .. e8-e7 .. f2-e2
+12. a1-g7 .. a8-h8 .. e7-d7 .. f3-e3
+13. g7-h8 .. b7-g2 .. d7-c8 .. e1-d1
+14. c2-b2 .. g2-h1 .. c8-b8 .. d2-c2
+15. h8-c3 .. h1-b7 .. h7-h6 .. c2-b3
+16. a2-a3 .. b7-c6 .. b8-c8 .. e2-d2
+17. c3-d2 .. c7-d7 .. e6-e5 .. -
+18. d2-b4 .. a6-b5 .. e5-e4 .. -
+19. a4-b5 .. - .. e4-d3 .. -
+20. b1-c3 .. - .. c8-b8 .. -
+21. b4-a5 .. - .. b8-a8 .. -
+22. b2-b3 .. - .. a8-b8 .. -
+23. c3-d1 .. - .. b8-a8 .. -
+24. b3-c3 .. - .. R
+{Final points: R=19, B=21, Y=5, G=1; RankPts: 4.0/6.0/2.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "2"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Chaturaj-MLP"]
+[Green "Flutteraji"]
+[RedPoints "16"]
+[BluePoints "17"]
+[YellowPoints "14"]
+[GreenPoints "26"]
+[RankPoints "2.0/4.0/0.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/1*bNrK5/8/2*bP5/2rP5/8/8/8 16/17/14/26 ? 137"]
+[Termination "normal"]
+[Result "R:16 B:17 Y:14 G:26"]
+
+1. a2-a3 {book} .. a7-c6 {book} .. g7-g6 {book} .. h2-f1 {book}
+2. a1-a2 .. a8-a7 .. f8-g7 .. g4-f4
+3. b1-c3 .. b5-c5 .. e8-f8 .. g3-f3
+4. d2-d3 .. a7-a8 .. e7-e6 .. h4-g3
+5. c1-f4 .. b8-c8 .. g8-f6 .. g3-f4
+6. d1-c1 .. c8-d8 .. f6-h5 .. f4-g4
+7. c1-b1 .. a8-a7 .. h5-f4 .. g4-f4
+8. b1-c1 .. a7-a8 .. g7-f6 .. f4-g3
+9. c1-b1 .. a8-a7 .. f8-g7 .. f1-e3
+10. b1-c1 .. d8-e8 .. h7-h6 .. g2-f2
+11. c1-b1 .. e8-f7 .. h6-h5 .. h3-e6
+12. a2-a1 .. f7-g6 .. g7-g6 .. e6-g4
+13. a1-a2 .. b7-c7 .. h5-g4 .. h1-h8
+14. c3-e4 .. a7-b7 .. f6-h8 .. f3-e4
+15. d3-e4 .. b7-b8 .. g6-g5 .. e3-g4
+16. b2-b3 .. b8-h8 .. g5-g4 .. g3-g4
+17. b1-b2 .. h8-h7 .. - .. g4-f3
+18. b3-b4 .. a5-b5 .. - .. f3-e4
+19. b4-c5 .. b6-c5 .. - .. f2-e2
+20. b2-b3 .. c7-d7 .. - .. e4-f5
+21. a3-a4 .. b5-b6 .. - .. f5-g6
+22. c2-c3 .. h7-h8 .. - .. g6-f7
+23. a2-a3 .. a6-e2 .. - .. f7-g7
+24. a3-a2 .. h8-h1 .. - .. g1-f1
+25. a2-e2 .. h1-f1 .. - .. g7-g6
+26. e2-g2 .. d7-e7 .. - .. g6-h6
+27. c3-c4 .. e7-f7 .. - .. h6-h5
+28. g2-h2 .. b6-a7 .. - .. h5-g4
+29. h2-h6 .. c6-d8 .. - .. g4-g3
+30. h6-h8 .. f1-d1 .. - .. g3-f2
+31. h8-e8 .. d8-b7 .. - .. f2-g2
+32. e8-f8 .. b7-d8 .. - .. g2-f2
+33. f8-e8 .. d1-d6 .. - .. f2-f3
+34. e8-e7 .. a7-a8 .. - .. f3-f4
+35. e7-c7 .. d6-c6 .. - .. f4-e5
+36. c7-c6 .. d8-c6 .. - .. e5-f6
+37. a4-a5 .. c6-a5 .. - .. f6-f7
+38. b3-b4 .. a5-b7 .. - .. f7-e6
+39. b4-b5 .. a8-b8 .. - .. e6-d7
+40. b5-b6 .. b8-c7 .. - .. d7-c7
+41. b6-c7
+{Final points: R=16, B=17, Y=14, G=26; RankPts: 2.0/4.0/0.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "3"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Flutteraji"]
+[Green "chaturaji-engine"]
+[RedPoints "12"]
+[BluePoints "0"]
+[YellowPoints "15"]
+[GreenPoints "20"]
+[RankPoints "2.0/0.0/4.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR7/2rP1*yP3/1*bP3*yP2/2*bP5/4rR3/8/2*gP5/rRrNrB1rK3 12/0/15/20 ? 64"]
+[Termination "normal"]
+[Result "R:12 B:0 Y:15 G:20"]
+
+1. a2-a3 {book} .. a7-c6 {book} .. g7-g6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. f7-f6 .. g3-f3
+3. a3-a4 .. a6-b5 .. e8-f7 .. h4-g3
+4. a4-b5 .. a5-a6 .. g6-g5 .. g2-f2
+5. b5-a6 .. - .. h7-h6 .. f1-e3
+6. d1-d2 .. - .. f8-g7 .. e3-f5
+7. a6-a7 .. - .. h6-h5 .. f5-g7
+8. b2-b3 .. - .. f7-g7 .. h3-g2
+9. b3-b4 .. - .. g8-h6 .. h1-h5
+10. b4-b5 .. - .. h6-f5 .. g4-f5
+11. b5-c6 .. - .. h8-h5 .. g2-h3
+12. c6-c7 .. - .. h5-h3 .. g3-h3
+13. a7-b8 .. - .. g7-g6 .. h3-g2
+14. b8-b7 .. - .. g5-g4 .. g1-f1
+15. b7-b8 .. - .. g4-f3 .. g2-f3
+16. b8-b7 .. - .. g6-f5 .. f1-e1
+17. d2-d1 .. - .. f5-e5 .. f2-e2
+18. d1-e1 .. - .. e5-d5 .. e2-d3
+19. b7-a7 .. - .. d5-e4 .. f3-e4
+20. a7-a4 .. - .. - .. d3-c2
+21. a4-e4
+{Final points: R=12, B=0, Y=15, G=20; RankPts: 2.0/0.0/4.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "4"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Flutteraji"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "0"]
+[BluePoints "24"]
+[YellowPoints "22"]
+[GreenPoints "0"]
+[RankPoints "1.0/6.0/4.0/1.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/5yP2/2bK2yK2/8/8/8/8/*rR*rN1yR4 0/24/22/0 ? 104"]
+[Termination "normal"]
+[Result "R:0 B:24 Y:22 G:0"]
+
+1. a2-a3 {book} .. a7-c6 {book} .. g7-g6 {book} .. h2-f1 {book}
+2. c2-c3 .. b5-c5 .. f8-g7 .. f1-h2
+3. d1-c2 .. a5-b5 .. g7-f6 .. g4-f4
+4. a3-a4 .. b5-a5 .. f6-h4 .. -
+5. b2-b3 .. c6-d4 .. h4-f6 .. -
+6. c1-b2 .. d4-c2 .. e8-d7 .. -
+7. - .. a5-a4 .. e7-e6 .. -
+8. - .. a8-a7 .. g8-e7 .. -
+9. - .. a6-b5 .. d7-d8 .. -
+10. - .. c2-b4 .. e7-d5 .. -
+11. - .. b4-d5 .. e6-d5 .. -
+12. - .. b5-c6 .. h8-e8 .. -
+13. - .. c6-d5 .. d8-e7 .. -
+14. - .. b7-c7 .. e8-b8 .. -
+15. - .. c7-d7 .. b8-b6 .. -
+16. - .. d5-f3 .. b6-e6 .. -
+17. - .. d7-e6 .. e7-e6 .. -
+18. - .. a7-a6 .. e6-f5 .. -
+19. - .. a6-f6 .. f5-f6 .. -
+20. - .. f3-g2 .. g6-g5 .. -
+21. - .. g2-h3 .. g5-f4 .. -
+22. - .. a4-b3 .. f4-g3 .. -
+23. - .. b3-c2 .. g3-h2 .. -
+24. - .. c2-d2 .. h2-g1 .. -
+25. - .. d2-e2 .. g1-h1 .. -
+26. - .. h3-c8 .. h1-h2 .. -
+27. - .. e2-d3 .. h7-h6 .. -
+28. - .. d3-c4 .. h2-b2 .. -
+29. - .. c4-c3 .. b2-b8 .. -
+30. - .. c8-d7 .. b8-b7 .. -
+31. - .. d7-c6 .. b7-c7 .. -
+32. - .. c6-a4 .. c7-c5 .. -
+33. - .. c3-d4 .. c5-a5 .. -
+34. - .. a4-c6 .. a5-a6 .. -
+35. - .. c6-b5 .. a6-b6 .. -
+36. - .. b5-d3 .. b6-d6 .. -
+37. - .. d4-c3 .. d6-d3 .. -
+38. - .. c3-d3 .. h6-h5 .. -
+39. - .. d3-d4 .. h5-h4 .. -
+40. - .. d4-d3 .. h4-h3 .. -
+41. - .. d3-c4 .. h3-h2 .. -
+42. - .. c4-c5 .. h2-h1 .. -
+43. - .. c5-d6 .. h1-d1 .. -
+44. - .. d6-c6 .. d1-c1 .. -
+45. - .. c6-d6 .. c1-d1 .. -
+46. - .. d6-c6 .. d1-c1 .. -
+47. - .. c6-d5 .. c1-d1 .. -
+48. - .. d5-c6
+{Final points: R=0, B=24, Y=22, G=0; RankPts: 1.0/6.0/4.0/1.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "5"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-MLP"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "20"]
+[BluePoints "20"]
+[YellowPoints "0"]
+[GreenPoints "20"]
+[RankPoints "4.0/4.0/0.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "1*gK6/8/8/8/8/5*gP2/5*gPrK1/8 20/20/0/20 ? 304"]
+[Termination "normal"]
+[Result "R:20 B:20 Y:0 G:20"]
+
+1. b1-c3 {book} .. b8-c8 {book} .. g8-h6 {book} .. h2-f1 {book}
+2. c3-d5 .. b6-c6 .. f7-f6 .. f1-h2
+3. d5-c7 .. a8-b8 .. e8-f7 .. g4-f4
+4. c2-c3 .. a5-b6 .. g7-g6 .. f4-e4
+5. c7-a6 .. b6-a6 .. g6-g5 .. h4-h5
+6. d2-d3 .. c8-d8 .. e7-e6 .. e4-d3
+7. d1-d2 .. d8-e8 .. f8-c5 .. h5-h6
+8. d2-d3 .. e8-f7 .. - .. h6-h7
+9. c1-g5 .. c6-d6 .. - .. h7-g7
+10. g5-d2 .. a7-c6 .. - .. g7-f7
+11. a2-a3 .. b8-h8 .. - .. h3-g4
+12. d3-c2 .. c6-e5 .. - .. f7-g7
+13. b2-b3 .. e5-g4 .. - .. g7-h8
+14. c2-d3 .. g4-h2 .. - .. h1-h2
+15. a1-g1 .. a6-b6 .. - .. h8-g8
+16. g1-b1 .. b6-c5 .. - .. g8-f8
+17. b1-b2 .. b7-c7 .. - .. f8-g8
+18. b3-b4 .. c5-c6 .. - .. g8-f8
+19. d3-c2 .. c7-d7 .. - .. f8-g8
+20. c2-b3 .. b5-c5 .. - .. g8-h8
+21. d2-e3 .. c6-c7 .. - .. h8-g8
+22. b4-c5 .. d7-e7 .. - .. g8-h8
+23. c5-d6 .. c7-d6 .. - .. h8-h7
+24. e3-d2 .. e7-f7 .. - .. h7-g7
+25. a3-a4 .. d6-e6 .. - .. g7-f8
+26. b3-c2 .. e6-f6 .. - .. f8-e8
+27. b2-b4 .. f7-g7 .. - .. e8-d8
+28. b4-d4 .. f6-e5 .. - .. d8-e8
+29. c2-b3 .. e5-d4 .. - .. h2-h4
+30. c3-d4 .. - .. - .. h4-d4
+31. d2-b4 .. - .. - .. d4-b4
+32. b3-b4 .. - .. - .. e8-d8
+33. a4-a5 .. - .. - .. d8-c8
+34. a5-a6 .. - .. - .. c8-b8
+35. b4-a4 .. - .. - .. b8-a8
+36. a4-b4 .. - .. - .. a8-b8
+37. b4-c4 .. - .. - .. b8-a8
+38. c4-d4 .. - .. - .. a8-a7
+39. d4-d5 .. - .. - .. a7-a6
+40. d5-c4 .. - .. - .. a6-a7
+41. c4-c5 .. - .. - .. a7-a8
+42. c5-c6 .. - .. - .. a8-b8
+43. c6-d6 .. - .. - .. b8-a8
+44. d6-c6 .. - .. - .. a8-b8
+45. c6-d5 .. - .. - .. b8-a8
+46. d5-c4 .. - .. - .. a8-b8
+47. c4-c3 .. - .. - .. b8-a8
+48. c3-c4 .. - .. - .. a8-b8
+49. c4-d4 .. - .. - .. b8-a8
+50. d4-d5 .. - .. - .. a8-b8
+51. d5-c4 .. - .. - .. b8-a8
+52. c4-d4 .. - .. - .. a8-b8
+53. d4-c4 .. - .. - .. b8-a8
+54. c4-d5 .. - .. - .. a8-b8
+55. d5-c6 .. - .. - .. b8-a8
+56. c6-d6 .. - .. - .. a8-b8
+57. d6-c6 .. - .. - .. b8-a8
+58. c6-d6 .. - .. - .. a8-b8
+59. d6-e5 .. - .. - .. b8-a8
+60. e5-e6 .. - .. - .. a8-b8
+61. e6-f6 .. - .. - .. b8-a8
+62. f6-e5 .. - .. - .. a8-b8
+63. e5-d6 .. - .. - .. b8-a8
+64. d6-e5 .. - .. - .. a8-b8
+65. e5-f6 .. - .. - .. b8-a8
+66. f6-f7 .. - .. - .. a8-b8
+67. f7-g7 .. - .. - .. b8-a8
+68. g7-f6 .. - .. - .. a8-b8
+69. f6-e6 .. - .. - .. b8-a8
+70. e6-d6 .. - .. - .. a8-b8
+71. d6-c6 .. - .. - .. b8-a8
+72. c6-d6 .. - .. - .. a8-b8
+73. d6-c6 .. - .. - .. b8-a8
+74. c6-b6 .. - .. - .. a8-b8
+75. b6-b5 .. - .. - .. b8-a8
+76. b5-c6 .. - .. - .. a8-b8
+77. c6-b6 .. - .. - .. b8-a8
+78. b6-c6 .. - .. - .. a8-b8
+79. c6-d6 .. - .. - .. b8-a8
+80. d6-e6 .. - .. - .. a8-b8
+81. e6-d6 .. - .. - .. b8-a8
+82. d6-c5 .. - .. - .. a8-b8
+83. c5-c4 .. - .. - .. b8-a8
+84. c4-c5 .. - .. - .. a8-b8
+85. c5-b4 .. - .. - .. b8-a8
+86. b4-c4 .. - .. - .. a8-b8
+87. c4-c3 .. - .. - .. b8-a8
+88. c3-c4 .. - .. - .. a8-b8
+89. c4-d4 .. - .. - .. b8-a8
+90. d4-e5 .. - .. - .. a8-b8
+91. e5-f6 .. - .. - .. b8-a8
+92. f6-e6 .. - .. - .. a8-b8
+93. e6-f6 .. - .. - .. b8-a8
+94. f6-f7 .. - .. - .. a8-b8
+95. f7-g6 .. - .. - .. b8-a8
+96. g6-f6 .. - .. - .. a8-b8
+97. f6-g6 .. - .. - .. b8-a8
+98. g6-f7 .. - .. - .. a8-b8
+99. f7-f8 .. - .. - .. b8-a8
+100. f8-e8 .. - .. - .. a8-b8
+101. e8-d8 .. - .. - .. b8-a8
+102. d8-c8 .. - .. - .. a8-a7
+103. c8-c7 .. - .. - .. a7-a8
+104. c7-b6 .. - .. - .. a8-b8
+105. b6-a5 .. - .. - .. b8-a8
+106. a5-a6 .. - .. - .. a8-b8
+107. a6-b6 .. - .. - .. b8-a8
+108. b6-c7 .. - .. - .. a8-a7
+109. c7-c8 .. - .. - .. a7-a8
+110. c8-d8 .. - .. - .. a8-b8
+111. d8-e8 .. - .. - .. b8-a8
+112. e8-f8 .. - .. - .. a8-b8
+113. f8-f7 .. - .. - .. b8-a8
+114. f7-g6 .. - .. - .. a8-b8
+115. g6-h6 .. - .. - .. b8-a8
+116. h6-g6 .. - .. - .. a8-b8
+117. g6-h7 .. - .. - .. b8-a8
+118. h7-h6 .. - .. - .. a8-b8
+119. h6-h7 .. - .. - .. b8-a8
+120. h7-g8 .. - .. - .. a8-b8
+121. g8-f8 .. - .. - .. b8-a8
+122. f8-e8 .. - .. - .. a8-b8
+123. e8-d8 .. - .. - .. b8-a8
+124. d8-c8 .. - .. - .. a8-a7
+125. c8-c7 .. - .. - .. a7-a8
+126. c7-d8 .. - .. - .. a8-b8
+127. d8-e8 .. - .. - .. b8-a8
+128. e8-f8 .. - .. - .. a8-b8
+129. f8-g7 .. - .. - .. b8-a7
+130. g7-h6 .. - .. - .. a7-a8
+131. h6-h5 .. - .. - .. a8-b8
+132. h5-h4 .. - .. - .. g3-f3
+133. h4-h3 .. - .. - .. g2-f2
+134. h3-g2 .. - .. - .. R
+{Final points: R=20, B=20, Y=0, G=20; RankPts: 4.0/4.0/0.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "6"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Flutteraji"]
+[RedPoints "6"]
+[BluePoints "1"]
+[YellowPoints "8"]
+[GreenPoints "8"]
+[RankPoints "2.0/0.0/5.0/5.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR6yR/2yB1yNyKyPyP/2*bP5/1*bPrN1yP3/1rP4gBgR/rP2rPgP3/1rK3gPgK1/rR4gP2 6/1/8/8 ? 65"]
+[Termination "normal"]
+[Result "R:6 B:1 Y:8 G:8"]
+
+1. b1-c3 {book} .. b8-c8 {book} .. g8-h6 {book} .. h2-f1 {book}
+2. d2-d3 .. b6-c6 .. h6-g8 .. g3-f3
+3. c1-f4 .. a5-b6 .. e8-d8 .. f1-g3
+4. f4-g3 .. b7-c7 .. d8-e8 .. h4-g3
+5. b2-b3 .. c8-d8 .. e7-e6 .. g4-f4
+6. d1-c1 .. a7-c8 .. f8-b4 .. f4-e4
+7. c3-a4 .. b6-b7 .. e6-e5 .. e4-d3
+8. c2-d3 .. c8-d6 .. e8-f8 .. g2-f2
+9. c1-b2 .. d6-f7 .. f8-f7 .. g3-g2
+10. a2-a3 .. c7-d7 .. b4-a5 .. g1-f1
+11. b3-b4 .. b7-c7 .. a5-c7 .. h3-d7
+12. a4-c5 .. - .. g8-e7 .. d7-g4
+13. c5-a6 .. - .. c7-d8 .. f3-e3
+14. a6-c5 .. - .. d8-c7 .. h1-h4
+15. c5-a6 .. - .. c7-d8 .. g4-f3
+16. a6-c5 .. - .. d8-c7 .. f3-g4
+17. c5-a6 .. - .. c7-d8 .. g4-f3
+18. a6-c5 .. - .. d8-c7 .. f3-g4
+{Final points: R=6, B=1, Y=8, G=8; RankPts: 2.0/0.0/5.0/5.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "7"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Flutteraji"]
+[Green "chaturaji-engine"]
+[RedPoints "2"]
+[BluePoints "21"]
+[YellowPoints "20"]
+[GreenPoints "29"]
+[RankPoints "0.0/4.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/5gR2/8/8/8/4gK1gP1/8/8 2/21/20/29 ? 205"]
+[Termination "normal"]
+[Result "R:2 B:21 Y:20 G:29"]
+
+1. b1-c3 {book} .. b8-c8 {book} .. g8-h6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. f7-f6 .. g4-f4
+3. c1-d2 .. a8-b8 .. e7-e6 .. f1-d2
+4. d1-c1 .. b8-a8 .. e8-f7 .. d2-f3
+5. c3-a4 .. a5-a4 .. g7-g6 .. g2-f2
+6. b2-b3 .. a4-a5 .. f8-g7 .. h3-g2
+7. c1-b2 .. a8-b8 .. f6-f5 .. f3-e5
+8. a2-a3 .. b7-c7 .. f7-f8 .. h4-h3
+9. a3-a4 .. c8-d8 .. f8-g8 .. g1-f1
+10. b3-b4 .. a5-b4 .. g7-f6 .. f1-e1
+11. c2-c3 .. b4-a5 .. g8-g7 .. g2-f3
+12. d3-d4 .. d8-e8 .. h8-e8 .. e5-d7
+13. d4-c5 .. b8-e8 .. f6-g5 .. d7-e5
+14. c5-b6 .. a5-b6 .. g5-f6 .. h3-g2
+15. b2-b3 .. e8-e6 .. h6-g8 .. e5-d7
+16. a4-a5 .. b6-b5 .. f6-g5 .. f2-e2
+17. b3-c2 .. a7-c8 .. g7-f7 .. d7-b8
+18. c2-b3 .. e6-d6 .. g8-e7 .. b8-a6
+19. b3-b4 .. b5-a6 .. e7-c8 .. h1-h7
+20. b4-b5 .. a6-b5 .. f7-f8 .. h7-c7
+21. - .. d6-g6 .. c8-e7 .. c7-b7
+22. - .. g6-b6 .. e7-c8 .. b7-b6
+23. - .. b5-a5 .. c8-b6 .. e1-d1
+24. - .. a5-b6 .. g5-f6 .. d1-c1
+25. - .. b6-a7 .. f6-c3 .. c1-b1
+26. - .. a7-b8 .. c3-a1 .. f4-e4
+27. - .. b8-a8 .. f8-f7 .. e2-d2
+28. - .. a8-b8 .. a1-h8 .. g2-f1
+29. - .. b8-a8 .. f7-e6 .. f1-e2
+30. - .. a8-b8 .. e6-d7 .. d2-c2
+31. - .. b8-a8 .. d7-e6 .. e2-e3
+32. - .. a8-b8 .. f5-e4 .. f3-e4
+33. - .. b8-c8 .. e6-f7 .. e4-d5
+34. - .. c8-b8 .. f7-g7 .. b1-a1
+35. - .. b8-c8 .. g7-f6 .. a1-h1
+36. - .. c8-b8 .. h8-g7 .. h1-h7
+37. - .. b8-c8 .. g7-f8 .. h7-h8
+38. - .. c8-c7 .. f8-b4 .. h8-h4
+39. - .. c7-b8 .. b4-c3 .. h4-c4
+40. - .. b8-a7 .. c3-a1 .. c4-d4
+41. - .. a7-b8 .. f6-e5 .. d4-a4
+42. - .. b8-c8 .. e5-d5 .. a4-a1
+43. - .. c8-b8 .. d5-c6 .. c2-b2
+44. - .. b8-c8 .. c6-d6 .. b2-a2
+45. - .. c8-d8 .. d6-e6 .. a2-c2
+46. - .. d8-e8 .. e6-d6 .. a1-d1
+47. - .. e8-f8 .. d6-e6 .. d1-f1
+48. - .. f8-e8 .. e6-d6 .. c2-d2
+49. - .. e8-d8 .. d6-c7 .. d2-c2
+50. - .. d8-e7 .. c7-b8 .. f1-b1
+51. - .. e7-d8 .. b8-a8 .. b1-a1
+52. - .. d8-e8 .. a8-b8 .. c2-b2
+53. - .. e8-d8 .. b8-c8 .. a1-c1
+54. - .. d8-e8 .. c8-d8 .. b2-d2
+55. - .. e8-f8 .. d8-e8 .. c1-c8
+56. - .. f8-g7 .. e8-e7 .. d2-f2
+57. - .. g7-h7 .. e7-e6 .. c8-c2
+58. - .. h7-g8 .. e6-e7 .. c2-c7
+59. - .. g8-h8 .. e7-d6 .. c7-c2
+60. - .. h8-g8 .. d6-e7 .. c2-c7
+61. - .. g8-f7 .. e7-e8 .. c7-f7
+62. - .. - .. e8-f7 .. f2-f7
+{Final points: R=2, B=21, Y=20, G=29; RankPts: 0.0/4.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "8"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Flutteraji"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-MLP"]
+[RedPoints "11"]
+[BluePoints "6"]
+[YellowPoints "11"]
+[GreenPoints "0"]
+[RankPoints "5.0/2.0/5.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/4*bPyKyB1/4yN1yP1/3*rKyP2yP/1yR4*gB1/3*rP2*gP1/1*rP6/*rR1*rB2*gN*gP*gR 11/6/11/0 ? 62"]
+[Termination "normal"]
+[Result "R:11 B:6 Y:11 G:0"]
+
+1. b1-c3 {book} .. b8-c8 {book} .. g8-h6 {book} .. h2-f1 {book}
+2. d2-d3 .. b6-c6 .. e7-e6 .. g4-f4
+3. c3-e4 .. a5-b6 .. h6-f5 .. h3-g4
+4. d1-e1 .. c8-d8 .. f5-h4 .. -
+5. e4-c3 .. b7-c7 .. f7-f6 .. -
+6. c3-e4 .. c6-d6 .. e8-f7 .. -
+7. e4-c3 .. a8-c8 .. g7-g6 .. -
+8. c3-a4 .. b6-a5 .. f8-g7 .. -
+9. a4-c3 .. a7-c6 .. e6-e5 .. -
+10. c3-e4 .. d6-e5 .. f6-e5 .. -
+11. e4-c5 .. c6-b4 .. h4-g2 .. -
+12. e1-d2 .. c7-d7 .. g2-f4 .. -
+13. c5-a6 .. b4-a6 .. h7-h6 .. -
+14. a2-a3 .. a5-b6 .. h6-h5 .. -
+15. a3-a4 .. d7-e7 .. f4-e6 .. -
+16. a4-b5 .. c8-c2 .. h8-d8 .. -
+17. d2-c2 .. a6-b4 .. d8-b8 .. -
+18. c2-c3 .. b6-b5 .. b8-b5 .. -
+19. c3-c4 .. - .. b5-b8 .. -
+20. c4-d5 .. - .. b8-b4 .. -
+21. R
+{Final points: R=11, B=6, Y=11, G=0; RankPts: 5.0/2.0/5.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "9"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-MLP"]
+[RedPoints "27"]
+[BluePoints "6"]
+[YellowPoints "24"]
+[GreenPoints "0"]
+[RankPoints "6.0/2.0/4.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR1*bP5/8/5yK2/1*rP6/5yP2/*rK7/4*gP3/5yR2 27/6/24/0 ? 130"]
+[Termination "normal"]
+[Result "R:27 B:6 Y:24 G:0"]
+
+1. b1-a3 {book} .. b6-c6 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. c2-c3 .. b5-c5 .. e8-f7 .. g3-f3
+3. c3-c4 .. a5-b6 .. g7-g6 .. h4-g3
+4. d2-d3 .. b8-c8 .. h7-h6 .. g2-f2
+5. a3-c2 .. a8-b8 .. h6-h5 .. f2-e2
+6. d1-e1 .. b8-a8 .. f8-h6 .. h3-g2
+7. c1-h6 .. a8-b8 .. g8-h6 .. f1-e3
+8. c2-e3 .. b8-a8 .. h5-g4 .. g1-f1
+9. e3-g2 .. a8-b8 .. h6-f5 .. g3-f2
+10. e1-f2 .. b8-a8 .. h8-h1 .. -
+11. g2-f4 .. a8-b8 .. g6-g5 .. -
+12. f2-g2 .. b8-a8 .. h1-h8 .. -
+13. g2-f2 .. a8-b8 .. g5-f4 .. -
+14. a2-a3 .. b8-a8 .. f5-g3 .. -
+15. f2-e1 .. a8-b8 .. g3-f5 .. -
+16. e1-d1 .. b8-a8 .. g4-g3 .. -
+17. d1-c1 .. a8-b8 .. g3-g2 .. -
+18. c1-d2 .. b8-a8 .. g2-g1 .. -
+19. a1-d1 .. a8-b8 .. f5-e3 .. -
+20. d1-b1 .. b8-a8 .. g1-f1 .. -
+21. b1-f1 .. a8-b8 .. e3-f1 .. -
+22. d2-c2 .. b8-a8 .. f1-e3 .. -
+23. c2-b3 .. a8-b8 .. f6-f5 .. -
+24. b3-b4 .. c5-d5 .. e7-e6 .. -
+25. c4-c5 .. b6-c7 .. e6-d5 .. -
+26. b4-c3 .. c6-d5 .. e3-d5 .. -
+27. c3-d4 .. c7-d7 .. d5-f6 .. -
+28. d4-e5 .. d7-c7 .. f6-h5 .. -
+29. e5-d4 .. b8-a8 .. h8-h6 .. -
+30. d4-c3 .. a6-b5 .. h5-f6 .. -
+31. c3-b3 .. b5-d3 .. f6-e4 .. -
+32. b3-b4 .. a8-b8 .. f7-f6 .. -
+33. b2-b3 .. b8-a8 .. e4-f2 .. -
+34. c5-c6 .. d3-a6 .. f2-e4 .. -
+35. c6-b7 .. a6-b7 .. h6-h7 .. -
+36. b4-a5 .. b7-e4 .. h7-c7 .. -
+37. b3-b4 .. - .. c7-a7 .. -
+38. a5-b5 .. - .. a7-a3 .. -
+39. b5-c4 .. - .. f5-e4 .. -
+40. b4-b5 .. - .. e4-f3 .. -
+41. c4-b4 .. - .. f3-f2 .. -
+42. b4-a3 .. - .. f2-f1 .. -
+43. R
+{Final points: R=27, B=6, Y=24, G=0; RankPts: 6.0/2.0/4.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "10"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-MLP"]
+[Green "Flutteraji"]
+[RedPoints "8"]
+[BluePoints "23"]
+[YellowPoints "6"]
+[GreenPoints "16"]
+[RankPoints "2.0/6.0/0.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR1*bP4*yB/4*bP3/5*yP2/rP7/6rR1/4*gP*gP2/8/1rNrK3*gP1 8/23/6/16 ? 74"]
+[Termination "normal"]
+[Result "R:8 B:23 Y:6 G:16"]
+
+1. b1-a3 {book} .. b6-c6 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. a5-b6 .. e8-f7 .. g4-f4
+3. a3-b1 .. b7-c7 .. g7-g6 .. g3-f3
+4. c1-f4 .. a6-c8 .. h7-h6 .. h3-c8
+5. f4-c1 .. a7-c8 .. h6-h5 .. f1-g3
+6. d3-d4 .. b5-c5 .. g6-g5 .. h4-h3
+7. d4-c5 .. b6-c5 .. h5-h4 .. g3-e2
+8. c1-d2 .. c6-d6 .. e7-d6 .. h3-g4
+9. a2-a3 .. c7-d6 .. g8-e7 .. g4-h3
+10. a3-a4 .. c8-e7 .. g5-g4 .. h3-g4
+11. a4-a5 .. b8-c8 .. h4-h3 .. h1-h3
+12. b2-b3 .. e7-d5 .. f8-g7 .. h3-h8
+13. b3-b4 .. d5-b4 .. g7-h8 .. e2-g3
+14. d2-b4 .. c5-b4 .. f7-e7 .. g3-f5
+15. c2-c3 .. b4-c5 .. e7-f7 .. f5-g3
+16. c3-c4 .. c5-c4 .. f7-e7 .. g3-f5
+17. a1-a2 .. d6-e7 .. - .. f5-e3
+18. d1-c1 .. c4-d3 .. - .. g2-f2
+19. a2-a4 .. d3-e3 .. - .. f2-e3
+20. a4-g4
+{Final points: R=8, B=23, Y=6, G=16; RankPts: 2.0/6.0/0.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "11"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "22"]
+[BluePoints "1"]
+[YellowPoints "20"]
+[GreenPoints "11"]
+[RankPoints "6.0/0.0/4.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/8/*bR5yK1/1*rR6/*rP2yN4/8/2*rP*gP3*gR/4yR3 22/1/20/11 ? 124"]
+[Termination "normal"]
+[Result "R:22 B:1 Y:20 G:11"]
+
+1. b1-a3 {book} .. b6-c6 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. b2-b3 .. a5-b6 .. h7-h6 .. g4-f4
+3. c1-b2 .. b7-c7 .. e8-f7 .. f4-e4
+4. b2-c3 .. b8-c8 .. e7-e6 .. h4-h5
+5. a3-b1 .. c8-d8 .. g7-g6 .. h5-h4
+6. d1-c1 .. a7-c8 .. h6-h5 .. g3-f3
+7. c1-b2 .. c8-d6 .. f8-d6 .. g2-f2
+8. a2-a3 .. a6-b7 .. d6-f4 .. h3-g2
+9. a3-a4 .. b5-c5 .. f7-g7 .. h4-h3
+10. b1-a3 .. d8-e8 .. h8-h6 .. f1-g3
+11. d2-d3 .. c7-d7 .. e6-e5 .. g3-e2
+12. d3-e4 .. b6-c7 .. h5-h4 .. e2-c3
+13. b2-c3 .. c6-d6 .. g7-f8 .. h3-g4
+14. a3-c4 .. b7-c6 .. g6-g5 .. g4-h3
+15. b3-b4 .. c5-d5 .. h6-g6 .. f3-e3
+16. e4-d5 .. d6-e5 .. f6-e5 .. e3-d3
+17. d5-c6 .. d7-e7 .. g8-e7 .. d3-c4
+18. c3-c4 .. a8-a6 .. f4-d2 .. h3-g4
+19. b4-b5 .. c7-d7 .. g6-h6 .. g4-f3
+20. c6-d7 .. - .. h6-d6 .. f3-e4
+21. a1-d1 .. - .. d6-d7 .. e4-e5
+22. d1-d2 .. - .. d7-d2 .. e5-f6
+23. b5-b6 .. - .. d2-d6 .. f6-g5
+24. c4-c5 .. - .. d6-g6 .. g5-h4
+25. b6-b7 .. - .. g6-g2 .. h4-h5
+26. b7-b8 .. - .. e7-f5 .. f2-e2
+27. b8-b4 .. - .. f5-g3 .. h5-h6
+28. b4-f4 .. - .. f8-e8 .. h1-h3
+29. f4-g4 .. - .. g2-g1 .. e2-d2
+30. g4-g8 .. - .. e8-f7 .. h6-h7
+31. g8-a8 .. - .. g3-e4 .. h3-h2
+32. c5-d4 .. - .. g1-e1 .. h7-h6
+33. a8-h8 .. - .. e4-g3 .. h6-h7
+34. h8-h7 .. - .. f7-g6 .. -
+35. h7-b7 .. - .. g3-f5 .. -
+36. b7-b5 .. - .. f5-d4
+{Final points: R=22, B=1, Y=20, G=11; RankPts: 6.0/0.0/4.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "12"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-Greedy"]
+[Green "chaturaji-engine"]
+[RedPoints "4"]
+[BluePoints "25"]
+[YellowPoints "19"]
+[GreenPoints "26"]
+[RankPoints "0.0/4.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "1yK6/6gR1/1*bN6/8/8/8/2gK5/6gP1 4/25/19/26 ? 151"]
+[Termination "normal"]
+[Result "R:4 B:25 Y:19 G:26"]
+
+1. b1-a3 {book} .. b6-c6 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. c2-c3 .. b8-c8 .. e8-d8 .. g4-f4
+3. d1-c2 .. a5-b6 .. d8-e8 .. h3-e6
+4. b2-b3 .. b7-c7 .. g8-h6 .. g2-f2
+5. d2-d3 .. c8-d8 .. h6-f7 .. e6-f7
+6. d3-d4 .. d8-e7 .. e8-f7 .. f1-e3
+7. c2-b2 .. a8-f8 .. h8-f8 .. f2-e2
+8. c1-e3 .. e7-f8 .. f7-f8 .. f4-e3
+9. a3-c4 .. b5-c4 .. f8-e8 .. e3-d4
+10. b3-c4 .. c7-d7 .. e8-d8 .. d4-c3
+11. a2-a3 .. a6-c8 .. d8-e7 .. c3-b2
+12. - .. c8-b7 .. e7-f7 .. b2-a3
+13. - .. c6-d6 .. f7-g8 .. a3-b3
+14. - .. b6-c7 .. g8-f8 .. b3-b7
+15. - .. c7-b7 .. f8-g8 .. h4-g4
+16. - .. a7-c8 .. g8-h8 .. g3-f3
+17. - .. d7-e7 .. h8-g8 .. g4-f4
+18. - .. e7-f6 .. g7-f6 .. f4-e3
+19. - .. c8-b6 .. g8-h8 .. e2-d2
+20. - .. b6-c4 .. h8-g8 .. e3-d3
+21. - .. c4-b6 .. g8-h8 .. d2-c2
+22. - .. b7-c7 .. h8-g8 .. c2-b2
+23. - .. c7-d7 .. g8-h8 .. b2-a1
+24. - .. d7-e7 .. h8-g7 .. a1-a6
+25. - .. b6-d7 .. h7-h6 .. a6-a7
+26. - .. e7-d8 .. g7-g6 .. a7-a8
+27. - .. d8-e7 .. f6-f5 .. a8-a7
+28. - .. e7-e6 .. g6-g5 .. a7-a5
+29. - .. d7-f6 .. g5-g6 .. f3-e3
+30. - .. e6-e7 .. g6-g7 .. a5-f5
+31. - .. f6-d7 .. g7-h7 .. d3-c2
+32. - .. e7-e6 .. h7-g7 .. f5-f1
+33. - .. e6-e7 .. g7-h7 .. e3-d3
+34. - .. d7-e5 .. h7-g7 .. f1-e1
+35. - .. e7-e6 .. g7-h7 .. d3-c3
+36. - .. e6-d7 .. h7-g7 .. c3-b3
+37. - .. d7-c6 .. g7-h7 .. b3-a3
+38. - .. c6-d5 .. h7-g8 .. h1-h6
+39. - .. e5-c4 .. g8-f8 .. a3-h3
+40. - .. c4-b6 .. f8-g8 .. e1-d1
+41. - .. d5-e5 .. g8-f8 .. h6-d6
+42. - .. e5-d6 .. f8-e7 .. d1-d6
+43. - .. - .. e7-d6 .. h3-h6
+44. - .. - .. d6-c7 .. h6-h7
+45. - .. - .. c7-b8 .. h7-g7
+46. - .. - .. b8-a8 .. g7-e7
+47. - .. - .. a8-b8 .. e7-g7
+48. - .. - .. b8-a8 .. g7-e7
+49. - .. - .. a8-b8 .. e7-g7
+{Final points: R=4, B=25, Y=19, G=26; RankPts: 0.0/4.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "13"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Chaturaj-MLP"]
+[Green "chaturaji-engine"]
+[RedPoints "9"]
+[BluePoints "9"]
+[YellowPoints "1"]
+[GreenPoints "25"]
+[RankPoints "3.0/3.0/0.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "2bK4*yR/2bP5/1bP3*yP2/2bP5/2*rP1*yP3/*gR2bN4/*rP2*gP3*yP/*rR1*gR5 9/9/1/25 ? 120"]
+[Termination "normal"]
+[Result "R:9 B:9 Y:1 G:25"]
+
+1. b1-a3 {book} .. b5-c5 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b8-c8 .. e8-f7 .. g4-f4
+3. c2-c3 .. c8-d8 .. g7-g6 .. f1-e3
+4. d1-d2 .. a8-b8 .. h7-h6 .. h3-g4
+5. a3-c2 .. b8-a8 .. h6-h5 .. g4-f3
+6. c2-e3 .. a8-b8 .. f8-g7 .. f4-e3
+7. d2-c2 .. b7-c7 .. g8-h6 .. g2-f2
+8. c3-c4 .. b8-c8 .. h6-f5 .. h4-h3
+9. a1-b1 .. c8-b8 .. g6-g5 .. h3-g2
+10. b2-b3 .. b8-c8 .. h5-h4 .. g1-f1
+11. c1-a3 .. c8-b8 .. e7-e6 .. f1-e1
+12. c2-c1 .. b8-c8 .. f5-g3 .. h1-g1
+13. a3-b2 .. c8-b8 .. f7-g6 .. f2-e2
+14. b2-a1 .. b8-c8 .. g5-g4 .. f3-g4
+15. a1-c3 .. a6-c4 .. g3-h1 .. g1-h1
+16. d3-c4 .. a5-a6 .. e6-e5 .. g4-c8
+17. b1-a1 .. a7-c8 .. g6-g5 .. e2-d2
+18. c1-b2 .. c8-a7 .. h4-h3 .. g2-f2
+19. c3-b4 .. d8-e8 .. e5-e4 .. h1-g1
+20. b2-c2 .. e8-f8 .. h3-h2 .. g1-g5
+21. c2-b2 .. f8-g8 .. - .. f2-e2
+22. b4-a3 .. a7-c8 .. - .. e1-d1
+23. a3-b4 .. c8-a7 .. - .. d1-c1
+24. b2-b1 .. a7-c8 .. - .. e3-d3
+25. b4-a3 .. c8-a7 .. - .. d3-c3
+26. b1-c2 .. a7-c8 .. - .. g5-g7
+27. c2-b1 .. c8-a7 .. - .. g7-g8
+28. b1-c2 .. a6-b7 .. - .. g8-g1
+29. c2-b1 .. a7-c6 .. - .. e2-e3
+30. b3-b4 .. b7-a7 .. - .. c3-b4
+31. b1-c2 .. a7-b8 .. - .. b4-a3
+32. c2-b1 .. b8-c8 .. - .. e3-d3
+33. b1-c1 .. c6-e5 .. - .. g1-c1
+34. - .. e5-d3
+{Final points: R=9, B=9, Y=1, G=25; RankPts: 3.0/3.0/0.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "14"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Chaturaj-MLP"]
+[Yellow "chaturaji-engine"]
+[Green "Flutteraji"]
+[RedPoints "17"]
+[BluePoints "7"]
+[YellowPoints "22"]
+[GreenPoints "25"]
+[RankPoints "2.0/0.0/4.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "6*bP1/*rR5*gK1/1yK6/8/8/8/8/5*rR2 17/7/22/25 ? 159"]
+[Termination "normal"]
+[Result "R:17 B:7 Y:22 G:25"]
+
+1. b1-a3 {book} .. b5-c5 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. a3-b1 .. a6-b5 .. e8-f7 .. g3-f3
+3. a2-a3 .. a5-a6 .. g7-g6 .. h4-g3
+4. b2-b3 .. b5-c6 .. f8-g7 .. h1-h2
+5. d2-d3 .. b7-c7 .. h7-h6 .. g2-f2
+6. c2-c3 .. a6-b7 .. h6-h5 .. h3-g2
+7. b3-b4 .. a7-c8 .. g7-h6 .. f3-e3
+8. b4-b5 .. c6-g2 .. h5-g4 .. g3-g2
+9. c1-b2 .. c8-d6 .. e7-d6 .. f1-g3
+10. a3-a4 .. c5-d6 .. h6-g7 .. h2-h8
+11. a4-a5 .. b8-c8 .. g7-h8 .. f2-e2
+12. d1-c2 .. c8-d8 .. h8-g7 .. g1-f1
+13. d3-d4 .. b6-c6 .. f6-f5 .. g2-f2
+14. c3-c4 .. c7-d7 .. g8-f6 .. f2-g2
+15. c4-c5 .. d8-e8 .. f7-f8 .. e3-d3
+16. c2-b3 .. b7-c7 .. f5-f4 .. g3-h1
+17. b3-a4 .. d6-e6 .. g4-g3 .. g2-f3
+18. b5-c6 .. d7-e7 .. f8-e7 .. f3-f4
+19. a4-b5 .. e8-f8 .. g7-h8 .. f4-g3
+20. a5-a6 .. f8-g8 .. e7-e6 .. g3-f4
+21. a6-a7 .. c7-c6 .. f6-h5 .. f4-f3
+22. b5-c6 .. - .. h8-f6 .. h1-g3
+23. c6-b7 .. - .. h5-g3 .. f3-g3
+24. b7-a8 .. - .. f6-d4 .. e2-d2
+25. b2-d4 .. - .. e6-d5 .. d2-c2
+26. d4-f6 .. - .. d5-c5 .. c2-b1
+27. a1-b1 .. - .. c5-d6 .. g3-g2
+28. a8-b8 .. - .. d6-e6 .. g2-f3
+29. f6-d8 .. - .. e6-d7 .. f3-e4
+30. d8-a5 .. - .. d7-c6 .. e4-e5
+31. b1-f1 .. - .. c6-b5 .. e5-f6
+32. a5-c7 .. - .. b5-c6 .. f6-g6
+33. c7-a5 .. - .. c6-b5 .. g6-f5
+34. a5-c7 .. - .. b5-c6 .. f5-g5
+35. c7-a5 .. - .. c6-b5 .. g5-g6
+36. a5-c7 .. - .. b5-c6 .. d3-c3
+37. c7-a5 .. - .. c6-d6 .. c3-b3
+38. b8-a8 .. - .. d6-e6 .. b3-a3
+39. a5-b6 .. - .. e6-e5 .. a3-b3
+40. b6-d8 .. - .. e5-e4 .. b3-a3
+41. a8-b8 .. - .. e4-e5 .. a3-d3
+42. d8-b6 .. - .. e5-e4 .. d3-b3
+43. b8-b7 .. - .. e4-e5 .. g6-g7
+44. a7-a8 .. - .. e5-d5 .. b3-b4
+45. a8-a7 .. - .. d5-c6 .. b4-b6
+46. b7-b6 .. - .. c6-b6 .. R
+{Final points: R=17, B=7, Y=22, G=25; RankPts: 2.0/0.0/4.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "15"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "chaturaji-engine"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "1"]
+[BluePoints "30"]
+[YellowPoints "8"]
+[GreenPoints "8"]
+[RankPoints "0.0/6.0/3.0/3.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "2bB1bPbR1*yR/3bP4/2bP3*gN1/1bK1bP4/8/1*rP6/8/*rR7 1/30/8/8 ? 91"]
+[Termination "normal"]
+[Result "R:1 B:30 Y:8 G:8"]
+
+1. b1-a3 {book} .. b5-c5 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. a3-b5 .. a6-b5 .. e8-f7 .. f1-h2
+3. d2-d3 .. a5-a6 .. g7-g6 .. g3-f3
+4. c1-d2 .. b8-c8 .. e7-e6 .. h4-g3
+5. d1-c1 .. c8-d8 .. g8-h6 .. g2-f2
+6. d2-c3 .. b5-c6 .. h8-g8 .. g4-f4
+7. b2-b3 .. a7-b5 .. f8-g7 .. f4-e4
+8. c1-b2 .. b5-c3 .. f6-f5 .. e4-d3
+9. c2-d3 .. c3-a4 .. g7-h8 .. g3-f4
+10. a2-a3 .. a4-b2 .. h8-b2 .. f4-g5
+11. - .. a6-b5 .. g8-h8 .. g5-h6
+12. - .. d8-e8 .. f7-f6 .. h3-g2
+13. - .. b7-c7 .. b2-c1 .. f3-e3
+14. - .. c6-g2 .. e6-e5 .. g1-f1
+15. - .. g2-h1 .. c1-a3 .. f2-e2
+16. - .. a8-a3 .. e5-e4 .. e2-d2
+17. - .. a3-a8 .. e4-d3 .. f1-e1
+18. - .. h1-c6 .. f5-f4 .. h2-g4
+19. - .. c6-d7 .. f6-e7 .. g4-e5
+20. - .. d7-c8 .. f4-e3 .. h6-g7
+21. - .. c7-d7 .. h8-f8 .. g7-h7
+22. - .. b6-c6 .. f8-f6 .. e5-d3
+23. - .. c5-d5 .. e3-d2 .. e1-d2
+24. - .. a8-a2 .. e7-f8 .. h7-h8
+25. - .. a2-d2 .. f6-f1 .. d3-e5
+26. - .. d2-e2 .. f1-h1 .. e5-g6
+27. - .. e2-f2 .. h1-h8 .. -
+28. - .. f2-f8
+{Final points: R=1, B=30, Y=8, G=8; RankPts: 0.0/6.0/3.0/3.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "16"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Chaturaj-MLP"]
+[RedPoints "23"]
+[BluePoints "18"]
+[YellowPoints "5"]
+[GreenPoints "3"]
+[RankPoints "6.0/4.0/2.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "1rR6/3rK4/4rR3/8/5*gP2/8/8/7*gR 23/18/5/3 ? 189"]
+[Termination "normal"]
+[Result "R:23 B:18 Y:5 G:3"]
+
+1. b1-a3 {book} .. b5-c5 {book} .. f7-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b6-c6 .. e8-d8 .. f1-d2
+3. c1-d2 .. a5-b6 .. d8-e8 .. g4-f4
+4. d1-c1 .. b7-c7 .. e8-f7 .. h3-g4
+5. a3-c4 .. b6-b5 .. f7-e8 .. h4-h3
+6. c4-a3 .. b5-b6 .. e8-f7 .. g4-f3
+7. a3-c4 .. b6-b5 .. e7-e6 .. g2-f2
+8. d2-c3 .. a6-b7 .. f8-e7 .. h3-g2
+9. c4-d2 .. b5-b6 .. e7-f8 .. g1-f1
+10. d2-f3 .. c6-d6 .. f7-e8 .. g2-f3
+11. b2-b3 .. b7-f3 .. e8-d7 .. -
+12. a2-a3 .. f3-c6 .. d7-c6 .. -
+13. c1-d2 .. a7-c6 .. - .. -
+14. b3-b4 .. c7-d7 .. - .. -
+15. b4-c5 .. b6-c5 .. - .. -
+16. d2-e2 .. c6-a5 .. - .. -
+17. e2-f2 .. c5-d5 .. - .. -
+18. f2-g3 .. d5-c5 .. - .. -
+19. a1-a2 .. b8-c8 .. - .. -
+20. a2-a1 .. a5-c6 .. - .. -
+21. g3-g4 .. c6-d4 .. - .. -
+22. c3-d4 .. c5-d4 .. - .. -
+23. g4-g5 .. a8-b8 .. - .. -
+24. g5-g6 .. d4-c5 .. - .. -
+25. g6-g7 .. c5-d5 .. - .. -
+26. g7-f8 .. d5-e6 .. - .. -
+27. f8-g8 .. e6-d5 .. - .. -
+28. g8-h7 .. d5-c5 .. - .. -
+29. h7-g7 .. b8-b2 .. - .. -
+30. a1-c1 .. b2-b6 .. - .. -
+31. c1-f1 .. b6-c6 .. - .. -
+32. f1-b1 .. c6-b6 .. - .. -
+33. b1-b6 .. c5-b6 .. - .. -
+34. d3-d4 .. b6-b5 .. - .. -
+35. g7-f7 .. b5-c4 .. - .. -
+36. a3-a4 .. c4-d4 .. - .. -
+37. a4-a5 .. d4-c5 .. - .. -
+38. a5-a6 .. c5-d5 .. - .. -
+39. a6-a7 .. c8-d8 .. - .. -
+40. a7-a8 .. d8-e8 .. - .. -
+41. f7-f6 .. d5-c5 .. - .. -
+42. a8-c8 .. c5-d5 .. - .. -
+43. c8-d8 .. d5-c5 .. - .. -
+44. d8-d7 .. e8-f8 .. - .. -
+45. d7-d8 .. f8-g8 .. - .. -
+46. d8-c8 .. c5-d5 .. - .. -
+47. f6-f7 .. d6-e6 .. - .. -
+48. f7-g8 .. e6-f6 .. - .. -
+49. c8-d8 .. d5-e6 .. - .. -
+50. d8-e8 .. e6-f5 .. - .. -
+51. e8-f8 .. f5-e6 .. - .. -
+52. f8-e8 .. e6-d7 .. - .. -
+53. e8-e1 .. d7-d6 .. - .. -
+54. e1-d1 .. d6-e6 .. - .. -
+55. d1-e1 .. e6-f5 .. - .. -
+56. e1-e8 .. f5-g5 .. - .. -
+57. e8-f8 .. g5-f5 .. - .. -
+58. c2-c3 .. f5-e6 .. - .. -
+59. f8-e8 .. e6-f5 .. - .. -
+60. e8-f8 .. f5-e6 .. - .. -
+61. f8-e8 .. e6-d6 .. - .. -
+62. e8-d8 .. d6-c6 .. - .. -
+63. d8-f8 .. c6-d6 .. - .. -
+64. f8-f6 .. d6-e5 .. - .. -
+65. f6-f8 .. e5-e6 .. - .. -
+66. f8-e8 .. e6-d7 .. - .. -
+67. e8-e1 .. d7-c6 .. - .. -
+68. c3-c4 .. c6-c5 .. - .. -
+69. e1-e4 .. c5-d6 .. - .. -
+70. g8-g7 .. d6-c5 .. - .. -
+71. g7-f7 .. c5-d6 .. - .. -
+72. f7-f6 .. d6-c5 .. - .. -
+73. f6-f7 .. c5-d6 .. - .. -
+74. f7-e8 .. d6-c7 .. - .. -
+75. c4-c5 .. c7-c6 .. - .. -
+76. e4-e5 .. c6-b7 .. - .. -
+77. e5-e6 .. b7-c8 .. - .. -
+78. c5-c6 .. c8-b8 .. - .. -
+79. e8-e7 .. b8-a7 .. - .. -
+80. c6-c7 .. a7-b7 .. - .. -
+81. e7-d7 .. b7-a7 .. - .. -
+82. c7-c8 .. a7-b7 .. - .. -
+83. c8-h8 .. b7-b8 .. - .. -
+84. h8-b8
+{Final points: R=23, B=18, Y=5, G=3; RankPts: 6.0/4.0/2.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "17"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-MLP"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "15"]
+[BluePoints "1"]
+[YellowPoints "21"]
+[GreenPoints "9"]
+[RankPoints "4.0/0.0/6.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "3*bP4/1*gB6/5yK2/8/6yP1/8/8/2yR3*gP*gR 15/1/21/9 ? 107"]
+[Termination "normal"]
+[Result "R:15 B:1 Y:21 G:9"]
+
+1. d2-d3 {book} .. a7-c8 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. c1-d2 .. b6-c6 .. g7-g6 .. f1-d2
+3. d1-d2 .. a5-b6 .. f8-g7 .. g4-f4
+4. c2-c3 .. b7-c7 .. e7-e6 .. h4-g5
+5. a2-a3 .. c8-d6 .. e8-f8 .. g5-h4
+6. b2-b3 .. b8-c8 .. h7-h6 .. g3-f3
+7. a1-a2 .. c8-d8 .. f6-h5 .. h4-g4
+8. b3-b4 .. c7-d7 .. g7-f6 .. g2-f2
+9. a3-a4 .. a6-b7 .. f8-g7 .. h3-g2
+10. a4-a5 .. d6-f7 .. g7-f7 .. g2-h3
+11. a5-b6 .. - .. e6-e5 .. f4-e5
+12. b1-a3 .. - .. f6-e5 .. g4-h4
+13. d2-c2 .. - .. h5-f4 .. h3-g4
+14. a3-c4 .. - .. f4-d3 .. f2-e2
+15. c4-e5 .. - .. d3-e5 .. g4-h3
+16. a2-a5 .. - .. e5-f3 .. h4-g4
+17. a5-b5 .. - .. f3-g5 .. h3-g2
+18. c3-c4 .. - .. g5-e6 .. g4-h4
+19. b5-d5 .. - .. g6-g5 .. h4-h5
+20. b4-b5 .. - .. e6-f4 .. h5-g4
+21. d5-d7 .. - .. f7-f6 .. g2-f3
+22. d7-d2 .. - .. h6-h5 .. g4-g3
+23. c2-c3 .. - .. f4-e6 .. f3-e4
+24. d2-e2 .. - .. e6-c5 .. e4-b1
+25. e2-b2 .. - .. c5-a4 .. b1-e4
+26. c3-b3 .. - .. a4-b2 .. e4-f3
+27. b3-b2 .. - .. g5-g4 .. f3-e4
+28. b5-c6 .. - .. h8-e8 .. e4-c6
+29. b2-c2 .. - .. e8-e6 .. c6-b7
+30. c4-c5 .. - .. e6-e5 .. b7-a8
+31. b6-b7 .. - .. e5-c5 .. a8-b7
+32. c2-c1 .. - .. c5-c1 .. g3-g4
+33. - .. - .. h5-g4
+{Final points: R=15, B=1, Y=21, G=9; RankPts: 4.0/0.0/6.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "18"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Flutteraji"]
+[RedPoints "4"]
+[BluePoints "26"]
+[YellowPoints "8"]
+[GreenPoints "26"]
+[RankPoints "0.0/5.0/2.0/5.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "7*yR/8/8/5bK2/6bN1/1gR2gK3/8/8 4/26/8/26 ? 168"]
+[Termination "normal"]
+[Result "R:4 B:26 Y:8 G:26"]
+
+1. d2-d3 {book} .. a7-c8 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. c1-d2 .. a5-a4 .. e7-e6 .. g3-f3
+3. d1-c1 .. b5-c5 .. e8-d8 .. f1-d2
+4. b1-d2 .. a4-b5 .. d8-e8 .. h4-g3
+5. d2-c4 .. b7-c7 .. e8-d7 .. g2-f2
+6. b2-b3 .. a6-b7 .. h8-g8 .. g4-f4
+7. c1-b2 .. b6-c6 .. d7-e8 .. g1-f1
+8. a2-a3 .. c8-b6 .. e8-e7 .. f4-e4
+9. d3-e4 .. b6-c4 .. f6-e4 .. f3-e4
+10. a3-a4 .. c4-b2 .. e6-e5 .. f2-e2
+11. - .. c6-d6 .. e7-e8 .. h3-g2
+12. - .. b7-c6 .. f8-d6 .. e4-d4
+13. - .. c7-d6 .. e8-d8 .. g2-c6
+14. - .. b5-c6 .. e5-e4 .. d4-c4
+15. - .. b2-c4 .. d8-c8 .. h1-h7
+16. - .. a8-a4 .. c8-b8 .. g3-f4
+17. - .. a4-a1 .. b8-c8 .. f4-e4
+18. - .. a1-f1 .. g7-g6 .. e4-d3
+19. - .. c4-e5 .. g6-g5 .. d3-c2
+20. - .. f1-f7 .. c8-b8 .. h7-f7
+21. - .. e5-f7 .. b8-a8 .. c2-b3
+22. - .. f7-e5 .. a8-b8 .. b3-c3
+23. - .. d6-e6 .. b8-a8 .. e2-d2
+24. - .. e6-f6 .. g5-g4 .. c3-c2
+25. - .. f6-g6 .. g4-g3 .. c2-c3
+26. - .. g6-h6 .. g8-g5 .. d2-c2
+27. - .. c6-d6 .. a8-b8 .. c2-b2
+28. - .. e5-f7 .. g5-g7 .. b2-a2
+29. - .. d6-e7 .. b8-c8 .. a2-a7
+30. - .. e7-f6 .. g7-g8 .. a7-a8
+31. - .. h6-h8 .. g8-h8 .. a8-c8
+32. - .. f7-g5 .. - .. c8-g8
+33. - .. g5-e4 .. - .. c3-d3
+34. - .. f6-f7 .. - .. g8-b8
+35. - .. e4-f6 .. - .. b8-b3
+36. - .. f7-e6 .. - .. d3-e2
+37. - .. f6-d5 .. - .. e2-f3
+38. - .. e6-f5 .. - .. f3-g3
+39. - .. d5-f6 .. - .. b3-a3
+40. - .. f6-e4 .. - .. g3-f3
+41. - .. e4-g5 .. - .. f3-e3
+42. - .. f5-g4 .. - .. a3-b3
+43. - .. g5-f3 .. - .. b3-b6
+44. - .. f3-h4 .. - .. e3-e4
+45. - .. h4-f3 .. - .. e4-d5
+46. - .. g4-f5 .. - .. d5-c5
+47. - .. f3-e5 .. - .. c5-d4
+48. - .. e5-g4 .. - .. d4-d5
+49. - .. g4-f6 .. - .. d5-d6
+50. - .. f6-e4 .. - .. d6-d5
+51. - .. e4-f6 .. - .. d5-c6
+52. - .. f5-e5 .. - .. b6-b4
+53. - .. e5-f5 .. - .. b4-b6
+54. - .. f5-e5 .. - .. b6-b4
+55. - .. e5-f5 .. - .. c6-d6
+56. - .. f6-e4 .. - .. d6-d5
+57. - .. e4-f6 .. - .. d5-d4
+58. - .. f5-e6 .. - .. b4-b3
+59. - .. e6-f5 .. - .. d4-e3
+60. - .. f6-g4 .. - .. e3-f3
+61. - .. g4-e5 .. - .. f3-e3
+62. - .. e5-g4 .. - .. e3-f3
+63. - .. g4-e5 .. - .. f3-e3
+64. - .. e5-g4
+{Final points: R=4, B=26, Y=8, G=26; RankPts: 0.0/5.0/2.0/5.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "19"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-MLP"]
+[RedPoints "16"]
+[BluePoints "11"]
+[YellowPoints "17"]
+[GreenPoints "5"]
+[RankPoints "4.0/2.0/6.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "4bP3/1bKbP4bN/1bR6/5*yP1*yP/6*yK*yN/6*gP1/3*yR4/6*gP*gR 16/11/17/5 ? 158"]
+[Termination "normal"]
+[Result "R:16 B:11 Y:17 G:5"]
+
+1. d2-d3 {book} .. a7-c8 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. c1-d2 .. a5-a4 .. e7-e6 .. f1-d2
+3. b1-d2 .. a8-a7 .. h8-g8 .. g4-f4
+4. d1-c1 .. a7-a8 .. g7-g6 .. h3-g4
+5. d3-d4 .. c8-a7 .. f6-g4 .. h4-h3
+6. a2-a3 .. b8-c8 .. g4-f6 .. h3-g4
+7. b2-b3 .. a4-a5 .. f6-g4 .. -
+8. a3-a4 .. b5-c5 .. f7-f6 .. -
+9. d2-c4 .. a6-c4 .. f6-f5 .. -
+10. b3-c4 .. c5-d4 .. h7-h6 .. -
+11. c1-b2 .. a8-b8 .. f8-d6 .. -
+12. c2-c3 .. b8-a8 .. d6-f8 .. -
+13. c3-d4 .. a8-b8 .. f8-d6 .. -
+14. c4-c5 .. b8-a8 .. d6-f4 .. -
+15. c5-b6 .. a5-b6 .. g4-e3 .. -
+16. a1-e1 .. a7-c6 .. e6-e5 .. -
+17. b2-b3 .. a8-a7 .. e5-d4 .. -
+18. b3-a3 .. c6-d4 .. h6-h5 .. -
+19. a3-b4 .. a7-a8 .. e8-f7 .. -
+20. a4-a5 .. b6-a7 .. g8-g7 .. -
+21. b4-c3 .. d4-c6 .. e3-g2 .. -
+22. e1-e2 .. c6-a5 .. g2-h4 .. -
+23. e2-d2 .. a7-a6 .. f4-d2 .. -
+24. c3-d2 .. a8-a7 .. g7-h7 .. -
+25. d2-c3 .. c8-d8 .. f7-f6 .. -
+26. c3-b4 .. a5-c6 .. h7-c7 .. -
+27. b4-a4 .. c6-b8 .. c7-h7 .. -
+28. a4-b4 .. b8-c6 .. h7-c7 .. -
+29. b4-a4 .. c6-b8 .. c7-h7 .. -
+30. a4-b4 .. b7-c7 .. f6-f7 .. -
+31. b4-c4 .. a7-b7 .. h7-h8 .. -
+32. c4-c5 .. b7-b3 .. h8-e8 .. -
+33. c5-c4 .. b3-b7 .. e8-h8 .. -
+34. c4-c5 .. b7-b3 .. h8-e8 .. -
+35. c5-c4 .. b3-b7 .. f7-f6 .. -
+36. c4-c5 .. b7-b2 .. f6-g5 .. -
+37. c5-c4 .. b8-d7 .. e8-e1 .. -
+38. c4-c3 .. b2-b6 .. e1-a1 .. -
+39. c3-c4 .. a6-b7 .. a1-e1 .. -
+40. c4-d3 .. b7-a8 .. e1-a1 .. -
+41. d3-e3 .. a8-b8 .. a1-d1 .. -
+42. e3-e2 .. d7-f8 .. d1-a1 .. -
+43. e2-e3 .. b8-c8 .. a1-a7 .. -
+44. e3-e2 .. c8-b8 .. a7-a1 .. -
+45. e2-e3 .. b8-c8 .. a1-a7 .. -
+46. e3-e2 .. c8-b8 .. a7-a2 .. -
+47. e2-e3 .. b8-b7 .. a2-g2 .. -
+48. e3-d4 .. f8-e6 .. g5-g4 .. -
+49. d4-e5 .. e6-f8 .. g2-d2 .. -
+50. e5-f5 .. d8-e8 .. g6-f5 .. -
+51. - .. f8-h7 .. R
+{Final points: R=16, B=11, Y=17, G=5; RankPts: 4.0/2.0/6.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "20"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-MLP"]
+[Green "chaturaji-engine"]
+[RedPoints "3"]
+[BluePoints "22"]
+[YellowPoints "0"]
+[GreenPoints "19"]
+[RankPoints "2.0/6.0/0.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bK2*bP3*yR/2*bP5/*rP3*rP*yP2/*bN*rP1*rN2*yP1/*rR*rB3gP1*yP/6gP1/gR7/1gK1gP4 3/22/0/19 ? 117"]
+[Termination "normal"]
+[Result "R:3 B:22 Y:0 G:19"]
+
+1. d2-d3 {book} .. a7-c8 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. a2-a3 .. b6-c6 .. e7-e6 .. g4-f4
+3. d3-d4 .. b5-c5 .. f8-e7 .. f1-e3
+4. d1-d2 .. c5-d4 .. e8-f8 .. e3-g4
+5. b2-b3 .. c8-e7 .. f6-h5 .. h4-h5
+6. c2-c3 .. e7-c8 .. g7-g6 .. h5-h4
+7. c3-d4 .. a8-a7 .. f8-g7 .. g2-f2
+8. d2-c3 .. b7-c7 .. h7-h6 .. h3-g2
+9. c3-b2 .. a6-b7 .. h6-h5 .. g4-e3
+10. b2-c3 .. a7-a8 .. f7-f6 .. h4-h3
+11. c3-d3 .. a8-a6 .. g6-g5 .. g1-f1
+12. d3-c3 .. a6-b6 .. g7-g6 .. f1-e1
+13. a3-a4 .. a5-a6 .. h5-h4 .. g2-f3
+14. a4-a5 .. b6-b5 .. g6-f5 .. e3-f5
+15. b3-b4 .. b5-f5 .. - .. f3-e4
+16. c3-b3 .. f5-d5 .. - .. e4-d5
+17. b3-a4 .. c6-d5 .. - .. h3-g2
+18. a4-a3 .. d5-e6 .. - .. g2-g1
+19. d4-d5 .. a6-a7 .. - .. f2-e2
+20. d5-e6 .. b7-h1 .. - .. g1-h1
+21. c1-b2 .. c8-e7 .. - .. h1-g2
+22. a3-a4 .. b8-c8 .. - .. g2-f2
+23. b2-d4 .. a7-a8 .. - .. f2-g2
+24. a5-a6 .. e7-c6 .. - .. e2-d2
+25. d4-c5 .. c8-d8 .. - .. d2-c2
+26. b1-c3 .. c6-a7 .. - .. g2-f1
+27. a1-a2 .. a7-c6 .. - .. e1-d1
+28. b4-b5 .. c6-e7 .. - .. f1-e1
+29. c5-b4 .. e7-g6 .. - .. e1-d2
+30. c3-d5 .. g6-e7 .. - .. d2-c1
+31. d5-c3 .. e7-c8 .. - .. c2-b2
+32. a4-a5 .. c8-d6 .. - .. c1-c2
+33. c3-d5 .. d6-c4 .. - .. c2-b1
+34. a2-a4 .. c4-a5 .. - .. b2-a2
+35. - .. R
+{Final points: R=3, B=22, Y=0, G=19; RankPts: 2.0/6.0/0.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "21"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Chaturaj-Greedy"]
+[Green "chaturaji-engine"]
+[RedPoints "17"]
+[BluePoints "6"]
+[YellowPoints "8"]
+[GreenPoints "22"]
+[RankPoints "4.0/0.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "1yK6/5yRyP1/5yP1yN/7yP/8/8/5yB2/5*gN2 17/6/8/22 ? 95"]
+[Termination "normal"]
+[Result "R:17 B:6 Y:8 G:22"]
+
+1. a2-a3 {book} .. b8-c8 {book} .. e7-e6 {book} .. g4-f4 {book}
+2. c2-c3 .. b6-c6 .. e8-d8 .. h3-g4
+3. d1-c2 .. a5-b6 .. d8-e8 .. h4-h3
+4. d2-d3 .. c8-d8 .. f8-d6 .. g1-f1
+5. d3-d4 .. b7-c7 .. d6-f8 .. f1-e1
+6. b2-b3 .. c7-d7 .. e8-d8 .. g4-f3
+7. b3-b4 .. a6-b7 .. d8-e7 .. g2-f2
+8. a1-a2 .. a7-c8 .. e7-d8 .. h3-g2
+9. d4-d5 .. c8-d6 .. d8-e7 .. f2-e2
+10. d5-e6 .. d6-c4 .. f7-f6 .. f3-e4
+11. c2-b3 .. c4-b2 .. h7-h6 .. e4-b1
+12. a2-b2 .. b5-c5 .. h6-h5 .. b1-d3
+13. e6-d7 .. c6-d7 .. g8-h6 .. g2-g1
+14. b4-c5 .. b7-h1 .. e7-d7 .. g1-h1
+15. c5-b6 .. - .. f8-e7 .. e2-d2
+16. c1-d2 .. - .. h8-g8 .. e1-d2
+17. b2-d2 .. - .. d7-c6 .. f4-e4
+18. d2-d1 .. - .. c6-b6 .. h1-g2
+19. d1-d2 .. - .. g8-f8 .. g2-h3
+20. d2-d3 .. - .. f8-f7 .. e4-d3
+21. c3-c4 .. - .. b6-a7 .. h3-g2
+22. b3-c3 .. - .. e7-a3 .. d3-c4
+23. c3-c4 .. - .. a7-a8 .. h2-f1
+24. c4-b3 .. - .. a3-c5 .. g3-f3
+25. b3-c4 .. - .. c5-a7 .. f3-e3
+26. c4-d4 .. - .. a8-b8 .. e3-d4
+27. - .. - .. a7-d4 .. g2-f2
+28. - .. - .. d4-f2
+{Final points: R=17, B=6, Y=8, G=22; RankPts: 4.0/0.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "22"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "chaturaji-engine"]
+[Green "Flutteraji"]
+[RedPoints "8"]
+[BluePoints "18"]
+[YellowPoints "34"]
+[GreenPoints "20"]
+[RankPoints "0.0/2.0/6.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "yR7/8/6yK1/4yP2yP/8/1*rP*rP5/8/8 8/18/34/20 ? 140"]
+[Termination "normal"]
+[Result "R:8 B:18 Y:34 G:20"]
+
+1. a2-a3 {book} .. b8-c8 {book} .. e7-e6 {book} .. g4-f4 {book}
+2. c2-c3 .. a8-b8 .. f8-e7 .. h4-g4
+3. a3-a4 .. b8-a8 .. e8-f8 .. g3-f3
+4. d1-c2 .. a8-b8 .. g7-g6 .. f4-e4
+5. b2-b3 .. b8-a8 .. h7-h6 .. g1-f1
+6. b1-a3 .. a8-b8 .. e7-d6 .. g2-f2
+7. a4-b5 .. b8-a8 .. d6-a3 .. f1-e1
+8. b5-a6 .. a5-b5 .. a3-c1 .. h2-f1
+9. a6-b7 .. a8-b8 .. f8-g7 .. e1-d2
+10. b7-c8 .. a7-c8 .. g8-e7 .. d2-c1
+11. a1-a8 .. b8-a8 .. e7-c8 .. c1-b1
+12. c2-b2 .. b6-c6 .. h6-h5 .. g4-g3
+13. b2-a1 .. a8-a1 .. g6-g5 .. f1-d2
+14. - .. b5-a6 .. g5-g4 .. h3-g2
+15. - .. a1-a3 .. c8-e7 .. h1-d1
+16. - .. c6-d6 .. e7-f5 .. g3-h2
+17. - .. a6-a7 .. f5-d6 .. b1-a1
+18. - .. a3-a1 .. g4-f3 .. d1-a1
+19. - .. a7-b6 .. f3-g2 .. a1-f1
+20. - .. b6-a7 .. g2-f1 .. d2-f1
+21. - .. a7-a6 .. d6-e4 .. f1-e3
+22. - .. a6-a7 .. e4-f2 .. e3-g2
+23. - .. a7-b7 .. f2-g4 .. h2-g3
+24. - .. b7-a7 .. g4-f6 .. g3-f3
+25. - .. a7-b7 .. f6-d5 .. g2-f4
+26. - .. b7-a7 .. d5-f4 .. f3-f4
+27. - .. a7-b7 .. f7-f6 .. f4-f3
+28. - .. b7-a7 .. g7-g6 .. f3-e3
+29. - .. a7-b7 .. h8-h7 .. e3-f3
+30. - .. b7-a8 .. h7-h8 .. f3-e3
+31. - .. a8-a7 .. h8-h7 .. e3-f3
+32. - .. a7-a8 .. h7-h8 .. f3-e3
+33. - .. a8-b7 .. h8-h7 .. e3-f3
+34. - .. b7-b8 .. h7-h8 .. f3-e3
+35. - .. b8-c7 .. h8-h7 .. e3-f3
+36. - .. c7-b8 .. h7-h8 .. f3-e3
+37. - .. b8-c7 .. h8-h7 .. e3-f3
+38. - .. c7-c8 .. h7-h8 .. f3-e3
+39. - .. c8-d7 .. e6-e5 .. e3-f3
+40. - .. d7-c7 .. h8-h7 .. f3-e4
+41. - .. c7-b8 .. h7-h8 .. e4-e5
+42. - .. b8-a7 .. f6-e5 .. -
+43. - .. a7-a8 .. h8-a8
+{Final points: R=8, B=18, Y=34, G=20; RankPts: 0.0/2.0/6.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "23"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "chaturaji-engine"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-MLP"]
+[RedPoints "19"]
+[BluePoints "24"]
+[YellowPoints "20"]
+[GreenPoints "2"]
+[RankPoints "2.0/6.0/4.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "rK7/8/2rN5/6rR1/8/1rR6/8/7*gR 19/24/20/2 ? 276"]
+[Termination "normal"]
+[Result "R:19 B:24 Y:20 G:2"]
+
+1. a2-a3 {book} .. b8-c8 {book} .. e7-e6 {book} .. g4-f4 {book}
+2. b2-b3 .. c8-d8 .. g7-g6 .. h3-g4
+3. d1-e1 .. b5-c5 .. f8-g7 .. h4-h3
+4. a1-a2 .. a6-b5 .. e8-f8 .. g4-f3
+5. c2-c3 .. a5-a6 .. f7-f6 .. f3-b7
+6. b3-b4 .. a6-b7 .. f6-f5 .. h2-f3
+7. e1-d1 .. a7-c8 .. g8-f6 .. f3-e1
+8. d1-e1 .. b5-c4 .. e6-e5 .. f4-e5
+9. a2-a1 .. c8-e7 .. f6-h5 .. g1-f1
+10. b4-c5 .. b6-c5 .. g7-f6 .. g3-f3
+11. a3-a4 .. c4-d5 .. f6-g5 .. h3-g3
+12. a1-a3 .. b7-c7 .. h5-g3 .. -
+13. e1-d1 .. e7-c6 .. f8-g7 .. -
+14. a3-a1 .. a8-b8 .. g5-f6 .. -
+15. b1-a3 .. d5-f3 .. h8-d8 .. -
+16. d1-e1 .. b8-d8 .. f6-d8 .. -
+17. a3-b5 .. c7-d8 .. g3-e4 .. -
+18. b5-a3 .. f3-e4 .. f5-e4 .. -
+19. a3-b5 .. c6-d4 .. e4-e3 .. -
+20. c3-d4 .. c5-d4 .. e3-d2 .. -
+21. e1-d2 .. d8-e7 .. h7-h6 .. -
+22. b5-d4 .. e7-e8 .. h6-h5 .. -
+23. a4-a5 .. e8-e7 .. h5-h4 .. -
+24. a5-a6 .. e7-d6 .. h4-h3 .. -
+25. a6-a7 .. d6-e5 .. h3-g2 .. -
+26. d4-c6 .. e5-d6 .. g2-f1 .. -
+27. c6-a5 .. d6-c5 .. f1-f2 .. -
+28. d2-c3 .. c5-b5 .. f2-f3 .. -
+29. c3-d4 .. b5-b6 .. f3-f8 .. -
+30. a5-c4 .. b6-c6 .. f8-f1 .. -
+31. c4-a3 .. c6-b6 .. f1-d1 .. -
+32. d4-e5 .. b6-c5 .. d1-c1 .. -
+33. a1-c1 .. c5-b4 .. g7-f7 .. -
+34. a3-c2 .. b4-c3 .. f7-e7 .. -
+35. c2-a1 .. c3-b2 .. e7-e8 .. -
+36. c1-e1 .. b2-c3 .. e8-f7 .. -
+37. e5-d6 .. c3-c4 .. f7-f6 .. -
+38. a7-a8 .. c4-d4 .. f6-f5 .. -
+39. a8-a7 .. d4-d3 .. f5-f4 .. -
+40. a7-a8 .. d3-d2 .. f4-f3 .. -
+41. e1-e5 .. d2-d3 .. f3-f4 .. -
+42. e5-e7 .. d3-d4 .. f4-f5 .. -
+43. e7-e8 .. d4-d3 .. f5-f4 .. -
+44. a8-a7 .. d3-d4 .. f4-f5 .. -
+45. e8-d8 .. d4-d3 .. f5-f4 .. -
+46. d8-d7 .. d3-d4 .. f4-f5 .. -
+47. d7-c7 .. d4-d3 .. f5-f4 .. -
+48. a7-a8 .. d3-d4 .. f4-f5 .. -
+49. a8-a6 .. d4-d3 .. f5-f4 .. -
+50. c7-c8 .. d3-d4 .. f4-f3 .. -
+51. c8-c7 .. d4-d3 .. f3-f4 .. -
+52. c7-b7 .. d3-c4 .. f4-e3 .. -
+53. b7-b8 .. c4-c3 .. e3-e2 .. -
+54. b8-b7 .. c3-d4 .. e2-d2 .. -
+55. a1-b3 .. d4-c4 .. d2-c2 .. -
+56. b3-a5 .. c4-d4 .. c2-d2 .. -
+57. a5-b3 .. d4-c4 .. d2-c2 .. -
+58. b3-a5 .. c4-d4 .. c2-d2 .. -
+59. b7-b8 .. d4-e4 .. g6-g5 .. -
+60. b8-b7 .. e4-f5 .. d2-e1 .. -
+61. b7-b8 .. f5-g5 .. e1-e2 .. -
+62. b8-b7 .. g5-f6 .. e2-e3 .. -
+63. b7-b8 .. f6-f5 .. e3-f3 .. -
+64. b8-b7 .. f5-f6 .. f3-f4 .. -
+65. b7-b8 .. f6-g6 .. f4-g4 .. -
+66. b8-b7 .. g6-f6 .. g4-f4 .. -
+67. b7-b8 .. f6-g6 .. f4-g4 .. -
+68. b8-b3 .. g6-f6 .. g4-f4 .. -
+69. a6-a7 .. f6-g6 .. f4-g4 .. -
+70. a7-a8 .. g6-f6 .. g4-f4 .. -
+71. a8-a6 .. f6-g6 .. f4-g4 .. -
+72. a6-a7 .. g6-f6 .. g4-f4 .. -
+73. a7-a8 .. f6-g6 .. f4-g4 .. -
+74. a8-b8 .. g6-f6 .. g4-f4 .. -
+75. b8-b7 .. f6-g6 .. f4-g4 .. -
+76. b7-b5 .. g6-f6 .. g4-f4 .. -
+77. d6-c7 .. f6-e6 .. f4-e4 .. -
+78. c7-b8 .. e6-f6 .. e4-f4 .. -
+79. b8-a8 .. f6-e6 .. f4-e4 .. -
+80. a8-a7 .. e6-f6 .. e4-f4 .. -
+81. a7-b8 .. f6-e6 .. f4-e4 .. -
+82. b8-a8 .. e6-d6 .. e4-d4 .. -
+83. b5-g5 .. d6-e6 .. d4-e4 .. -
+84. a8-b8 .. e6-f6 .. e4-f4 .. -
+85. g5-g8 .. f6-f7 .. f4-e5 .. -
+86. g8-g5 .. f7-e7 .. e5-e6 .. -
+87. b8-a8 .. e7-e6 .. - .. -
+88. a8-b8 .. e6-d6 .. - .. -
+89. b8-a8 .. d6-c6 .. - .. -
+90. a5-c6
+{Final points: R=19, B=24, Y=20, G=2; RankPts: 2.0/6.0/4.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "24"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-MLP"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "24"]
+[BluePoints "13"]
+[YellowPoints "12"]
+[GreenPoints "8"]
+[RankPoints "6.0/4.0/2.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "gK5*bP*yR/8/8/3gP4/7*yP/7*yP/5gP1gN/6gPgR 24/13/12/8 ? 104"]
+[Termination "normal"]
+[Result "R:24 B:13 Y:12 G:8"]
+
+1. a2-a3 {book} .. b8-c8 {book} .. e7-e6 {book} .. g4-f4 {book}
+2. b2-b3 .. b5-c5 .. f8-e7 .. h4-h5
+3. c1-b2 .. c8-d8 .. e8-f8 .. h5-g4
+4. b2-c3 .. a5-b5 .. e7-f6 .. f4-e4
+5. c3-f6 .. b7-c7 .. g8-f6 .. g4-f4
+6. a3-a4 .. b5-c6 .. g7-g6 .. g3-f3
+7. d2-d3 .. c6-b7 .. f8-g7 .. e4-d3
+8. a1-a3 .. c5-d5 .. e6-d5 .. d3-c2
+9. d1-c2 .. a8-c8 .. h7-h6 .. f4-e5
+10. c2-b2 .. b6-c6 .. h6-h5 .. e5-d4
+11. b3-b4 .. c7-d7 .. g6-g5 .. d4-e5
+12. b4-b5 .. a6-b5 .. h5-h4 .. e5-d6
+13. a4-b5 .. a7-b5 .. g5-g4 .. d6-c5
+14. a3-b3 .. d7-e7 .. g4-h3 .. g2-f2
+15. b3-b5 .. b7-a6 .. f6-h5 .. c5-d6
+16. b5-b4 .. a6-a7 .. h5-f6 .. d6-c5
+17. b4-f4 .. e7-f6 .. g7-f6 .. c5-d6
+18. f4-f6 .. a7-b7 .. - .. d6-c5
+19. f6-f7 .. c8-c7 .. - .. c5-b4
+20. f7-c7 .. b7-c7 .. - .. b4-a5
+21. b2-c3 .. c7-d6 .. - .. a5-a6
+22. c3-c4 .. d8-e8 .. - .. a6-a7
+23. b1-c3 .. d6-e6 .. - .. a7-a8
+24. c3-e4 .. e6-f7 .. - .. f3-e4
+25. c4-c5 .. e8-f8 .. - .. a8-b8
+26. c5-c6 .. f8-g8 .. - .. b8-a8
+27. c6-d6 .. f7-f6 .. - .. a8-a7
+28. d6-c6 .. f6-e5 .. - .. a7-a8
+29. c6-d5 .. e5-d5 .. - .. e4-d5
+{Final points: R=24, B=13, Y=12, G=8; RankPts: 6.0/4.0/2.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "25"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Chaturaj-MLP"]
+[RedPoints "10"]
+[BluePoints "0"]
+[YellowPoints "9"]
+[GreenPoints "3"]
+[RankPoints "6.0/0.0/4.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "2yN2yB2/yK*bP*rB1yPyPyPyR/*bB6yP/*rP1*rP5/2*rP5/5*gP2/*rP3*rK3/1*rR*gP4*gR 10/0/9/3 ? 60"]
+[Termination "normal"]
+[Result "R:10 B:0 Y:9 G:3"]
+
+1. d2-d3 {book} .. b8-c8 {book} .. h7-h6 {book} .. h2-f3 {book}
+2. c1-d2 .. a5-a4 .. e8-d8 .. g4-f4
+3. b2-b3 .. b5-c5 .. d8-e8 .. h3-g4
+4. b3-a4 .. - .. e8-d8 .. g4-c8
+5. d2-a5 .. - .. d8-c8 .. g2-f2
+6. b1-d2 .. - .. c8-b8 .. f3-d2
+7. d1-d2 .. - .. b8-a8 .. g1-f1
+8. a5-b6 .. - .. a8-b8 .. h4-h3
+9. a1-b1 .. - .. b8-a8 .. h3-g2
+10. b6-c7 .. - .. a8-a7 .. f1-e1
+11. d2-c1 .. - .. g8-f6 .. e1-d1
+12. c2-c3 .. - .. h8-h7 .. f2-e2
+13. c3-c4 .. - .. a7-a8 .. e2-d2
+14. c1-d2 .. - .. a8-a7 .. d1-c1
+15. d3-d4 .. - .. a7-a8 .. f4-e4
+16. a4-a5 .. - .. f6-e4 .. g3-f3
+17. d2-d3 .. - .. e4-d6 .. g2-f2
+18. d4-c5 .. - .. d6-c8 .. f2-e2
+19. d3-e2 .. - .. a8-a7 .. -
+20. R
+{Final points: R=10, B=0, Y=9, G=3; RankPts: 6.0/0.0/4.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "26"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Chaturaj-MLP"]
+[Green "Flutteraji"]
+[RedPoints "7"]
+[BluePoints "0"]
+[YellowPoints "5"]
+[GreenPoints "14"]
+[RankPoints "4.0/0.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR1*bP5/*bN*bP3*gN2/*bB*bP3*yP2/rP1*bP2*yN1*yP/3rP1*gP1*gK/6*gP*gB/rP1rP1rK1*gP1/rRrN4*gP*gR 7/0/5/14 ? 29"]
+[Termination "normal"]
+[Result "R:7 B:0 Y:5 G:14"]
+
+1. d2-d3 {book} .. b8-c8 {book} .. h7-h6 {book} .. h2-f3 {book}
+2. c1-d2 .. a5-a4 .. f7-f6 .. f3-d4
+3. b2-b3 .. b5-c5 .. e8-f7 .. g4-f4
+4. b3-a4 .. - .. h6-h5 .. d4-e6
+5. d2-c3 .. - .. g7-g6 .. e6-f8
+6. d1-e2 .. - .. g8-h6 .. f8-g6
+7. c3-f6 .. - .. e7-f6 .. g6-h8
+8. a4-a5 .. - .. h6-f5 .. h8-f7
+9. d3-d4 .. - .. - .. R
+{Final points: R=7, B=0, Y=5, G=14; RankPts: 4.0/0.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "27"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Flutteraji"]
+[Green "chaturaji-engine"]
+[RedPoints "5"]
+[BluePoints "8"]
+[YellowPoints "21"]
+[GreenPoints "23"]
+[RankPoints "0.0/2.0/4.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/8/8/2*rP2gK2/8/4yK3/8/4yR3 5/8/19/21 g 400"]
+[Termination "ply-cap"]
+[Result "R:5 B:8 Y:21 G:23"]
+
+1. d2-d3 {book} .. b8-c8 {book} .. h7-h6 {book} .. h2-f3 {book}
+2. a2-a3 .. b6-c6 .. f7-f6 .. g2-f2
+3. b2-b3 .. a5-b6 .. e8-f7 .. h3-g2
+4. a3-a4 .. c8-d8 .. g7-g6 .. h4-h3
+5. b3-b4 .. b7-c7 .. f8-g7 .. g1-f1
+6. c2-c3 .. a7-c8 .. h8-h7 .. g4-f4
+7. a1-a2 .. c7-d7 .. f6-f5 .. f3-e5
+8. d3-d4 .. a6-b7 .. f7-f6 .. e5-d7
+9. a4-a5 .. b6-c7 .. f6-f7 .. f2-e2
+10. d1-c2 .. c6-d7 .. g8-f6 .. g2-b7
+11. c3-c4 .. c7-b7 .. f6-d7 .. h3-g2
+12. d4-d5 .. b7-c7 .. d7-f6 .. f1-e1
+13. c4-b5 .. c7-d7 .. f6-d7 .. e2-d2
+14. c1-a3 .. - .. d7-b8 .. g3-f3
+15. b5-b6 .. - .. g6-g5 .. f4-e4
+16. b6-b7 .. - .. g7-e5 .. e4-d5
+17. b7-a8 .. - .. f5-f4 .. g2-f2
+18. a8-a7 .. - .. f7-e6 .. d5-c5
+19. b4-c5 .. - .. h6-h5 .. h1-g1
+20. a7-a8 .. - .. h7-f7 .. g1-g5
+21. a8-a7 .. - .. b8-c6 .. g5-h5
+22. a7-a8 .. - .. c6-d8 .. h5-e5
+23. a8-a6 .. - .. e6-e5 .. f3-e3
+24. a6-a8 .. - .. f4-e3 .. f2-e3
+25. a5-a6 .. - .. d8-c6 .. e1-d1
+26. c2-b3 .. - .. f7-f1 .. d2-c2
+27. b3-b2 .. - .. f1-e1 .. e3-f2
+28. b1-c3 .. - .. e1-h1 .. f2-e3
+29. a8-c8 .. - .. c6-d4 .. e3-d2
+30. c3-a4 .. - .. h1-h3 .. d1-c1
+31. b2-b3 .. - .. d4-c2 .. c1-b1
+32. a2-c2 .. - .. h3-b3 .. d2-c2
+33. - .. - .. b3-a3 .. c2-b2
+34. - .. - .. a3-h3 .. b1-a1
+35. - .. - .. e7-e6 .. a1-a3
+36. - .. - .. h3-a3 .. b2-a3
+37. - .. - .. e5-f4 .. a3-a4
+38. - .. - .. f4-e3 .. a4-b3
+39. - .. - .. e3-d3 .. b3-b2
+40. - .. - .. d3-d2 .. b2-b3
+41. - .. - .. d2-d3 .. b3-b2
+42. - .. - .. d3-e2 .. b2-c3
+43. - .. - .. e2-e3 .. c3-c2
+44. - .. - .. e6-e5 .. c2-b1
+45. - .. - .. e5-e4 .. b1-a2
+46. - .. - .. e3-f2 .. a2-b3
+47. - .. - .. e4-e3 .. b3-c4
+48. - .. - .. e3-e2 .. c4-d4
+49. - .. - .. f2-f1 .. d4-e3
+50. - .. - .. e2-e1 .. e3-d2
+51. - .. - .. e1-e8 .. d2-d3
+52. - .. - .. e8-c8 .. d3-e3
+53. - .. - .. c8-d8 .. e3-f3
+54. - .. - .. d8-e8 .. f3-g3
+55. - .. - .. e8-e5 .. g3-f4
+56. - .. - .. e5-e1 .. f4-f3
+57. - .. - .. e1-e7 .. f3-g3
+58. - .. - .. e7-e3 .. g3-f4
+59. - .. - .. e3-e6 .. f4-f3
+60. - .. - .. e6-e7 .. f3-g3
+61. - .. - .. e7-e4 .. g3-f3
+62. - .. - .. e4-e1 .. f3-g3
+63. - .. - .. e1-e7 .. g3-f3
+64. - .. - .. e7-e6 .. f3-g3
+65. - .. - .. e6-e1 .. g3-f3
+66. - .. - .. e1-e8 .. f3-g3
+67. - .. - .. e8-e7 .. g3-f3
+68. - .. - .. e7-b7 .. f3-e3
+69. - .. - .. b7-d7 .. e3-f3
+70. - .. - .. d7-d4 .. f3-e3
+71. - .. - .. d4-d5 .. e3-e4
+72. - .. - .. d5-d6 .. e4-f3
+73. - .. - .. d6-a6 .. f3-e3
+74. - .. - .. a6-d6 .. e3-f3
+75. - .. - .. d6-d4 .. f3-e3
+76. - .. - .. d4-d7 .. e3-f3
+77. - .. - .. d7-e7 .. f3-g3
+78. - .. - .. e7-e5 .. g3-f4
+79. - .. - .. e5-e1 .. f4-f3
+80. - .. - .. e1-e7 .. f3-g3
+81. - .. - .. e7-e3 .. g3-f4
+82. - .. - .. e3-e6 .. f4-f3
+83. - .. - .. e6-d6 .. f3-e3
+84. - .. - .. d6-d5 .. e3-e4
+85. - .. - .. d5-d1 .. e4-f3
+86. - .. - .. d1-d6 .. f3-e3
+87. - .. - .. d6-d1 .. e3-f3
+88. - .. - .. d1-a1 .. f3-e3
+89. - .. - .. a1-e1 .. e3-d2
+90. - .. - .. e1-e5 .. d2-d3
+91. - .. - .. e5-e1 .. d3-d2
+92. - .. - .. e1-e8 .. d2-d3
+93. - .. - .. e8-e5 .. d3-d4
+94. - .. - .. e5-h5 .. d4-e3
+95. - .. - .. h5-h7 .. e3-f3
+96. - .. - .. h7-g7 .. f3-e3
+97. - .. - .. g7-e7 .. e3-f3
+98. - .. - .. e7-e8 .. f3-g3
+99. - .. - .. e8-e7 .. g3-f3
+100. - .. - .. e7-e6 .. f3-g3
+101. - .. - .. e6-f6 .. g3-h3
+102. - .. - .. f6-d6 .. h3-g3
+103. - .. - .. d6-f6 .. g3-h3
+104. - .. - .. f6-d6 .. h3-g3
+105. - .. - .. d6-d5 .. g3-f3
+106. - .. - .. d5-d1 .. f3-e3
+107. - .. - .. d1-d6 .. e3-f3
+108. - .. - .. d6-a6 .. f3-e3
+109. - .. - .. a6-a1 .. e3-f3
+110. - .. - .. a1-d1 .. f3-e3
+111. - .. - .. d1-d7 .. e3-f3
+112. - .. - .. d7-b7 .. f3-e3
+113. - .. - .. b7-g7 .. e3-f3
+114. - .. - .. g7-g6 .. f3-e3
+115. - .. - .. g6-a6 .. e3-f3
+116. - .. - .. a6-b6 .. f3-e3
+117. - .. - .. b6-g6 .. e3-f3
+118. - .. - .. g6-g8 .. f3-e3
+119. - .. - .. g8-g7 .. e3-f3
+120. - .. - .. g7-g8 .. f3-e3
+121. - .. - .. g8-e8 .. e3-f3
+122. - .. - .. e8-e1 .. f3-g3
+123. - .. - .. e1-e3 .. g3-f4
+124. - .. - .. e3-b3 .. f4-e4
+125. - .. - .. b3-b1 .. e4-f3
+126. - .. - .. b1-a1 .. f3-e3
+127. - .. - .. a1-a6 .. e3-f3
+128. - .. - .. a6-h6 .. f3-e3
+129. - .. - .. h6-h4 .. e3-f3
+130. - .. - .. h4-h8 .. f3-e3
+131. - .. - .. h8-g8 .. e3-f3
+132. - .. - .. g8-b8 .. f3-e3
+133. - .. - .. b8-b7 .. e3-f3
+134. - .. - .. b7-b8 .. f3-e3
+135. - .. - .. b8-e8 .. e3-f3
+136. - .. - .. e8-e6 .. f3-g3
+137. - .. - .. e6-e4 .. g3-f3
+138. - .. - .. e4-a4 .. f3-e3
+139. - .. - .. a4-a1 .. e3-f3
+140. - .. - .. a1-b1 .. f3-e3
+141. - .. - .. b1-b7 .. e3-f3
+142. - .. - .. b7-b3 .. f3-e4
+143. - .. - .. b3-g3 .. e4-f4
+144. - .. - .. g3-c3 .. f4-e4
+145. - .. - .. c3-g3 .. e4-f4
+146. - .. - .. g3-a3 .. f4-e4
+147. - .. - .. a3-b3 .. e4-f4
+148. - .. - .. b3-d3 .. f4-e4
+149. - .. - .. d3-c3 .. e4-d4
+150. - .. - .. c3-c2 .. d4-d3
+151. - .. - .. c2-g2 .. d3-e3
+152. - .. - .. g2-h2 .. e3-f3
+153. - .. - .. h2-h4 .. f3-g3
+154. - .. - .. h4-h8 .. g3-f3
+155. - .. - .. h8-h2 .. f3-g3
+156. - .. - .. h2-h5 .. g3-g4
+157. - .. - .. h5-h6 .. g4-f3
+158. - .. - .. h6-h5 .. f3-g4
+159. - .. - .. h5-h6 .. g4-f3
+160. - .. - .. h6-h3 .. f3-g4
+161. - .. - .. h3-d3 .. g4-f4
+162. - .. - .. d3-c3 .. f4-e4
+163. - .. - .. c3-b3 .. e4-f4
+164. - .. - .. b3-b6 .. f4-f3
+165. - .. - .. b6-h6 .. f3-e3
+166. - .. - .. h6-h5 .. e3-f3
+167. - .. - .. h5-f5 .. f3-e4
+168. - .. - .. f5-f7 .. e4-e3
+169. - .. - .. f7-c7 .. e3-f3
+170. - .. - .. c7-d7 .. f3-e3
+171. - .. - .. d7-f7 .. e3-d3
+172. - .. - .. f7-e7 .. d3-d2
+173. - .. - .. f1-f2 .. d2-d3
+174. - .. - .. f2-f3 .. d3-d4
+175. - .. - .. e7-e1 .. d4-d5
+176. - .. - .. f3-e3 .. d5-e5
+177. - .. - .. e3-f3 .. e5-f5
+178. - .. - .. f3-e3
+{Final points: R=5, B=8, Y=21, G=23; RankPts: 0.0/2.0/4.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "28"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Flutteraji"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "4"]
+[BluePoints "20"]
+[YellowPoints "30"]
+[GreenPoints "6"]
+[RankPoints "0.0/4.0/6.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/3yN2yK1/4yP3/8/8/7*gB/2*rP2*gP2/8 4/20/30/6 ? 90"]
+[Termination "normal"]
+[Result "R:4 B:20 Y:30 G:6"]
+
+1. d2-d3 {book} .. b8-c8 {book} .. h7-h6 {book} .. h2-f3 {book}
+2. c1-d2 .. a5-a4 .. g7-g6 .. f3-d2
+3. b1-d2 .. b5-c5 .. f8-g7 .. g4-f4
+4. d1-c1 .. a4-b5 .. h6-h5 .. g2-f2
+5. d2-b3 .. b6-c6 .. g7-f6 .. h4-h5
+6. a2-a3 .. b5-b6 .. g6-h5 .. -
+7. a3-a4 .. b7-c7 .. e8-f8 .. -
+8. a4-a5 .. b6-b5 .. f8-g7 .. -
+9. b3-c5 .. b5-c5 .. g8-h6 .. -
+10. b2-b3 .. a6-b5 .. f6-a1 .. -
+11. c1-b2 .. b5-d3 .. a1-b2 .. -
+12. - .. d3-c4 .. e7-e6 .. -
+13. - .. c5-b5 .. h6-f5 .. -
+14. - .. c4-b3 .. f5-d4 .. -
+15. - .. b5-a5 .. d4-b3 .. -
+16. - .. a5-b6 .. b2-f6 .. -
+17. - .. b6-b7 .. b3-c5 .. -
+18. - .. b7-b6 .. c5-d3 .. -
+19. - .. c6-d6 .. d3-f4 .. -
+20. - .. c8-d8 .. f4-d5 .. -
+21. - .. b6-c6 .. d5-f4 .. -
+22. - .. c6-b7 .. h8-d8 .. -
+23. - .. a8-d8 .. f6-d8 .. -
+24. - .. c7-d8 .. h5-h4 .. -
+25. - .. b7-c6 .. h4-g3 .. -
+26. - .. c6-b6 .. g3-g2 .. -
+27. - .. b6-c6 .. g2-h1 .. -
+28. - .. c6-c7 .. h1-g1 .. -
+29. - .. a7-c6 .. f4-d5 .. -
+30. - .. c7-b7 .. g1-b1 .. -
+31. - .. b7-a8 .. b1-b6 .. -
+32. - .. c6-d4 .. b6-d6 .. -
+33. - .. d4-e6 .. f7-e6 .. -
+34. - .. a8-b7 .. d6-d8 .. -
+35. - .. b7-c6 .. d5-f6 .. -
+36. - .. c6-c7 .. d8-d7 .. -
+37. - .. c7-d7 .. f6-d7
+{Final points: R=4, B=20, Y=30, G=6; RankPts: 0.0/4.0/6.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "29"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-MLP"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "17"]
+[BluePoints "16"]
+[YellowPoints "0"]
+[GreenPoints "6"]
+[RankPoints "6.0/4.0/0.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "rR7/7*yP/1rP6/rBrRrK1bK3/8/2rP4*gR/8/8 17/16/0/6 ? 296"]
+[Termination "normal"]
+[Result "R:17 B:16 Y:0 G:6"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-h6 {book} .. h2-f3 {book}
+2. c3-d5 .. b5-c5 .. f7-f6 .. f3-d2
+3. d1-d2 .. a6-c4 .. e8-f7 .. g3-f3
+4. d5-b6 .. c4-f7 .. - .. g4-f4
+5. b6-a8 .. f7-e8 .. - .. f4-e4
+6. a2-a3 .. b7-c7 .. - .. h4-g5
+7. d2-d1 .. a5-a6 .. - .. g5-f6
+8. a1-b1 .. a6-b7 .. - .. f6-g7
+9. a8-c7 .. b8-c7 .. - .. g7-f8
+10. c1-h6 .. e8-d7 .. - .. f8-g8
+11. h6-e3 .. d7-h3 .. - .. h1-h3
+12. e3-c5 .. c7-d7 .. - .. g1-f1
+13. b2-b3 .. c6-d8 .. - .. g8-f8
+14. d1-c1 .. d8-e6 .. - .. f8-g8
+15. c5-e3 .. e6-d8 .. - .. g8-f8
+16. c1-b2 .. d8-c6 .. - .. f8-g8
+17. b3-b4 .. b7-c7 .. - .. g8-f8
+18. b4-b5 .. c6-d8 .. - .. f8-g8
+19. e3-f4 .. c7-b6 .. - .. g8-f8
+20. a3-a4 .. d8-e6 .. - .. f8-g8
+21. f4-e3 .. b6-c7 .. - .. g8-h8
+22. b2-c1 .. e6-d8 .. - .. h8-g8
+23. b1-b3 .. c7-d6 .. - .. g8-f8
+24. c2-c3 .. d6-e6 .. - .. f8-g8
+25. e3-b6 .. d8-f7 .. - .. h3-h4
+26. b6-c7 .. f7-d6 .. - .. h4-h5
+27. c7-b6 .. d6-c8 .. - .. g8-f8
+28. b6-d4 .. c8-d6 .. - .. f8-g8
+29. d4-f2 .. d6-f5 .. - .. g8-f8
+30. f2-b6 .. e6-f6 .. - .. h5-h3
+31. c1-b2 .. f6-e6 .. - .. f8-g8
+32. a4-a5 .. f5-d6 .. - .. h3-h5
+33. b2-a2 .. d6-f5 .. - .. g8-f8
+34. a2-b2 .. e6-f6 .. - .. f8-g8
+35. a5-a6 .. f6-g6 .. - .. h5-h3
+36. a6-a7 .. f5-h6 .. - .. g8-f8
+37. a7-a8 .. h6-f5 .. - .. f8-e7
+38. b6-c5 .. f5-e7 .. - .. -
+39. c5-e7 .. g6-f7 .. - .. -
+40. e7-b4 .. d7-e7 .. - .. -
+41. a8-a1 .. f7-f6 .. - .. -
+42. b3-a3 .. e7-f7 .. - .. -
+43. a1-f1 .. f7-g7 .. - .. -
+44. f1-b1 .. f6-f5 .. - .. -
+45. b2-c1 .. f5-f4 .. - .. -
+46. b4-f8 .. f4-e3 .. - .. -
+47. f8-g7 .. e3-d3 .. - .. -
+48. c1-b2 .. d3-e3 .. - .. -
+49. g7-f8 .. e3-f3 .. - .. -
+50. b2-c1 .. f3-e2 .. - .. -
+51. f8-b4 .. e2-f2 .. - .. -
+52. a3-a5 .. f2-e2 .. - .. -
+53. a5-a8 .. e2-f2 .. - .. -
+54. a8-a5 .. f2-e2 .. - .. -
+55. a5-a8 .. e2-f2 .. - .. -
+56. b1-a1 .. f2-g2 .. - .. -
+57. b4-a5 .. g2-f3 .. - .. -
+58. a1-a3 .. f3-e2 .. - .. -
+59. c1-b2 .. e2-f3 .. - .. -
+60. b2-c1 .. f3-e2 .. - .. -
+61. c1-b2 .. e2-f3 .. - .. -
+62. a8-d8 .. f3-e4 .. - .. -
+63. b2-c1 .. e4-e3 .. - .. -
+64. c1-b2 .. e3-e4 .. - .. -
+65. b2-c1 .. e4-e3 .. - .. -
+66. c1-c2 .. e3-e4 .. - .. -
+67. c2-b2 .. e4-e3 .. - .. -
+68. b2-c2 .. e3-e4 .. - .. -
+69. d8-a8 .. e4-f3 .. - .. -
+70. c2-c1 .. f3-g4 .. - .. -
+71. c1-c2 .. g4-f3 .. - .. -
+72. c2-c1 .. f3-g4 .. - .. -
+73. a3-b3 .. g4-f3 .. - .. -
+74. b3-b1 .. f3-e3 .. - .. -
+75. b5-b6 .. e3-d3 .. - .. -
+76. a8-g8 .. d3-e2 .. - .. -
+77. b1-b5 .. e2-d3 .. - .. -
+78. b5-b1 .. d3-e2 .. - .. -
+79. b1-b5 .. e2-d3 .. - .. -
+80. b5-g5 .. d3-e3 .. - .. -
+81. g8-a8 .. e3-f4 .. - .. -
+82. g5-b5 .. f4-f3 .. - .. -
+83. c1-b2 .. f3-g3 .. - .. -
+84. b2-c2 .. g3-f4 .. - .. -
+85. c2-b2 .. f4-g3 .. - .. -
+86. b2-c2 .. g3-f4 .. - .. -
+87. c2-b3 .. f4-g3 .. - .. -
+88. b3-c4 .. g3-f4 .. - .. -
+89. c4-d5 .. f4-f5 .. - .. -
+90. d5-d6 .. f5-f6 .. - .. -
+91. d6-c5 .. f6-e5 .. - .. -
+92. c5-c6 .. e5-e6 .. - .. -
+93. c6-c5 .. e6-e5 .. - .. -
+94. c5-c6 .. e5-e6 .. - .. -
+95. b5-b1 .. e6-e7 .. - .. -
+96. c6-b5 .. e7-d6 .. - .. -
+97. b1-c1 .. d6-e7 .. - .. -
+98. c1-c2 .. e7-d6 .. - .. -
+99. c2-c1 .. d6-e7 .. - .. -
+100. c1-c2 .. e7-d6 .. - .. -
+101. c2-b2 .. d6-e6 .. - .. -
+102. b2-g2 .. e6-f7 .. - .. -
+103. g2-c2 .. f7-e6 .. - .. -
+104. c2-g2 .. e6-f7 .. - .. -
+105. g2-c2 .. f7-e6 .. - .. -
+106. b5-c4 .. e6-e5 .. - .. -
+107. c2-g2 .. e5-e4 .. - .. -
+108. g2-g8 .. e4-e5 .. - .. -
+109. g8-g1 .. e5-e6 .. - .. -
+110. c4-d3 .. e6-d5 .. - .. -
+111. a8-b8 .. d5-e5 .. - .. -
+112. b8-a8 .. e5-d5 .. - .. -
+113. a8-b8 .. d5-e5 .. - .. -
+114. b8-g8 .. e5-d5 .. - .. -
+115. g8-g2 .. d5-e5 .. - .. -
+116. d3-c4 .. e5-e4 .. - .. -
+117. g2-g8 .. e4-e5 .. - .. -
+118. g8-g2 .. e5-e4 .. - .. -
+119. g2-g8 .. e4-e5 .. - .. -
+120. g8-a8 .. e5-e4 .. - .. -
+121. c4-b5 .. e4-f3 .. - .. -
+122. g1-g8 .. f3-e2 .. - .. -
+123. g8-g5 .. e2-f3 .. - .. -
+124. g5-c5 .. f3-g3 .. - .. -
+125. b5-c4 .. g3-f3 .. - .. -
+126. c4-d5 .. f3-f4 .. - .. -
+127. c5-b5 .. f4-f5 .. - .. -
+128. d5-c5 .. f5-e5
+{Final points: R=17, B=16, Y=0, G=6; RankPts: 6.0/4.0/0.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "30"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Flutteraji"]
+[RedPoints "10"]
+[BluePoints "0"]
+[YellowPoints "15"]
+[GreenPoints "21"]
+[RankPoints "2.0/0.0/4.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*yK3*bP3/8/8/4gR3/2gK2*yP1*yP/2*rNgP4/8/5gR2 10/0/15/21 ? 234"]
+[Termination "normal"]
+[Result "R:10 B:0 Y:15 G:21"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-h6 {book} .. h2-f3 {book}
+2. d2-d3 .. b5-c5 .. h6-g4 .. h3-g4
+3. b2-b3 .. a6-b5 .. e7-e6 .. f3-g5
+4. d1-d2 .. a5-a6 .. e8-d7 .. g5-f3
+5. d2-e3 .. b8-c8 .. d7-e8 .. g2-f2
+6. e3-e4 .. c8-d8 .. e8-d7 .. h1-h2
+7. c3-b5 .. d8-e8 .. f7-f6 .. g1-f1
+8. b5-c3 .. b7-c7 .. d7-c6 .. h4-h3
+9. a2-a3 .. a6-b7 .. c6-b7 .. h3-g2
+10. d3-d4 .. - .. f8-e7 .. f3-e1
+11. a1-a2 .. - .. h8-g8 .. g4-f3
+12. e4-f3 .. - .. g8-f8 .. e1-f3
+13. - .. - .. f8-h8 .. f3-d4
+14. - .. - .. e6-e5 .. d4-b3
+15. - .. - .. b7-a8 .. b3-a5
+16. - .. - .. e7-d8 .. f1-e1
+17. - .. - .. d8-c7 .. g3-f3
+18. - .. - .. a8-b8 .. f2-e2
+19. - .. - .. b8-a8 .. h2-h1
+20. - .. - .. a8-b8 .. h1-f1
+21. - .. - .. b8-a8 .. g2-g3
+22. - .. - .. a8-b8 .. g3-f2
+23. - .. - .. b8-a8 .. f2-g3
+24. - .. - .. a8-b8 .. g3-f2
+25. - .. - .. b8-c8 .. f2-e3
+26. - .. - .. c8-d8 .. e3-d3
+27. - .. - .. d8-c8 .. d3-c2
+28. - .. - .. c8-b8 .. c2-d3
+29. - .. - .. b8-a8 .. d3-c4
+30. - .. - .. a8-b8 .. c4-b5
+31. - .. - .. b8-a8 .. a5-c6
+32. - .. - .. a8-b7 .. c6-b4
+33. - .. - .. h8-g8 .. b4-d5
+34. - .. - .. c7-b8 .. b5-a4
+35. - .. - .. b8-a7 .. a4-b5
+36. - .. - .. g8-f8 .. e2-d2
+37. - .. - .. f8-f7 .. d2-c1
+38. - .. - .. a7-b8 .. b5-a4
+39. - .. - .. b8-a7 .. d5-e3
+40. - .. - .. a7-b8 .. e3-c2
+41. - .. - .. b8-a7 .. e1-d1
+42. - .. - .. a7-b8 .. c1-b1
+43. - .. - .. b8-a7 .. d1-c1
+44. - .. - .. a7-b8 .. f1-d1
+45. - .. - .. b8-a7 .. c2-a1
+46. - .. - .. a7-b8 .. a1-c2
+47. - .. - .. b8-a7 .. c2-a1
+48. - .. - .. a7-b8 .. f3-e3
+49. - .. - .. b8-a7 .. b1-a2
+50. - .. - .. a7-b8 .. a2-e2
+51. - .. - .. b8-a7 .. c1-b1
+52. - .. - .. a7-b8 .. e2-e1
+53. - .. - .. b8-a7 .. e1-e2
+54. - .. - .. a7-b8 .. e2-e1
+55. - .. - .. b8-a7 .. d1-d2
+56. - .. - .. b7-a8 .. d2-h2
+57. - .. - .. h7-h6 .. h2-d2
+58. - .. - .. a8-b8 .. d2-d1
+59. - .. - .. b8-a8 .. e1-e2
+60. - .. - .. a8-b8 .. e2-e1
+61. - .. - .. b8-a8 .. e1-e2
+62. - .. - .. a8-b8 .. a4-a3
+63. - .. - .. b8-a8 .. a3-a4
+64. - .. - .. a8-b8 .. e2-e1
+65. - .. - .. b8-a8 .. e1-e2
+66. - .. - .. a8-b8 .. e2-e1
+67. - .. - .. b8-a8 .. a1-b3
+68. - .. - .. a8-b7 .. b3-d2
+69. - .. - .. a7-b8 .. a4-b3
+70. - .. - .. b8-a7 .. b3-a4
+71. - .. - .. a7-b8 .. a4-b3
+72. - .. - .. b8-a7 .. b1-a1
+73. - .. - .. a7-b8 .. b3-a4
+74. - .. - .. b8-a7 .. a4-b3
+75. - .. - .. a7-b8 .. b3-a4
+76. - .. - .. b8-a7 .. e1-f1
+77. - .. - .. a7-b8 .. d1-e1
+78. - .. - .. b8-a7 .. a1-d1
+79. - .. - .. a7-b8 .. a4-b3
+80. - .. - .. b8-a7 .. b3-a4
+81. - .. - .. a7-b8 .. a4-b3
+82. - .. - .. b8-a7 .. d1-a1
+83. - .. - .. a7-b6 .. a1-b1
+84. - .. - .. b7-a8 .. b3-a4
+85. - .. - .. b6-a7 .. d2-f3
+86. - .. - .. f7-e7 .. f3-d2
+87. - .. - .. a7-c5 .. a4-b5
+88. - .. - .. c5-a7 .. b5-a4
+89. - .. - .. a7-c5 .. a4-b5
+90. - .. - .. c5-d6 .. d2-c4
+91. - .. - .. d6-c7 .. c4-b6
+92. - .. - .. a8-b8 .. b6-d5
+93. - .. - .. c7-d8 .. d5-e7
+94. - .. - .. d8-e7 .. b1-d1
+95. - .. - .. b8-a8 .. d1-d7
+96. - .. - .. e7-f8 .. d7-f7
+97. - .. - .. f8-d6 .. e1-d1
+98. - .. - .. d6-b8 .. f7-g7
+99. - .. - .. f6-f5 .. g7-g8
+100. - .. - .. f5-f4 .. e3-d3
+101. - .. - .. a8-a7 .. g8-g6
+102. - .. - .. h6-h5 .. g6-e6
+103. - .. - .. b8-c7 .. d1-e1
+104. - .. - .. h5-h4 .. b5-c4
+105. - .. - .. a7-a8 .. e6-e5
+106. - .. - .. c7-e5 .. e1-e5
+107. - .. - .. R
+{Final points: R=10, B=0, Y=15, G=21; RankPts: 2.0/0.0/4.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "31"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Flutteraji"]
+[Green "chaturaji-engine"]
+[RedPoints "3"]
+[BluePoints "9"]
+[YellowPoints "21"]
+[GreenPoints "21"]
+[RankPoints "0.0/2.0/5.0/5.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "bR7/1bP6/8/bK1bP5/*rP7/1*rP3bR2/3*gP4/*rRbB6 3/9/21/21 ? 103"]
+[Termination "normal"]
+[Result "R:3 B:9 Y:21 G:21"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-h6 {book} .. h2-f3 {book}
+2. d2-d3 .. b5-c5 .. f7-f6 .. g4-f4
+3. c1-d2 .. a8-a7 .. e8-f7 .. f3-d2
+4. d1-d2 .. a7-a8 .. g7-g6 .. g3-f3
+5. c3-a4 .. a5-a4 .. h8-g8 .. h4-g3
+6. d2-c3 .. a8-a7 .. f8-g7 .. g2-f2
+7. b2-b3 .. a4-a5 .. f6-f5 .. g1-f1
+8. a2-a3 .. c6-e7 .. f7-e7 .. f1-e1
+9. a3-a4 .. b8-c8 .. g7-c3 .. h3-g2
+10. - .. a5-b5 .. c3-g7 .. h1-h6
+11. - .. c8-d8 .. e7-f8 .. h6-h7
+12. - .. a7-a8 .. g6-g5 .. h7-g7
+13. - .. a8-a7 .. f8-g7 .. f2-e2
+14. - .. a7-a8 .. g5-f4 .. g3-f4
+15. - .. a8-b8 .. g7-f7 .. g2-h3
+16. - .. b8-a8 .. g8-f8 .. h3-f5
+17. - .. b5-a5 .. f7-g7 .. e2-d2
+18. - .. a8-a7 .. g7-h6 .. f4-g4
+19. - .. a7-a8 .. f8-f5 .. g4-f5
+20. - .. a8-a7 .. h6-h5 .. e1-d1
+21. - .. d8-e8 .. h5-h6 .. d1-c1
+22. - .. e8-f8 .. h6-h5 .. c1-b1
+23. - .. f8-g8 .. h5-h6 .. f5-f6
+24. - .. g8-h8 .. h6-h7 .. f6-e6
+25. - .. h8-f8 .. h7-g7 .. e6-e7
+26. - .. f8-f3 .. g7-g6 .. e7-d6
+27. - .. a6-d3 .. g6-g7 .. d6-e7
+28. - .. a7-a8 .. g7-g6 .. e7-d7
+29. - .. d3-c2 .. g6-f6 .. d7-e6
+30. - .. c2-b1 .. f6-e6 .. -
+31. - .. a8-a7 .. e6-d5 .. -
+32. - .. a7-a8 .. d5-c5 .. -
+33. - .. b6-c5
+{Final points: R=3, B=9, Y=21, G=21; RankPts: 0.0/2.0/5.0/5.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "32"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Flutteraji"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-MLP"]
+[RedPoints "6"]
+[BluePoints "32"]
+[YellowPoints "29"]
+[GreenPoints "6"]
+[RankPoints "1.0/6.0/4.0/1.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/2bP5/7bK/3bR4/4yK3/8/5*gP2/8 6/32/29/6 ? 214"]
+[Termination "normal"]
+[Result "R:6 B:32 Y:29 G:6"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-h6 {book} .. h2-f3 {book}
+2. d2-d3 .. b5-c5 .. f7-f6 .. g4-f4
+3. c3-d5 .. a8-a7 .. e8-f7 .. h3-g4
+4. d5-b6 .. a5-b6 .. h6-g4 .. h4-h3
+5. d3-d4 .. c5-d4 .. g4-h6 .. h3-h2
+6. a2-a3 .. b8-c8 .. g7-g6 .. g2-f2
+7. a3-a4 .. c8-d8 .. f8-g7 .. h2-g2
+8. b2-b3 .. b7-c7 .. e7-e6 .. g1-f1
+9. a1-a2 .. c6-b4 .. h6-f5 .. f1-e1
+10. a2-a3 .. b4-c6 .. h7-h6 .. f3-d2
+11. c1-d2 .. d4-e4 .. g7-f8 .. e1-d2
+12. d1-d2 .. e4-f5 .. f8-a3 .. h1-a1
+13. c2-c3 .. f5-g6 .. a3-f8 .. g2-h1
+14. d2-c2 .. a6-b7 .. f7-g6 .. h1-g2
+15. c3-c4 .. c6-d4 .. e6-e5 .. f4-e5
+16. c2-c3 .. b7-g2 .. f6-e5 .. -
+17. a4-a5 .. b6-a5 .. e5-d4 .. -
+18. c3-d4 .. a5-b6 .. f8-g7 .. -
+19. d4-e3 .. a7-a6 .. h6-h5 .. -
+20. e3-f4 .. b6-a7 .. g6-f7 .. -
+21. c4-c5 .. g2-d5 .. f7-f8 .. -
+22. b3-b4 .. a6-a4 .. h8-g8 .. -
+23. f4-f5 .. a4-b4 .. g7-a1 .. -
+24. c5-c6 .. d5-c6 .. f8-f7 .. -
+25. f5-e6 .. b4-b1 .. f7-e6 .. -
+26. - .. b1-a1 .. e6-f6 .. -
+27. - .. c6-a4 .. g8-g4 .. -
+28. - .. a4-b5 .. g4-g5 .. -
+29. - .. b5-a4 .. g5-a5 .. -
+30. - .. a7-b6 .. a5-a4 .. -
+31. - .. a1-a4 .. f6-g6 .. -
+32. - .. a4-a1 .. h5-h4 .. -
+33. - .. b6-a7 .. h4-h3 .. -
+34. - .. a7-b6 .. h3-h2 .. -
+35. - .. a1-b1 .. g6-g5 .. -
+36. - .. b6-c6 .. g5-f4 .. -
+37. - .. c6-b6 .. f4-g3 .. -
+38. - .. b6-c6 .. g3-g2 .. -
+39. - .. c6-b6 .. h2-h1 .. -
+40. - .. b1-h1 .. g2-h1 .. -
+41. - .. b6-c5 .. h1-g2 .. -
+42. - .. c5-d5 .. g2-f3 .. -
+43. - .. d5-e5 .. f3-g4 .. -
+44. - .. e5-e4 .. g4-g3 .. -
+45. - .. e4-e5 .. g3-f3 .. -
+46. - .. e5-f5 .. f3-e3 .. -
+47. - .. f5-e5 .. e3-f3 .. -
+48. - .. e5-f5 .. f3-e3 .. -
+49. - .. f5-g6 .. e3-e4 .. -
+50. - .. g6-h6 .. e4-f4 .. -
+51. - .. d8-e8 .. f4-g4 .. -
+52. - .. e8-f8 .. g4-f4 .. -
+53. - .. f8-g8 .. f4-f5 .. -
+54. - .. g8-h8 .. f5-f4 .. -
+55. - .. h8-d8 .. f4-f5 .. -
+56. - .. d8-b8 .. f5-f4 .. -
+57. - .. b8-b5 .. f4-e4 .. -
+58. - .. b5-b8 .. e4-f5 .. -
+59. - .. b8-b3 .. f5-f6 .. -
+60. - .. b3-g3 .. f6-e5 .. -
+61. - .. g3-b3 .. e5-f6 .. -
+62. - .. b3-h3 .. f6-f5 .. -
+63. - .. h3-g3 .. f5-f4 .. -
+64. - .. g3-g1 .. f4-e4 .. -
+65. - .. g1-b1 .. e4-f4 .. -
+66. - .. b1-b5 .. f4-e4 .. -
+67. - .. b5-b6 .. e4-f4 .. -
+68. - .. b6-b1 .. f4-f5 .. -
+69. - .. b1-d1 .. f5-f6 .. -
+70. - .. d1-d8 .. f6-f7 .. -
+71. - .. d8-d7 .. f7-e6 .. -
+72. - .. d7-d8 .. e6-f5 .. -
+73. - .. d8-d1 .. f5-f6 .. -
+74. - .. d1-g1 .. f6-e6 .. -
+75. - .. g1-g7 .. e6-e5 .. -
+76. - .. g7-g8 .. e5-f4 .. -
+77. - .. g8-h8 .. f4-f5 .. -
+78. - .. h8-d8 .. f5-f4 .. -
+79. - .. d8-d5 .. f4-e4 .. -
+80. - .. d5-b5 .. e4-f3 .. -
+81. - .. b5-d5 .. f3-e4 .. -
+82. - .. d5-b5 .. e4-f3 .. -
+83. - .. b5-c5 .. f3-f4 .. -
+84. - .. c5-h5 .. f4-f3 .. -
+85. - .. h5-c5 .. f3-f4 .. -
+86. - .. c5-h5 .. f4-f3 .. -
+87. - .. h5-d5 .. f3-e4
+{Final points: R=6, B=32, Y=29, G=6; RankPts: 1.0/6.0/4.0/1.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "33"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-MLP"]
+[RedPoints "22"]
+[BluePoints "9"]
+[YellowPoints "19"]
+[GreenPoints "0"]
+[RankPoints "6.0/2.0/4.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "1bK6/8/8/1*rK6/7bR/7*gB/*rR7/7*gR 22/9/19/0 ? 182"]
+[Termination "normal"]
+[Result "R:22 B:9 Y:19 G:0"]
+
+1. c2-c3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d1-c2 .. a8-a7 .. g8-e7 .. g4-f4
+3. d2-d3 .. c6-e7 .. f8-e7 .. h4-g4
+4. b1-d2 .. b8-c8 .. g7-g6 .. f3-e1
+5. c2-d1 .. a7-a8 .. e8-f8 .. g4-f3
+6. d2-f3 .. a8-a7 .. f8-g7 .. -
+7. f3-e1 .. a7-a8 .. e7-f6 .. -
+8. c1-d2 .. a8-a7 .. h7-h6 .. -
+9. c3-c4 .. a5-a4 .. f6-b2 .. -
+10. a1-b1 .. b5-c4 .. b2-f6 .. -
+11. d3-d4 .. b7-c7 .. f6-d4 .. -
+12. e1-f3 .. c8-d8 .. d4-f6 .. -
+13. b1-b6 .. a6-c8 .. g6-g5 .. -
+14. f3-g1 .. c8-d7 .. f6-d4 .. -
+15. b6-b3 .. a7-a8 .. d4-g1 .. -
+16. b3-b4 .. a4-a3 .. h6-h5 .. -
+17. d2-c3 .. a3-a2 .. e6-e5 .. -
+18. c3-e5 .. a8-c8 .. f7-f6 .. -
+19. e5-c3 .. d7-e6 .. g1-c5 .. -
+20. b4-b5 .. c8-a8 .. c5-e3 .. -
+21. b5-g5 .. a8-a6 .. g7-h6 .. -
+22. c3-f6 .. d8-e8 .. e3-f4 .. -
+23. g5-c5 .. c7-d7 .. h8-h7 .. -
+24. f6-c3 .. d7-e7 .. h7-e7 .. -
+25. c3-d2 .. e6-g8 .. h6-g7 .. -
+26. d2-f4 .. c4-d4 .. g7-g8 .. -
+27. c5-c8 .. a6-a5 .. g8-g7 .. -
+28. d1-d2 .. a5-h5 .. e7-a7 .. -
+29. f4-c7 .. a2-b3 .. a7-c7 .. -
+30. c8-c7 .. h5-h4 .. g7-f8 .. -
+31. c7-c8 .. d4-e4 .. f8-e7 .. -
+32. d2-d3 .. e4-f4 .. e7-d7 .. -
+33. c8-b8 .. b3-a4 .. d7-c7 .. -
+34. b8-e8 .. a4-a5 .. c7-d7 .. -
+35. e8-e2 .. a5-a6 .. d7-c6 .. -
+36. d3-e3 .. f4-g4 .. c6-c5 .. -
+37. e2-f2 .. a6-a7 .. c5-d5 .. -
+38. e3-e2 .. a7-a8 .. d5-e4 .. -
+39. e2-f1 .. a8-b8 .. e4-e3 .. -
+40. f2-f8 .. b8-a7 .. e3-d3 .. -
+41. f1-g2 .. a7-b7 .. d3-e4 .. -
+42. g2-g3 .. h4-h5 .. e4-e3 .. -
+43. g3-g4 .. h5-h6 .. e3-e4 .. -
+44. f8-e8 .. b7-a7 .. e4-d3 .. -
+45. g4-f5 .. a7-b7 .. d3-d4 .. -
+46. f5-f4 .. b7-a7 .. d4-d5 .. -
+47. e8-f8 .. h6-h5 .. d5-d6 .. -
+48. f4-e3 .. a7-b7 .. d6-e7 .. -
+49. f8-f2 .. b7-a8 .. e7-e6 .. -
+50. e3-e4 .. a8-b8 .. e6-d6 .. -
+51. e4-f4 .. b8-a8 .. d6-e6 .. -
+52. f4-e4 .. h5-h4 .. e6-d6 .. -
+53. e4-f5 .. a8-a7 .. d6-d5 .. -
+54. f5-f6 .. a7-a8 .. d5-c6 .. -
+55. f6-e6 .. a8-b8 .. c6-b6 .. -
+56. e6-d6 .. b8-a8 .. b6-a6 .. -
+57. d6-c5 .. a8-b8 .. a6-a5 .. -
+58. f2-a2 .. b8-c8 .. a5-b5 .. -
+59. c5-b5 .. c8-b8 .. - .. -
+60. R
+{Final points: R=22, B=9, Y=19, G=0; RankPts: 6.0/2.0/4.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "34"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-MLP"]
+[Green "Flutteraji"]
+[RedPoints "16"]
+[BluePoints "22"]
+[YellowPoints "10"]
+[GreenPoints "17"]
+[RankPoints "2.0/6.0/0.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/6rR1/*gR7/8/4*gP3/5*gP2/1rK2*gN3/4*gP3 16/22/10/17 ? 126"]
+[Termination "normal"]
+[Result "R:16 B:22 Y:10 G:17"]
+
+1. c2-c3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d2-d3 .. b5-c5 .. f8-e7 .. f3-g5
+3. c3-c4 .. c6-e7 .. g8-e7 .. g4-f4
+4. d3-d4 .. a6-c4 .. e8-f8 .. h1-h2
+5. d4-c5 .. b6-c5 .. e7-f5 .. h4-g4
+6. a2-a3 .. a5-b6 .. h7-h6 .. g5-f3
+7. a3-a4 .. b6-c7 .. h6-h5 .. g4-g5
+8. a4-a5 .. b8-c8 .. h5-h4 .. h3-f5
+9. b1-a3 .. a8-a5 .. e6-f5 .. g5-f5
+10. a3-c4 .. a5-a1 .. h4-h3 .. f5-g4
+11. c4-b6 .. c7-b6 .. h3-g2 .. h2-h8
+12. b2-b3 .. a1-c1 .. f7-f6 .. h8-h2
+13. d1-c1 .. c8-d8 .. f8-g8 .. h2-g2
+14. b3-b4 .. b7-c7 .. g7-g6 .. g1-f1
+15. c1-b1 .. c7-d7 .. g8-g7 .. f1-e1
+16. b1-a1 .. d7-e7 .. g6-g5 .. f3-g1
+17. a1-b1 .. e7-f6 .. g7-f6 .. g2-f2
+18. b1-a1 .. b6-c6 .. f6-g6 .. g3-f3
+19. a1-b1 .. d8-e8 .. g6-g7 .. g4-g5
+20. b1-a1 .. c6-d6 .. g7-g6 .. g5-g6
+21. b4-b5 .. d6-e7 .. - .. f2-f1
+22. b5-b6 .. e8-f8 .. - .. g6-h7
+23. b6-b7 .. e7-f7 .. - .. f1-f2
+24. b7-b8 .. f7-f6 .. - .. g1-e2
+25. b8-f8 .. f6-e7 .. - .. f2-h2
+26. f8-f5 .. e7-e6 .. - .. h2-h6
+27. f5-c5 .. e6-f7 .. - .. f4-e4
+28. c5-c7 .. f7-f8 .. - .. h7-h8
+29. c7-c8 .. f8-f7 .. - .. h8-h7
+30. c8-c7 .. f7-f8 .. - .. h7-h8
+31. c7-c8 .. f8-f7 .. - .. h8-h7
+32. c8-c5 .. f7-f8 .. - .. h7-h8
+33. c5-b5 .. f8-f7 .. - .. h6-c6
+34. b5-b7 .. f7-f8 .. - .. c6-a6
+35. a1-b2 .. f8-g7 .. - .. h8-g7
+36. b7-g7
+{Final points: R=16, B=22, Y=10, G=17; RankPts: 2.0/6.0/0.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "35"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "23"]
+[BluePoints "4"]
+[YellowPoints "21"]
+[GreenPoints "4"]
+[RankPoints "6.0/1.0/4.0/1.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/2rR5/8/8/1rP4*gB1/rK4*yN2/6*gP*gR/1rR3*gP2 23/4/21/4 ? 135"]
+[Termination "normal"]
+[Result "R:23 B:4 Y:21 G:4"]
+
+1. c2-c3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d1-c2 .. b5-c5 .. f7-f6 .. g4-f4
+3. b2-b3 .. a6-b5 .. e8-f7 .. f4-e4
+4. b1-a3 .. a5-a6 .. g7-g6 .. h4-g4
+5. a3-b5 .. c6-d8 .. f7-e7 .. g4-f4
+6. a2-a3 .. d8-e6 .. h7-h6 .. f4-g4
+7. b5-d4 .. c5-d4 .. e7-e6 .. g4-f4
+8. d2-d3 .. b7-c7 .. e6-f7 .. f4-g4
+9. d3-e4 .. a6-b7 .. h6-h5 .. g4-h4
+10. c3-d4 .. b8-c8 .. g6-g5 .. f3-g5
+11. c1-g5 .. c8-d8 .. f6-g5 .. h4-g5
+12. a3-a4 .. c7-d7 .. f8-h6 .. g5-h5
+13. c2-b2 .. b7-c7 .. h6-f4 .. h5-g4
+14. a1-c1 .. d8-e8 .. f4-c7 .. g3-f3
+15. c1-c7 .. - .. f7-f8 .. g4-f4
+16. c7-c2 .. - .. h8-h5 .. f4-g3
+17. c2-c5 .. - .. h5-c5 .. f3-e4
+18. d4-c5 .. - .. g8-f6 .. g3-f4
+19. b2-a3 .. - .. f6-h5 .. f4-e5
+20. c5-c6 .. - .. h5-g3 .. h1-h2
+21. c6-c7 .. - .. g3-e2 .. h2-h1
+22. c7-c8 .. - .. e2-g3 .. h1-h2
+23. c8-a8 .. - .. g3-e2 .. g1-f1
+24. b3-b4 .. - .. e2-g1 .. h3-g4
+25. a8-a5 .. - .. f8-f7 .. e5-d4
+26. a5-g5 .. - .. f7-f6 .. g4-d7
+27. g5-a5 .. - .. f6-e7 .. d7-g4
+28. a5-g5 .. - .. e7-f6 .. g4-d7
+29. g5-a5 .. - .. f6-e7 .. d7-g4
+30. a5-g5 .. - .. e7-f6 .. g4-d1
+31. g5-a5 .. - .. f6-e7 .. d4-c4
+32. a5-a7 .. - .. e7-e6 .. c4-d4
+33. a4-a5 .. - .. e6-e5 .. d4-d3
+34. a5-b6 .. - .. e5-e4 .. d3-c4
+35. b6-b7 .. - .. e4-e5 .. c4-d3
+36. b7-b8 .. - .. e5-d4 .. d3-d2
+37. b8-e8 .. - .. d4-d3 .. d2-c1
+38. e8-c8 .. - .. d3-d2 .. d1-g4
+39. c8-d8 .. - .. d2-c1 .. -
+40. a7-c7 .. - .. c1-b1 .. -
+41. d8-d1 .. - .. g1-f3 .. -
+42. d1-b1
+{Final points: R=23, B=4, Y=21, G=4; RankPts: 6.0/1.0/4.0/1.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "36"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-Greedy"]
+[Green "chaturaji-engine"]
+[RedPoints "0"]
+[BluePoints "14"]
+[YellowPoints "9"]
+[GreenPoints "21"]
+[RankPoints "0.0/4.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "yK7/3*bP2yPyP/2*bP2yP1yN/8/8/3*gP4/1yR2*gP3/2*rB*gP4 0/14/9/21 ? 115"]
+[Termination "normal"]
+[Result "R:0 B:14 Y:9 G:21"]
+
+1. c2-c3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d1-c2 .. b5-c5 .. g8-f6 .. f3-e1
+3. b2-b3 .. c6-e5 .. e8-e7 .. e1-c2
+4. - .. e5-c6 .. e7-e8 .. h4-g5
+5. - .. c6-b4 .. f6-g8 .. c2-b4
+6. - .. a5-b4 .. e8-e7 .. g4-f4
+7. - .. b4-b5 .. e7-d7 .. h3-g4
+8. - .. a8-a7 .. f8-e7 .. g5-h5
+9. - .. c5-d5 .. d7-e8 .. h1-h4
+10. - .. d5-e6 .. f7-f6 .. g4-e6
+11. - .. b5-a5 .. e8-f8 .. h5-g4
+12. - .. a6-e2 .. g8-h6 .. g4-h3
+13. - .. a5-a4 .. f8-e8 .. g1-f1
+14. - .. e2-d3 .. e8-d8 .. f4-e4
+15. - .. d3-b1 .. d8-e8 .. g2-f2
+16. - .. b1-a2 .. e8-f8 .. h4-f4
+17. - .. a4-a5 .. f8-e8 .. h3-g2
+18. - .. b8-c8 .. e8-d8 .. f4-h4
+19. - .. b7-c7 .. d8-e8 .. h4-h5
+20. - .. a5-a6 .. e8-f8 .. e6-c8
+21. - .. a7-b7 .. h6-g8 .. c8-b7
+22. - .. a6-b7 .. e7-b4 .. h5-b5
+23. - .. c7-d7 .. b4-e7 .. b5-a5
+24. - .. a2-b1 .. f8-f7 .. g3-f3
+25. - .. b6-c6 .. e7-d8 .. a5-a1
+26. - .. b7-c8 .. d8-b6 .. a1-b1
+27. - .. c8-b8 .. g8-h6 .. b1-b3
+28. - .. b8-b7 .. h8-g8 .. f3-e3
+29. - .. b7-b6 .. g8-b8 .. b3-b6
+30. - .. - .. b8-b6 .. f2-e2
+31. - .. - .. f7-e8 .. e3-d3
+32. - .. - .. e8-d8 .. g2-f2
+33. - .. - .. d8-c8 .. e4-d4
+34. - .. - .. c8-b8 .. d4-c4
+35. - .. - .. b8-a8 .. f1-e1
+36. - .. - .. a8-b8 .. e1-d1
+37. - .. - .. b8-a8 .. c4-b4
+38. - .. - .. b6-b4 .. f2-e3
+39. - .. - .. a8-b8 .. e3-d2
+40. - .. - .. b8-a8 .. d2-c3
+41. - .. - .. b4-b5 .. c3-b2
+42. - .. - .. b5-b2
+{Final points: R=0, B=14, Y=9, G=21; RankPts: 0.0/4.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "37"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Chaturaj-MLP"]
+[Green "chaturaji-engine"]
+[RedPoints "11"]
+[BluePoints "3"]
+[YellowPoints "0"]
+[GreenPoints "19"]
+[RankPoints "4.0/2.0/0.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "bR4*yB1*yR/1bPbN1bP*gB*yP1/bBbK3*yP1*yP/2bPbP4/2*rP5/*rP*rP1*rP*gP3/8/8 11/3/0/19 ? 49"]
+[Termination "normal"]
+[Result "R:11 B:3 Y:0 G:19"]
+
+1. b1-c3 {book} .. b6-c6 {book} .. h7-h6 {book} .. g4-f4 {book}
+2. d2-d3 .. b5-c5 .. f7-f6 .. h3-e6
+3. c3-e2 .. a7-b5 .. e8-f7 .. e6-f7
+4. c2-c3 .. a8-a7 .. - .. f7-g8
+5. c3-c4 .. b5-c7 .. - .. h2-f3
+6. c1-d2 .. a5-b6 .. - .. f3-d2
+7. d1-d2 .. b8-c8 .. - .. g8-f7
+8. a1-g1 .. c8-d8 .. - .. h1-g1
+9. e2-g1 .. d8-e7 .. - .. g3-f3
+10. b2-b3 .. a7-a8 .. - .. h4-g3
+11. g1-f3 .. a8-a7 .. - .. g2-f3
+12. a2-a3 .. a7-a8 .. - .. f3-e3
+13. d2-e3 .. a8-a7 .. - .. f4-e3
+14. - .. a7-a8 .. - .. g3-f4
+15. - .. a8-a7 .. - .. f4-e5
+16. - .. a7-a8 .. - .. e5-d5
+17. - .. c6-d5
+{Final points: R=11, B=3, Y=0, G=19; RankPts: 4.0/2.0/0.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "38"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Chaturaj-MLP"]
+[Yellow "chaturaji-engine"]
+[Green "Flutteraji"]
+[RedPoints "0"]
+[BluePoints "11"]
+[YellowPoints "14"]
+[GreenPoints "14"]
+[RankPoints "0.0/2.0/5.0/5.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/1*bB1gB4/2*bP3gK*yP/3*bP4/5gP2/3*rP1gN2/*rP*rP6/*rR1gR1gP1gP1 0/11/14/14 ? 66"]
+[Termination "normal"]
+[Result "R:0 B:11 Y:14 G:14"]
+
+1. b1-c3 {book} .. b6-c6 {book} .. h7-h6 {book} .. g4-f4 {book}
+2. c3-e4 .. a5-b6 .. g8-f6 .. h3-g4
+3. d1-e1 .. b7-c7 .. f6-e4 .. g2-f2
+4. d2-d3 .. b8-c8 .. g7-g6 .. f2-e1
+5. - .. c8-d8 .. e4-f6 .. h2-f3
+6. - .. a6-b7 .. f8-g7 .. h1-h2
+7. - .. d8-e7 .. e8-e7 .. h2-e2
+8. - .. a8-h8 .. f6-e4 .. e2-e4
+9. - .. h8-g8 .. e7-f6 .. g4-h3
+10. - .. g8-g7 .. f6-g7 .. e4-e2
+11. - .. a7-c8 .. g6-g5 .. h4-h5
+12. - .. c8-d6 .. f7-f6 .. e2-f2
+13. - .. c7-d7 .. g5-f4 .. g3-f4
+14. - .. d6-e4 .. f6-f5 .. f2-g2
+15. - .. e4-f6 .. g7-f6 .. g2-f2
+16. - .. d7-e7 .. f6-e7 .. h3-f5
+17. - .. b5-c5 .. e7-f6 .. f5-h3
+18. - .. c5-d5 .. f6-g7 .. f2-c2
+19. - .. b6-c7 .. g7-h7 .. c2-c1
+20. - .. c7-d7 .. h7-g7 .. h3-d7
+21. - .. - .. g7-g6 .. h5-g6
+{Final points: R=0, B=11, Y=14, G=14; RankPts: 0.0/2.0/5.0/5.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "39"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "chaturaji-engine"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "1"]
+[BluePoints "24"]
+[YellowPoints "10"]
+[GreenPoints "9"]
+[RankPoints "0.0/6.0/4.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/2*bP1*bP3/gB7/2*yB3*yP*yP/2gP5/*rP1*rP5/2*rP1gK2gN/*rR4gP1*bB 1/24/10/9 ? 83"]
+[Termination "normal"]
+[Result "R:1 B:24 Y:10 G:9"]
+
+1. b1-c3 {book} .. b6-c6 {book} .. h7-h6 {book} .. g4-f4 {book}
+2. d2-d3 .. b7-c7 .. f7-f6 .. f4-e4
+3. c1-d2 .. a6-b7 .. h6-h5 .. e4-d4
+4. d1-c1 .. a5-a6 .. e8-f7 .. g3-f3
+5. c3-a4 .. b8-c8 .. h8-h6 .. h4-g3
+6. d2-c3 .. c8-d8 .. g7-g6 .. d4-c3
+7. b2-c3 .. a6-a5 .. h6-h8 .. f3-e3
+8. c1-b2 .. a5-a4 .. g8-h6 .. g3-f4
+9. a2-a3 .. d8-e7 .. f7-e7 .. f4-f3
+10. b2-b3 .. a4-b3 .. f8-g7 .. f3-e4
+11. - .. a8-h8 .. g7-h8 .. e4-d4
+12. - .. b7-c8 .. f6-f5 .. d4-d3
+13. - .. c6-d6 .. e7-e8 .. d3-e2
+14. - .. c8-b7 .. h8-f6 .. e3-d3
+15. - .. b7-c6 .. e8-f7 .. e2-e3
+16. - .. b5-c5 .. g6-g5 .. e3-d2
+17. - .. c5-d5 .. h6-g8 .. h3-f5
+18. - .. d5-e5 .. f6-g7 .. f5-h7
+19. - .. c6-g2 .. g8-f6 .. h7-f5
+20. - .. e5-f6 .. g7-f6 .. f5-d7
+21. - .. g2-h1 .. f6-d4 .. g1-f1
+22. - .. a7-c6 .. d4-c5 .. d7-c8
+23. - .. c6-e7 .. f7-e7 .. d2-e2
+24. - .. d6-e7 .. - .. c8-a6
+25. - .. b3-c4 .. - .. d3-c4
+{Final points: R=1, B=24, Y=10, G=9; RankPts: 0.0/6.0/4.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "40"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Chaturaj-MLP"]
+[RedPoints "24"]
+[BluePoints "22"]
+[YellowPoints "3"]
+[GreenPoints "0"]
+[RankPoints "6.0/4.0/2.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*rR7/8/4*yN3/4*rP3/6bK1/8/2*rP5/7*gR 24/22/3/0 ? 140"]
+[Termination "normal"]
+[Result "R:24 B:22 Y:3 G:0"]
+
+1. b1-c3 {book} .. b6-c6 {book} .. h7-h6 {book} .. g4-f4 {book}
+2. b2-b3 .. b5-c5 .. e8-d8 .. h3-g4
+3. d1-e1 .. c5-d5 .. d8-e8 .. h4-h3
+4. c1-b2 .. b8-c8 .. e8-d8 .. g4-f3
+5. d2-d3 .. a5-b6 .. d8-e8 .. h2-g4
+6. e1-d2 .. c8-d8 .. e7-e6 .. g2-f2
+7. c3-a4 .. b6-b5 .. h6-h5 .. h3-g2
+8. a4-c5 .. b7-c7 .. h8-h7 .. g4-e3
+9. c5-a6 .. b5-a6 .. g7-g6 .. g1-f1
+10. a2-a3 .. d5-e6 .. f7-e6 .. f1-e1
+11. d2-c1 .. a6-b7 .. e8-f7 .. e1-d1
+12. a3-a4 .. d8-e8 .. f7-e7 .. f2-e2
+13. b2-c3 .. a8-c8 .. f8-h6 .. e2-d2
+14. c1-d2 .. e8-f8 .. e7-f7 .. g2-f2
+15. c3-d4 .. c8-d8 .. g8-e7 .. f3-g2
+16. d4-c5 .. d8-b8 .. e7-g8 .. g3-f3
+17. b3-b4 .. a7-c8 .. h6-f4 .. f2-e2
+18. d2-e2 .. c8-a7 .. g8-f6 .. -
+19. c5-e3 .. f8-g8 .. f6-g8 .. -
+20. e3-f4 .. c6-d6 .. g8-f6 .. -
+21. a1-d1 .. b8-c8 .. f7-g7 .. -
+22. b4-b5 .. c8-d8 .. g7-f7 .. -
+23. f4-e3 .. b7-b8 .. f7-g7 .. -
+24. b5-b6 .. a7-c8 .. g7-f7 .. -
+25. b6-c7 .. b8-c7 .. f7-g7 .. -
+26. e3-d4 .. c7-b7 .. e6-e5 .. -
+27. d4-c3 .. d6-e5 .. f6-g8 .. -
+28. c3-e5 .. d8-e8 .. g7-f7 .. -
+29. d3-d4 .. e8-e5 .. g8-f6 .. -
+30. d4-e5 .. c8-b6 .. f6-e8 .. -
+31. d1-a1 .. b6-d5 .. e8-g7 .. -
+32. a1-d1 .. d5-c3 .. f7-e8 .. -
+33. e2-d2 .. c3-d1 .. e8-d8 .. -
+34. d2-d1 .. b7-c8 .. d8-e8 .. -
+35. d1-e2 .. c8-d8 .. e8-f8 .. -
+36. e2-f3 .. d8-e8 .. f8-g8 .. -
+37. f3-g2 .. e8-f8 .. g7-e6 .. -
+38. a4-a5 .. f8-g8 .. - .. -
+39. a5-a6 .. g8-h7 .. - .. -
+40. a6-a7 .. h7-g6 .. - .. -
+41. a7-a8 .. g6-h5 .. - .. -
+42. g2-f3 .. h5-h4 .. - .. -
+43. f3-g4 .. h4-g4
+{Final points: R=24, B=22, Y=3, G=0; RankPts: 6.0/4.0/2.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "41"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-MLP"]
+[Yellow "chaturaji-engine"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "14"]
+[BluePoints "1"]
+[YellowPoints "11"]
+[GreenPoints "1"]
+[RankPoints "6.0/1.0/4.0/1.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR3*bP3/2*bPyKyByP2/1*bP6/*rP1*bP5/4*rN1yP1/2*rB*rP2*gP*gB/*rP1*rP3*gP*gN/1*rR1*rK2*gP*gR 14/1/11/1 ? 36"]
+[Termination "normal"]
+[Result "R:14 B:1 Y:11 G:1"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. g7-g6 .. f1-h2
+3. b2-b3 .. a6-b5 .. g6-g5 .. h4-g5
+4. c1-g5 .. b8-c8 .. h7-h6 .. -
+5. g5-f6 .. c6-e7 .. e8-d8 .. -
+6. f6-h8 .. b5-c6 .. d8-e7 .. -
+7. c3-e4 .. c8-d8 .. e7-e6 .. -
+8. b3-b4 .. d8-e8 .. f8-e7 .. -
+9. h8-c3 .. b7-c7 .. h6-h5 .. -
+10. a1-b1 .. c6-d7 .. e6-d7 .. -
+11. b4-a5 .. - .. h5-g4 .. -
+12. R
+{Final points: R=14, B=1, Y=11, G=1; RankPts: 6.0/1.0/4.0/1.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "42"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "chaturaji-engine"]
+[Yellow "Chaturaj-Greedy"]
+[Green "Flutteraji"]
+[RedPoints "8"]
+[BluePoints "26"]
+[YellowPoints "23"]
+[GreenPoints "20"]
+[RankPoints "0.0/6.0/4.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "yK7/8/8/3gK1bK2/1gR3gP2/yR7/8/8 8/24/21/18 y 400"]
+[Termination "ply-cap"]
+[Result "R:8 B:26 Y:23 G:20"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. e7-e6 .. g3-f3
+3. c1-d2 .. b7-c7 .. e8-d7 .. f1-d2
+4. d1-c1 .. a6-b7 .. h8-g8 .. d2-f1
+5. c3-b5 .. a5-b5 .. g8-h8 .. h4-g3
+6. b2-b3 .. b8-c8 .. d7-e8 .. f1-e3
+7. c1-b2 .. c7-d7 .. f6-d7 .. g2-f2
+8. a2-a3 .. c8-d7 .. e8-d7 .. h3-g2
+9. a3-a4 .. b5-a5 .. f7-f6 .. g4-f4
+10. b3-b4 .. a5-b4 .. h7-h6 .. g1-f1
+11. a4-a5 .. a8-f8 .. h8-f8 .. h1-g1
+12. a5-a6 .. c6-a5 .. f8-f7 .. e3-c2
+13. a6-b7 .. b4-b5 .. d7-e8 .. c2-a1
+14. b7-b8 .. a5-c6 .. e8-d7 .. a1-c2
+15. b2-c2 .. c6-b8 .. d7-c8 .. f3-e3
+16. c2-b2 .. b6-c6 .. c8-b8 .. g2-h1
+17. b2-b3 .. c5-d5 .. e6-d5 .. g3-g2
+18. b3-c4 .. b5-b6 .. d5-c4 .. g2-h2
+19. - .. b6-c5 .. c4-c3 .. h2-g2
+20. - .. c6-d6 .. b8-c8 .. f2-e2
+21. - .. c5-c6 .. c8-b8 .. e2-d2
+22. - .. d6-e6 .. f7-e7 .. g2-f2
+23. - .. c6-d6 .. e7-a7 .. d2-c3
+24. - .. d6-c5 .. a7-a2 .. f2-g3
+25. - .. c5-d6 .. b8-a7 .. g3-h3
+26. - .. d6-e7 .. a7-b8 .. c3-b3
+27. - .. e7-f7 .. a2-a7 .. h1-e4
+28. - .. f7-g8 .. h6-h5 .. e4-d3
+29. - .. g8-f8 .. a7-a5 .. d3-c2
+30. - .. f8-g8 .. b8-c8 .. e3-d3
+31. - .. g8-h8 .. c8-b8 .. d3-c3
+32. - .. h8-g8 .. b8-c8 .. h3-h4
+33. - .. g8-h8 .. g7-g6 .. g1-g6
+34. - .. h8-h7 .. c8-b8 .. g6-g3
+35. - .. h7-h6 .. b8-a8 .. g3-g1
+36. - .. h6-h5 .. a5-c5 .. h4-g3
+37. - .. h5-g6 .. c5-c3 .. g3-g4
+38. - .. g6-f6 .. c3-c2 .. b3-a3
+39. - .. f6-g7 .. a8-b8 .. a3-b3
+40. - .. e6-f6 .. b8-a8 .. b3-a3
+41. - .. f6-g6 .. a8-b8 .. a3-h3
+42. - .. g6-h6 .. b8-a8 .. h3-h6
+43. - .. g7-h6 .. a8-b8 .. g4-f3
+44. - .. h6-h5 .. b8-a8 .. f3-e4
+45. - .. h5-h6 .. a8-b8 .. e4-d5
+46. - .. h6-h5 .. b8-a8 .. f1-e1
+47. - .. h5-h4 .. a8-b8 .. e1-d1
+48. - .. h4-h3 .. c2-c3 .. g1-g6
+49. - .. h3-h4 .. c3-d3 .. d5-e4
+50. - .. h4-h5 .. d3-d1 .. g6-g8
+51. - .. h5-h6 .. b8-a7 .. g8-g3
+52. - .. h6-h7 .. a7-a8 .. e4-e5
+53. - .. h7-h6 .. a8-b8 .. g3-g8
+54. - .. h6-h7 .. b8-a7 .. g8-g2
+55. - .. h7-h6 .. a7-a8 .. e5-e4
+56. - .. h6-h5 .. a8-b8 .. g2-g8
+57. - .. h5-h6 .. b8-a7 .. g8-g3
+58. - .. h6-h7 .. a7-a8 .. e4-e5
+59. - .. h7-h6 .. a8-b8 .. g3-g8
+60. - .. h6-h7 .. b8-a7 .. g8-g2
+61. - .. h7-h6 .. a7-a8 .. e5-e4
+62. - .. h6-h5 .. a8-b8 .. e4-f5
+63. - .. h5-h6 .. b8-c8 .. f5-e5
+64. - .. h6-h7 .. c8-d8 .. g2-g4
+65. - .. h7-h6 .. d8-c8 .. g4-g8
+66. - .. h6-h7 .. c8-b7 .. g8-g4
+67. - .. h7-h6 .. b7-c8 .. g4-g8
+68. - .. h6-h7 .. c8-b7 .. g8-g4
+69. - .. h7-h6 .. b7-c7 .. g4-g2
+70. - .. h6-h7 .. c7-d8 .. e5-e6
+71. - .. h7-h6 .. d8-c8 .. g2-g3
+72. - .. h6-h5 .. c8-d8 .. g3-g8
+73. - .. h5-h4 .. d8-c7 .. g8-g7
+74. - .. h4-h5 .. c7-b8 .. g7-g8
+75. - .. h5-h6 .. b8-a7 .. g8-g2
+76. - .. h6-h5 .. a7-b8 .. g2-g8
+77. - .. h5-h6 .. b8-a7 .. g8-g2
+78. - .. h6-h5 .. a7-b8 .. e6-f5
+79. - .. h5-h6 .. d1-d6 .. f5-e5
+80. - .. h6-h5 .. d6-d7 .. g2-g8
+81. - .. h5-h4 .. b8-a7 .. e5-e6
+82. - .. h4-h5 .. d7-d4 .. e6-e5
+83. - .. h5-h6 .. d4-d7 .. g8-g1
+84. - .. h6-h5 .. a7-a8 .. g1-g8
+85. - .. h5-h4 .. a8-a7 .. e5-e6
+86. - .. h4-h5 .. d7-d4 .. e6-f5
+87. - .. h5-h6 .. a7-b7 .. g8-g1
+88. - .. h6-h7 .. b7-a8 .. f5-e5
+89. - .. h7-h6 .. d4-d7 .. e5-e6
+90. - .. h6-h5 .. d7-d8 .. e6-f5
+91. - .. h5-h4 .. a8-b8 .. g1-g7
+92. - .. h4-h3 .. b8-a8 .. g7-g6
+93. - .. h3-h4 .. a8-b8 .. g6-g7
+94. - .. h4-h3 .. d8-d6 .. f5-e5
+95. - .. h3-h4 .. d6-d3 .. e5-e4
+96. - .. h4-h5 .. d3-d6 .. e4-f5
+97. - .. h5-h4 .. b8-a8 .. f5-e5
+98. - .. h4-h5 .. d6-d8 .. g7-c7
+99. - .. h5-g4 .. a8-b8 .. c7-f7
+100. - .. g4-g5 .. b8-a8 .. f7-h7
+101. - .. g5-g6 .. a8-b8 .. h7-h4
+102. - .. g6-g5 .. b8-a8 .. h4-h2
+103. - .. g5-g6 .. a8-b8 .. h2-g2
+104. - .. g6-f7 .. d8-d3 .. e5-e4
+105. - .. f7-f6 .. d3-d1 .. g2-g4
+106. - .. f6-e6 .. b8-a8 .. g4-g2
+107. - .. e6-f6 .. a8-a7 .. g2-g4
+108. - .. f6-e6 .. a7-b8 .. g4-g5
+109. - .. e6-f6 .. b8-a8 .. g5-a5
+110. - .. f6-e6 .. a8-b8 .. a5-g5
+111. - .. e6-f6 .. b8-c8 .. g5-d5
+112. - .. f6-e6 .. d1-c1 .. d5-d4
+113. - .. e6-f6 .. c8-b8 .. e4-d5
+114. - .. f6-f5 .. b8-a8 .. d4-b4
+115. - .. f5-f6 .. a8-a7 .. d5-d6
+116. - .. f6-f7 .. a7-a8 .. d6-d5
+117. - .. f7-f6 .. c1-c8 .. b4-d4
+118. - .. f6-e7 .. c8-c3 .. d5-e5
+119. - .. e7-f7 .. a8-b8 .. e5-d5
+120. - .. f7-f6 .. b8-a8 .. d4-b4
+121. - .. f6-f5 .. a8-a7 .. d5-d6
+122. - .. f5-f6 .. a7-a8 .. d6-d5
+123. - .. f6-f5 .. c3-a3 .. b4-d4
+124. - .. f5-f6 .. a8-b8 .. d5-d6
+125. - .. f6-g6 .. b8-a8 .. d6-d5
+126. - .. g6-f7 .. a8-b8 .. d4-e4
+127. - .. f7-f6 .. b8-a8 .. e4-b4
+128. - .. f6-f5
+{Final points: R=8, B=26, Y=23, G=20; RankPts: 0.0/6.0/4.0/2.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "43"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-MLP"]
+[RedPoints "16"]
+[BluePoints "14"]
+[YellowPoints "23"]
+[GreenPoints "12"]
+[RankPoints "4.0/2.0/6.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/bR3yB3/2bK1yK3/8/6bR1/5rK2/8/8 16/14/23/12 ? 216"]
+[Termination "normal"]
+[Result "R:16 B:14 Y:23 G:12"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. e7-e6 .. g4-f4
+3. b2-b3 .. a8-a7 .. f6-d7 .. h3-g4
+4. d1-e1 .. b8-c8 .. d7-f6 .. h4-h3
+5. a2-a3 .. c8-d8 .. f6-g4 .. f1-e3
+6. c1-e3 .. a7-a8 .. g4-e3 .. f4-e3
+7. b3-b4 .. c6-b4 .. f7-f6 .. g2-f2
+8. e1-d1 .. b4-c6 .. e8-f7 .. h3-g2
+9. a1-a2 .. a8-a7 .. e6-e5 .. g1-f1
+10. d1-c1 .. c6-e5 .. f6-e5 .. f1-e1
+11. c1-b2 .. d8-e8 .. f7-g8 .. e1-d1
+12. a2-a1 .. a7-a8 .. e5-e4 .. f2-e2
+13. c3-e4 .. c5-d5 .. f8-e7 .. e2-d2
+14. e4-c3 .. d5-e5 .. e7-d6 .. d2-c3
+15. b2-c3 .. e5-f5 .. d6-e5 .. g3-f3
+16. d3-d4 .. a8-a7 .. e5-f6 .. e3-d4
+17. c3-d2 .. a7-a8 .. g7-g6 .. d4-c4
+18. a1-d1 .. f5-g6 .. h7-g6 .. h1-h8
+19. c2-c3 .. a6-c4 .. g8-h8 .. g2-g3
+20. d1-g1 .. a8-c8 .. h8-g7 .. f3-e3
+21. g1-g3 .. a5-a6 .. g7-h6 .. -
+22. g3-g4 .. c4-b5 .. g6-g5 .. -
+23. g4-b4 .. b6-c6 .. h6-g6 .. -
+24. b4-b5 .. a6-b5 .. g5-g4 .. -
+25. d2-d3 .. c8-a8 .. f6-h4 .. -
+26. c3-c4 .. b5-a6 .. g6-f5 .. -
+27. d3-c2 .. a8-a7 .. h4-f2 .. -
+28. c2-d2 .. e8-f8 .. f2-h4 .. -
+29. d2-e3 .. f8-g8 .. h4-f6 .. -
+30. c4-c5 .. a7-a8 .. f5-g5 .. -
+31. e3-d2 .. a6-b5 .. f6-b2 .. -
+32. a3-a4 .. a8-a4 .. b2-h8 .. -
+33. d2-d3 .. b5-c5 .. g5-f5 .. -
+34. d3-c2 .. c6-d6 .. f5-g5 .. -
+35. c2-b3 .. a4-a6 .. h8-g7 .. -
+36. b3-c2 .. b7-c7 .. g7-f6 .. -
+37. c2-d3 .. c7-d7 .. g5-f4 .. -
+38. d3-d2 .. a6-a7 .. f6-h4 .. -
+39. d2-d3 .. a7-a8 .. h4-f6 .. -
+40. d3-d2 .. a8-a7 .. f6-h4 .. -
+41. d2-d3 .. a7-a4 .. f4-f3 .. -
+42. d3-c3 .. c5-c6 .. f3-g3 .. -
+43. c3-b3 .. a4-a5 .. g3-f3 .. -
+44. b3-b4 .. a5-a8 .. f3-f4 .. -
+45. b4-c4 .. a8-a3 .. f4-e4 .. -
+46. c4-b4 .. a3-a8 .. e4-f3 .. -
+47. b4-c4 .. a8-a3 .. f3-f4 .. -
+48. c4-b4 .. a3-a2 .. f4-f3 .. -
+49. b4-b3 .. a2-a5 .. f3-f4 .. -
+50. b3-b4 .. a5-a2 .. f4-f3 .. -
+51. b4-b3 .. a2-a6 .. f3-f4 .. -
+52. b3-c2 .. g8-h8 .. h4-g3 .. -
+53. c2-d3 .. h8-h7 .. f4-f5 .. -
+54. d3-c4 .. d7-e7 .. f5-g6 .. -
+55. c4-b4 .. h7-h1 .. g6-f5 .. -
+56. b4-c3 .. a6-a7 .. f5-f4 .. -
+57. c3-b4 .. a7-a8 .. f4-e4 .. -
+58. b4-c4 .. d6-e6 .. e4-e5 .. -
+59. c4-c3 .. h1-g1 .. g3-h4 .. -
+60. c3-d3 .. g1-g4 .. h4-e7 .. -
+61. d3-e2 .. a8-a7 .. e5-e6 .. -
+62. e2-f3 .. g4-g6 .. e6-f7 .. -
+63. f3-e4 .. g6-g4 .. f7-e6 .. -
+64. e4-f3 .. g4-g6 .. e6-f7 .. -
+65. f3-e4 .. g6-g4 .. f7-e6 .. -
+66. e4-f3
+{Final points: R=16, B=14, Y=23, G=12; RankPts: 4.0/2.0/6.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "44"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-MLP"]
+[Green "chaturaji-engine"]
+[RedPoints "10"]
+[BluePoints "22"]
+[YellowPoints "2"]
+[GreenPoints "20"]
+[RankPoints "2.0/6.0/0.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/bR7/3bPbP*yB2/8/3bK4/8/5gK2/1*rN6 10/22/2/20 ? 186"]
+[Termination "normal"]
+[Result "R:10 B:22 Y:2 G:20"]
+
+1. b1-c3 {book} .. a7-c6 {book} .. g8-f6 {book} .. h2-f1 {book}
+2. d2-d3 .. b5-c5 .. e7-e6 .. g4-f4
+3. c3-e2 .. c6-b4 .. f8-e7 .. f1-e3
+4. c1-e3 .. a5-b5 .. e8-f8 .. f4-e3
+5. a2-a3 .. b4-d3 .. f6-h5 .. h4-h5
+6. c2-d3 .. b5-c6 .. e7-f6 .. h5-g4
+7. a3-a4 .. a6-d3 .. g7-g6 .. g3-f3
+8. e2-c1 .. d3-a6 .. f8-g7 .. g2-f2
+9. a1-a2 .. b7-c7 .. f6-b2 .. f2-e2
+10. d1-e1 .. c7-d7 .. b2-f6 .. h3-g2
+11. a4-a5 .. d7-e6 .. f7-e6 .. g4-g3
+12. a2-a3 .. c6-d6 .. h7-h6 .. e2-d2
+13. c1-b3 .. b6-c6 .. h6-h5 .. g1-f1
+14. e1-d1 .. a8-a7 .. g6-g5 .. g3-f2
+15. d1-c2 .. a7-g7 .. - .. f1-e1
+16. a3-a2 .. g7-f7 .. - .. g2-f1
+17. b3-a1 .. a6-f1 .. - .. h1-f1
+18. a5-a6 .. d6-c7 .. - .. f1-g1
+19. a6-a7 .. f7-e7 .. - .. g1-g5
+20. a2-a3 .. c5-d5 .. - .. g5-h5
+21. a3-a4 .. d5-e6 .. - .. h5-h8
+22. a4-a3 .. b8-c8 .. - .. h8-h1
+23. a3-a4 .. c8-d8 .. - .. f2-e2
+24. a4-a3 .. c6-d6 .. - .. e1-d1
+25. c2-b3 .. e7-d7 .. - .. d2-c2
+26. b3-b2 .. c7-b7 .. - .. e3-d3
+27. a3-a4 .. b7-a8 .. - .. f3-e3
+28. a4-a3 .. d7-a7 .. - .. d3-c3
+29. a3-c3 .. a7-b7 .. - .. e2-f2
+30. b2-c1 .. b7-a7 .. - .. f2-f3
+31. c1-b2 .. a8-b7 .. - .. h1-h7
+32. a1-c2 .. b7-b6 .. - .. h7-a7
+33. c2-a3 .. b6-a7 .. - .. f3-e2
+34. c3-c6 .. a7-b7 .. - .. d1-c1
+35. c6-c1 .. d8-e8 .. - .. e3-d3
+36. a3-b1 .. e8-f8 .. - .. e2-f2
+37. b2-a3 .. f8-g8 .. - .. f2-e2
+38. a3-a4 .. g8-h8 .. - .. d3-c3
+39. c1-c3 .. h8-a8 .. - .. e2-d2
+40. c3-b3 .. a8-a4 .. - .. d2-c3
+41. - .. a4-g4 .. - .. c3-b3
+42. - .. g4-g8 .. - .. b3-c4
+43. - .. b7-c6 .. - .. c4-b4
+44. - .. c6-d5 .. - .. b4-b3
+45. - .. d5-d4 .. - .. b3-c2
+46. - .. g8-g4 .. - .. c2-d2
+47. - .. g4-g8 .. - .. d2-e2
+48. - .. g8-c8 .. - .. e2-d2
+49. - .. d4-c4 .. - .. d2-c2
+50. - .. c8-h8 .. - .. c2-b2
+51. - .. c4-d4 .. - .. b2-b3
+52. - .. h8-h2 .. - .. b3-b4
+53. - .. d4-d5 .. - .. b4-c3
+54. - .. d5-e4 .. - .. c3-c4
+55. - .. e4-e5 .. - .. c4-d3
+56. - .. e5-d5 .. - .. d3-e3
+57. - .. d5-c6 .. - .. e3-e4
+58. - .. c6-c5 .. - .. e4-e3
+59. - .. c5-d5 .. - .. e3-f3
+60. - .. h2-h7 .. - .. f3-g2
+61. - .. h7-a7 .. - .. g2-f3
+62. - .. d5-d4 .. - .. f3-f2
+63. - .. d4-c4 .. - .. f2-e2
+64. - .. c4-d4 .. - .. e2-f2
+65. - .. d4-c4 .. - .. f2-e2
+66. - .. c4-d4 .. - .. e2-f2
+{Final points: R=10, B=22, Y=2, G=20; RankPts: 2.0/6.0/0.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "45"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Flutteraji"]
+[Blue "Chaturaj-MLP"]
+[Yellow "Chaturaj-Greedy"]
+[Green "chaturaji-engine"]
+[RedPoints "28"]
+[BluePoints "3"]
+[YellowPoints "4"]
+[GreenPoints "30"]
+[RankPoints "4.0/0.0/2.0/6.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "8/8/8/2gR5/5gP2/gR7/5gK2/8 28/3/4/30 ? 136"]
+[Termination "normal"]
+[Result "R:28 B:3 Y:4 G:30"]
+
+1. b1-a3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. c2-c3 .. b5-c5 .. g8-f6 .. g4-f4
+3. d1-c2 .. a6-b5 .. e8-d7 .. f3-e1
+4. c2-d1 .. a5-a6 .. h8-g8 .. e1-d3
+5. d1-c2 .. c6-d8 .. d7-d8 .. d3-c1
+6. a1-c1 .. b5-c6 .. d8-e7 .. g3-f3
+7. c1-a1 .. b7-c7 .. g8-h8 .. h4-g3
+8. b2-b3 .. a6-b7 .. h8-g8 .. g2-f2
+9. a3-c4 .. b8-c8 .. g8-h8 .. g1-f1
+10. a2-a3 .. c8-d8 .. e7-d8 .. f1-e1
+11. c2-b2 .. c7-d8 .. - .. h3-e6
+12. a3-a4 .. b7-c7 .. - .. e6-c4
+13. b3-c4 .. d8-e8 .. - .. f2-e2
+14. b2-b3 .. c6-d7 .. - .. g3-g2
+15. b3-b2 .. d7-h3 .. - .. g2-h3
+16. b2-a3 .. b6-c6 .. - .. h3-g2
+17. a3-b4 .. c7-d7 .. - .. e1-d2
+18. a1-h1 .. d7-e7 .. - .. g2-h1
+19. b4-c5 .. e7-f7 .. - .. h1-g2
+20. c5-c6 .. f7-g7 .. - .. g2-f2
+21. c6-b7 .. g7-f7 .. - .. d2-c2
+22. b7-a8 .. f7-g6 .. - .. c2-b2
+23. a4-a5 .. g6-h7 .. - .. b2-a2
+24. a5-a6 .. h7-g7 .. - .. a2-a6
+25. a8-b8 .. g7-h8 .. - .. a6-f6
+26. c4-c5 .. h8-g7 .. - .. f6-f5
+27. c5-c6 .. g7-g6 .. - .. f5-f8
+28. c6-c7 .. g6-h7 .. - .. f8-e8
+29. c7-c8 .. h7-g7 .. - .. e8-c8
+30. b8-c8 .. g7-f7 .. - .. f3-e3
+31. c8-b8 .. f7-g6 .. - .. e2-d2
+32. c3-c4 .. g6-h7 .. - .. d2-c2
+33. c4-c5 .. h7-g6 .. - .. c2-b2
+34. b8-c8 .. g6-h7 .. - .. b2-a2
+35. c8-b7 .. h7-g6 .. - .. a2-b2
+36. b7-c7 .. g6-h7 .. - .. b2-c2
+37. c5-c6 .. h7-g7 .. - .. e3-d3
+38. c7-d6 .. g7-f7 .. - .. d3-c3
+39. c6-c7 .. f7-f6 .. - .. c3-b3
+40. d6-d7 .. f6-e6 .. - .. b3-a3
+41. d7-e6 .. - .. - .. c2-c7
+42. e6-d6 .. - .. - .. c7-c1
+43. d6-c5 .. - .. - .. c1-c5
+{Final points: R=28, B=3, Y=4, G=30; RankPts: 4.0/0.0/2.0/6.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "46"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-MLP"]
+[Blue "Chaturaj-Greedy"]
+[Yellow "chaturaji-engine"]
+[Green "Flutteraji"]
+[RedPoints "0"]
+[BluePoints "8"]
+[YellowPoints "36"]
+[GreenPoints "9"]
+[RankPoints "0.0/2.0/6.0/4.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "5*bR2/8/1*bR*bN2yP2/2*bP1yP1yK1/8/5*gP1yR/yR7/4*gP3 0/8/36/9 ? 116"]
+[Termination "normal"]
+[Result "R:0 B:8 Y:36 G:9"]
+
+1. b1-a3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d2-d3 .. a8-a7 .. f8-a3 .. g4-f4
+3. c1-d2 .. a5-a4 .. a3-b2 .. h4-g4
+4. d2-c3 .. b8-c8 .. b2-c3 .. f3-e5
+5. d1-c1 .. c6-b8 .. c3-a1 .. g3-f3
+6. c1-b2 .. a7-a8 .. a1-b2 .. g2-f2
+7. - .. b7-c7 .. b2-e5 .. f4-e5
+8. - .. a8-a7 .. g8-e7 .. e5-d5
+9. - .. c8-d8 .. e7-d5 .. g1-f1
+10. - .. b8-c6 .. d5-b6 .. f2-e2
+11. - .. a4-a5 .. b6-d5 .. f1-e1
+12. - .. a7-b7 .. g7-g6 .. e2-d3
+13. - .. b7-b8 .. d5-c7 .. h3-f1
+14. - .. a6-b7 .. e8-f8 .. h1-h2
+15. - .. b5-c5 .. f8-g7 .. h2-d2
+16. - .. b8-c8 .. h7-h6 .. f1-e2
+17. - .. c8-c7 .. h6-h5 .. g4-h3
+18. - .. b7-a8 .. g6-g5 .. e2-d1
+19. - .. a8-b7 .. g7-g6 .. h3-h2
+20. - .. b7-a8 .. f7-f6 .. d2-e2
+21. - .. c7-c8 .. g6-f5 .. e2-e4
+22. - .. a8-b7 .. h8-h7 .. h2-h3
+23. - .. b7-a8 .. g5-g4 .. h3-h2
+24. - .. c8-b8 .. e6-e5 .. e4-e2
+25. - .. b8-b6 .. f5-f4 .. e2-e4
+26. - .. d8-e8 .. f4-g5 .. h2-g3
+27. - .. e8-f8 .. h5-h4 .. g3-f2
+28. - .. f8-g8 .. h7-g7 .. d1-c2
+29. - .. g8-h8 .. g4-g3 .. f2-e2
+30. - .. h8-f8 .. g3-g2 .. e4-a4
+31. - .. a5-a4 .. g2-g1 .. c2-a4
+32. - .. - .. g1-g4 .. d3-c3
+33. - .. - .. g4-a4 .. e2-f2
+34. - .. - .. a4-a2 .. f2-f1
+35. - .. - .. h4-h3 .. c3-b3
+36. - .. - .. a2-a8 .. b3-a3
+37. - .. - .. a8-a3 .. f1-f2
+38. - .. - .. a3-a2 .. f2-g3
+39. - .. - .. g7-h7 .. g3-h3
+40. - .. - .. h7-h3
+{Final points: R=0, B=8, Y=36, G=9; RankPts: 0.0/2.0/6.0/4.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "47"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "Chaturaj-Greedy"]
+[Blue "chaturaji-engine"]
+[Yellow "Flutteraji"]
+[Green "Chaturaj-MLP"]
+[RedPoints "4"]
+[BluePoints "18"]
+[YellowPoints "9"]
+[GreenPoints "3"]
+[RankPoints "2.0/6.0/4.0/0.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "bR7/1bK1bP3*yP/1bP2*yR1*yP1/1*rP*rP1*gP*yP2/8/*rP1*rB2bB*gP1/3*rP1*gP2/*rR1*rK3*gP*gR 4/18/9/3 ? 50"]
+[Termination "normal"]
+[Result "R:4 B:18 Y:9 G:3"]
+
+1. b1-a3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. a3-b5 .. a6-b5 .. f7-f6 .. g4-f4
+3. c2-c3 .. a5-a6 .. e8-f7 .. h3-g4
+4. b2-b3 .. b7-c7 .. g8-h6 .. h4-h3
+5. c1-b2 .. c6-d8 .. f7-e7 .. f3-e1
+6. d1-e1 .. d8-e6 .. h6-g4 .. g2-f2
+7. e1-d1 .. e6-f8 .. h8-f8 .. h3-g2
+8. b3-b4 .. b5-c6 .. g4-e5 .. f4-e5
+9. c3-c4 .. c6-g2 .. f6-f5 .. -
+10. a2-a3 .. g2-f3 .. f8-f6 .. -
+11. d1-c1 .. b8-c8 .. f6-e6 .. -
+12. b2-c3 .. a6-b7 .. g7-g6 .. -
+13. b4-b5 .. c7-d7 .. e7-d7 .. -
+14. c4-c5 .. c8-d7 .. - .. -
+15. R
+{Final points: R=4, B=18, Y=9, G=3; RankPts: 2.0/6.0/4.0/0.0}
+
+[Event "4-Way Chaturaji Engine Championship (Flutteraji Gen 11 vs chaturaji-engine vs Chaturaj)"]
+[Site "Flutteraji 4-Way FFA Arena"]
+[Date "2026.12.02"]
+[Round "48"]
+[Variant "Chaturaji"]
+[RuleVariants "FFA"]
+[Red "chaturaji-engine"]
+[Blue "Flutteraji"]
+[Yellow "Chaturaj-MLP"]
+[Green "Chaturaj-Greedy"]
+[RedPoints "3"]
+[BluePoints "12"]
+[YellowPoints "3"]
+[GreenPoints "3"]
+[RankPoints "2.0/6.0/2.0/2.0"]
+[TimeControl "0.15s/move"]
+[OpeningPlies "4"]
+[StartFen4 "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0"]
+[FinalFen4 "*bR*bP5*yR/1*bP4*bP*yP/*bB3*yP1*yP1/1*bK*bP5/rP4*gP2/1rPrBrP2*gP*gB/2rPrN2*gP*gN/rR1rK3*gP*gR 3/12/3/3 ? 36"]
+[Termination "normal"]
+[Result "R:3 B:12 Y:3 G:3"]
+
+1. b1-a3 {book} .. a7-c6 {book} .. e7-e6 {book} .. h2-f3 {book}
+2. d2-d3 .. b5-c5 .. f8-e7 .. h4-h5
+3. a3-c4 .. a5-b5 .. e8-f8 .. f3-h2
+4. c1-d2 .. c6-e7 .. g8-e7 .. h5-h4
+5. d2-c3 .. b6-c6 .. f7-f6 .. g4-f4
+6. b2-b3 .. c6-d6 .. f8-f7 .. h4-h5
+7. d1-c1 .. d6-e7 .. g7-g6 .. h5-h6
+8. a2-a3 .. e7-f6 .. f7-g7 .. h6-g7
+9. c4-d2 .. f6-g7 .. - .. -
+10. a3-a4 .. R
+{Final points: R=3, B=12, Y=3, G=3; RankPts: 2.0/6.0/2.0/2.0}
