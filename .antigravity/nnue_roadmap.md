@@ -39,7 +39,7 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | True 1v3 FFA Match Harness | ✅ Complete | `engine/ffa_match.h` | Multi-threaded symmetric 1v3 + 3v1 paired-opening FFA eval |
 | Dynamic NNUE Hidden Width | ✅ Complete | `engine/nnue.{h,cpp}`, `lib/chaturaji/nnue.dart`, `nnue/` | Supports 32–256 hidden neurons from `.nnue` header |
 | Dual-Head Factorized PolicyNet | ✅ Complete | `engine/nnue.{h,cpp}`, `lib/chaturaji/nnue.dart`, `nnue/` | Format v2: `pol_from(64) + pol_pto(320) + pol_tac(16)` on shared hidden trunk |
-| Default Production Model | ✅ Active | `nnue/checkpoints/gen10.nnue` | **Gen 10 (`hidden=64`, PolicyNet v2)** — `0.702 ± 0.034` vs Gen 9 (400g 1v3 FFA, **+149 Elo**) |
+| Default Production Model | ✅ Active | `nnue/checkpoints/gen11.nnue` | **Gen 11 (`hidden=64`, PolicyNet v2)** — `0.559 ± 0.026` vs Gen 10 (800g 1v3 FFA, **+41 Elo**) |
 
 ---
 
@@ -57,7 +57,8 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | **Gen 7** | 1.0M (1.5k iters, Multi-Threaded) | 446–514 vs Gen 4 | Parallel self-play; offensive parity. |
 | **Gen 8** | 1.2M (Tactical PUCT MCTS) | 595–365 vs Gen 4 (legacy 2v2); `0.488 ± 0.054` (200g 1v3 FFA) | Earlier 2v2 win did not hold under true 1v3 FFA; value-only plateau. |
 | **Gen 9** | 1.17M (8,000g GH Actions, `hidden=64`, FPU+ClaimWin) | `0.520 ± 0.026` vs Gen 8 (800g 1v3 FFA); 43.8% H2H vs `chaturaji-engine` | Positive on all 4 splits vs Gen 8; gained +7.3 pts vs `chaturaji-engine`. |
-| **Gen 10** | **1.12M (`CHT3`, 8,000g GH Actions, `hidden=64`, PolicyNet v2)** | **`0.702 ± 0.034` vs Gen 9 (400g 1v3 FFA, +149 Elo)**; **#1 in 48g 4-way Arena (`0.747` FFA, 49.0% H2H vs `chaturaji-engine`)** | **NEW CHAMPION.** Shattered the value-only plateau! 44.7% top-1 policy acc, 85.4% top-2 rate in 4-way Arena. Ready for Gen 11 PolicyNet bootstrap! 🏆 |
+| **Gen 10** | 1.12M (`CHT3`, 8,000g GH Actions, `hidden=64`, PolicyNet v2) | `0.702 ± 0.034` vs Gen 9 (400g 1v3 FFA, +149 Elo) | Shattered the value-only plateau! 44.7% top-1 policy acc. |
+| **Gen 11** | **1.51M (`CHT3`, 8,000g PolicyNet self-play, `hidden=64`)** | **`0.559 ± 0.026` vs Gen 10 (800g 1v3 FFA, +41 Elo)** | **NEW CHAMPION.** First PolicyNet → PolicyNet bootstrap; 47.8% top-1 policy acc, +190 Elo cumulative over Gen 9! 🏆 |
 
 ---
 

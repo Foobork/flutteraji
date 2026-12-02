@@ -103,4 +103,38 @@ void main() {
     expect(priorByCoord['d2d3'], closeTo(0.1477, 0.001));
     expect(priorByCoord['d1e2'], closeTo(0.0209, 0.001));
   });
+
+  test('Pure Dart NNUE v2 value + policy matches C++ on start position for Gen 11', () {
+    final model = NNUEModel();
+    final file = File('nnue/checkpoints/gen11.nnue');
+    expect(file.existsSync(), isTrue);
+
+    final bytes = file.readAsBytesSync();
+    expect(model.loadFromBytes(bytes), isTrue);
+    expect(model.hiddenSize, equals(64));
+    expect(model.hasPolicy, isTrue);
+
+    final board = Board();
+    board.load(startPosition);
+
+    final moves = board.generateMoves().where((m) => m != resignMove).toList();
+    final vp = model.evaluateValueAndPolicy(board, moves);
+    print('Dart Gen 11 Value: ${vp.value}');
+
+    // C++ output: [0.260153, 0.252793, 0.252883, 0.234171]
+    expect(vp.value[0], closeTo(0.26015, 0.001));
+    expect(vp.value[1], closeTo(0.25279, 0.001));
+    expect(vp.value[2], closeTo(0.25288, 0.001));
+    expect(vp.value[3], closeTo(0.23417, 0.001));
+
+    // C++ PolicyNet priors: c2c3=33.23%, a2a3=28.47%, b2b3=22.34%, d2d3=9.26%, d1e2=1.20%
+    final priorByCoord = <String, double>{
+      for (int i = 0; i < moves.length; i++) moves[i].toCoordinate(): vp.priors[i],
+    };
+    expect(priorByCoord['c2c3'], closeTo(0.3323, 0.001));
+    expect(priorByCoord['a2a3'], closeTo(0.2847, 0.001));
+    expect(priorByCoord['b2b3'], closeTo(0.2234, 0.001));
+    expect(priorByCoord['d2d3'], closeTo(0.0926, 0.001));
+    expect(priorByCoord['d1e2'], closeTo(0.0120, 0.001));
+  });
 }

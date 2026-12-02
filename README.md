@@ -13,7 +13,7 @@ Chaturaji analysis tool and engine. Flutteraji combines a Flutter UI for explori
 - **Graph-based exploration**: Track positions as a directed graph; export and import analysis graphs.
 - **FEN support**: Load and generate Forsyth–Edwards Notation adapted for four-player Chaturaji.
 - **C++ engine**: Fast 0x88 board, make/unmake, hand-crafted eval, MCTS, self-play, and head-to-head NNUE matches. Exposed to Dart via FFI (`chaturaji.dll`).
-- **NNUE (Dual-Head Policy+Value v2)**: Relative-perspective network serving as both MCTS leaf value evaluator and move-prior PolicyNet. Gen 10 (`hidden=64`, factorized PolicyNet, trained on 8,000 cloud self-play games) is the current champion loaded by the UI (`nnue/checkpoints/gen10.nnue`), crushing Gen 9 by `0.702 ± 0.034` (+149 Elo) across 400 symmetric 1v3 FFA games.
+- **NNUE (Dual-Head Policy+Value v2)**: Relative-perspective network serving as both MCTS leaf value evaluator and move-prior PolicyNet. Gen 11 (`hidden=64`, trained on 1.51M positions from 8,000 PolicyNet-guided cloud self-play games) is the current champion loaded by the UI (`nnue/checkpoints/gen11.nnue`), beating Gen 10 by `0.559 ± 0.026` (+41 Elo) across 800 symmetric 1v3 FFA games.
 - **WebAssembly**: Compiles to WebAssembly (Wasm-GC) for instant browser-based analysis on GitHub Pages.
 
 ## Getting Started
@@ -39,7 +39,7 @@ flutter pub get
 flutter run -d windows
 ```
 
-On Windows desktop the app loads `engine/chaturaji.dll` and, if present, `nnue/checkpoints/gen10.nnue` (falling back to `gen9.nnue` / `gen8.nnue` / `gen4.nnue`). Without the DLL it falls back to the Dart board/MCTS path.
+On Windows desktop the app loads `engine/chaturaji.dll` and, if present, `nnue/checkpoints/gen11.nnue` (falling back to `gen10.nnue` / `gen9.nnue` / `gen8.nnue` / `gen4.nnue`). Without the DLL it falls back to the Dart board/MCTS path.
 
 ## Project Structure
 
@@ -71,7 +71,8 @@ Self-play generations are trained in `nnue/` and evaluated with `engine` match m
 | 7 | 446–514 vs Gen 4 | Parallel self-play; offensive parity |
 | 8 | 595–365 vs Gen 4 (legacy 2v2) | Tactical Move Ordering & PUCT MCTS (`hidden=32`) |
 | 9 | 0.520 ± 0.026 vs Gen 8 (800g 1v3 FFA) | `hidden=64`, 8-shard GH Actions training (1.17M pos), FPU PUCT + Claim-Win + tree reuse |
-| **10** | **0.702 ± 0.034 vs Gen 9 (400g 1v3 FFA)** | **NEW CHAMPION (+149 Elo).** Dual-head factorized PolicyNet v2 (`hidden=64`, 44.7% top-1 policy acc); #1 in 4-way Arena (`0.747` FFA) |
+| 10 | 0.702 ± 0.034 vs Gen 9 (400g 1v3 FFA) | Dual-head factorized PolicyNet v2 (`hidden=64`, 44.7% top-1 policy acc, +149 Elo) |
+| **11** | **0.559 ± 0.026 vs Gen 10 (800g 1v3 FFA)** | **NEW CHAMPION (+41 Elo over Gen 10).** First PolicyNet → PolicyNet self-play bootstrap (1.51M pos, 47.8% top-1 policy acc) |
 
 Training details, root-cause diagnosis, and future improvement roadmap live in [`.antigravity/nnue_roadmap.md`](.antigravity/nnue_roadmap.md).
 

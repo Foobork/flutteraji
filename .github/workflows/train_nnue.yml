@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       model_tag:
-        description: 'Model generation tag (e.g. gen11)'
+        description: 'Model generation tag (e.g. gen12)'
         required: true
-        default: 'gen11'
+        default: 'gen12'
       teacher:
         description: 'Teacher/baseline .nnue checkpoint path'
         required: true
-        default: 'nnue/checkpoints/gen10.nnue'
+        default: 'nnue/checkpoints/gen11.nnue'
       games_per_shard:
         description: 'Self-play games per shard (8 shards total)'
         required: true

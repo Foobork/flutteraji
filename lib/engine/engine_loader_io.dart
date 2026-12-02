@@ -18,6 +18,11 @@ EngineInitResult initPlatformEngine() {
 
     final exeDir = p.dirname(Platform.resolvedExecutable);
     final candidateNNUEPaths = [
+      p.join(Directory.current.path, 'nnue', 'checkpoints', 'gen11.nnue'),
+      p.join(exeDir, 'nnue', 'checkpoints', 'gen11.nnue'),
+      p.join(exeDir, 'checkpoints', 'gen11.nnue'),
+      p.join(exeDir, 'gen11.nnue'),
+      p.join(exeDir, 'data', 'flutter_assets', 'nnue', 'checkpoints', 'gen11.nnue'),
       p.join(Directory.current.path, 'nnue', 'checkpoints', 'gen10.nnue'),
       p.join(exeDir, 'nnue', 'checkpoints', 'gen10.nnue'),
       p.join(exeDir, 'checkpoints', 'gen10.nnue'),
@@ -58,6 +63,11 @@ EngineInitResult initPlatformEngine() {
       final dartEngine = ChaturajiEngineDart();
       final exeDir = p.dirname(Platform.resolvedExecutable);
       final candidateNNUEPaths = [
+        p.join(Directory.current.path, 'nnue', 'checkpoints', 'gen11.nnue'),
+        p.join(exeDir, 'nnue', 'checkpoints', 'gen11.nnue'),
+        p.join(exeDir, 'checkpoints', 'gen11.nnue'),
+        p.join(exeDir, 'gen11.nnue'),
+        p.join(exeDir, 'data', 'flutter_assets', 'nnue', 'checkpoints', 'gen11.nnue'),
         p.join(Directory.current.path, 'nnue', 'checkpoints', 'gen10.nnue'),
         p.join(exeDir, 'nnue', 'checkpoints', 'gen10.nnue'),
         p.join(exeDir, 'checkpoints', 'gen10.nnue'),
