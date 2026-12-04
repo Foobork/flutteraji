@@ -12,12 +12,13 @@ import sys
 from pathlib import Path
 
 # Binary format constants matching parse_selfplay.py
+# magic -> (record_size, dense_size)
 SUPPORTED_FORMATS = {
-    b'CHT2': 138,
-    b'CHT3': 524,
+    b'CHT2': (138, 9),
+    b'CHT3': (524, 9),
+    b'CHT4': (696, 20),
 }
 MAX_FEATURES = 40
-DENSE_SIZE   = 9
 TARGET_SIZE  = 4
 
 HEADER_FMT  = '<4sIHBBI'
@@ -31,6 +32,7 @@ def merge_datasets(input_paths: list[Path], output_path: Path) -> int:
     valid_inputs: list[tuple[Path, int]] = []
     target_magic: bytes | None = None
     target_rec_size: int | None = None
+    target_dense_size: int | None = None
 
     for p in input_paths:
         if not p.exists():
@@ -46,14 +48,15 @@ def merge_datasets(input_paths: list[Path], output_path: Path) -> int:
             header = f.read(HEADER_SIZE)
             magic, n_records, max_f, d_size, t_size, rec_size = struct.unpack(HEADER_FMT, header)
 
-            if magic not in SUPPORTED_FORMATS or rec_size != SUPPORTED_FORMATS[magic]:
-                print(f"Skipping {p.name} (unsupported magic={magic!r}, rec_size={rec_size})", file=sys.stderr)
+            if magic not in SUPPORTED_FORMATS or (rec_size, d_size) != SUPPORTED_FORMATS[magic]:
+                print(f"Skipping {p.name} (unsupported magic={magic!r}, rec_size={rec_size}, dense={d_size})", file=sys.stderr)
                 continue
 
             if target_magic is None:
                 target_magic = magic
                 target_rec_size = rec_size
-            elif magic != target_magic or rec_size != target_rec_size:
+                target_dense_size = d_size
+            elif magic != target_magic or rec_size != target_rec_size or d_size != target_dense_size:
                 print(f"Skipping {p.name} (format {magic!r} != {target_magic!r})", file=sys.stderr)
                 continue
 
@@ -61,11 +64,11 @@ def merge_datasets(input_paths: list[Path], output_path: Path) -> int:
             if file_size != expected_size:
                 print(f"Warning: {p.name} file size ({file_size}) != expected ({expected_size})", file=sys.stderr)
 
-            print(f"  + {p.name:18}: {n_records:,} records ({magic.decode()})")
+            print(f"  + {p.name:18}: {n_records:,} records ({magic.decode()}, dense={d_size})")
             valid_inputs.append((p, n_records))
             total_records += n_records
 
-    if total_records == 0 or target_magic is None or target_rec_size is None:
+    if total_records == 0 or target_magic is None or target_rec_size is None or target_dense_size is None:
         raise ValueError("No valid records found to merge!")
 
     print(f"\nMerging {len(valid_inputs)} files ({target_magic.decode()}) into {output_path} ({total_records:,} total records)...")
@@ -76,7 +79,7 @@ def merge_datasets(input_paths: list[Path], output_path: Path) -> int:
             target_magic,
             total_records,
             MAX_FEATURES,
-            DENSE_SIZE,
+            target_dense_size,
             TARGET_SIZE,
             target_rec_size,
         )

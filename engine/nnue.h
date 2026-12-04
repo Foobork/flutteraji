@@ -18,18 +18,21 @@ struct Move;
 // ---------------------------------------------------------------------------
 // Architecture constants — must match Python model.py / features.py
 // ---------------------------------------------------------------------------
-static constexpr int NNUE_FEAT_SIZE   = 1408;  // 1280 alive + 128 dead
-static constexpr int NNUE_ACC_SIZE    = 256;
-static constexpr int NNUE_DENSE_SIZE  = 9;
-static constexpr int NNUE_HIDDEN_IN   = NNUE_ACC_SIZE + NNUE_DENSE_SIZE;  // 265
-static constexpr int NNUE_HIDDEN_SIZE = 32;    // default (models may specify up to NNUE_MAX_HIDDEN)
-static constexpr int NNUE_MAX_HIDDEN  = 256;
-static constexpr int NNUE_OUT_SIZE    = 4;
+static constexpr int NNUE_FEAT_SIZE     = 1408;  // 1280 alive + 128 dead
+static constexpr int NNUE_ACC_SIZE      = 256;
+static constexpr int NNUE_DENSE_SIZE    = 9;     // v1/v2 default
+static constexpr int NNUE_DENSE_SIZE_V3 = 20;    // v3 rich dense state features
+static constexpr int NNUE_MAX_DENSE     = 20;
+static constexpr int NNUE_HIDDEN_IN     = NNUE_ACC_SIZE + NNUE_DENSE_SIZE;  // 265 (v1/v2)
+static constexpr int NNUE_HIDDEN_SIZE   = 32;    // default (models may specify up to NNUE_MAX_HIDDEN)
+static constexpr int NNUE_MAX_HIDDEN    = 256;
+static constexpr int NNUE_OUT_SIZE      = 4;
 
-// Policy head dimensions (NNUE format v2)
+// Policy head dimensions (NNUE format v2/v3)
 static constexpr int NNUE_POL_FROM_SIZE = 64;   // canonical from-square (0..63)
 static constexpr int NNUE_POL_PTO_SIZE  = 320;  // moving piece_idx (0..4) * 64 + canonical to-square
 static constexpr int NNUE_POL_TAC_SIZE  = 16;   // cap_class (0..7) + (is_promo ? 8 : 0)
+static constexpr int NNUE_POL_MOV_FEATS = 10;   // v3 per-move tactical features conditioned on h
 
 static constexpr int NNUE_ALIVE_OFFSET = 0;
 static constexpr int NNUE_DEAD_OFFSET  = 1280;  // 4 * 5 * 64
@@ -74,9 +77,16 @@ struct NNUEModel {
     std::vector<float> pol_tac_weight;  // [16 * hidden_size]
     std::vector<float> pol_tac_bias;    // [16]
 
-    int  hidden_size = NNUE_HIDDEN_SIZE;
-    bool has_policy  = false;
-    bool loaded      = false;
+    // Tactical per-move feature head weights (populated when version >= 3)
+    std::vector<float> pol_mov_weight;  // [10 * hidden_size]
+    std::vector<float> pol_mov_bias;    // [10]
+
+    int  dense_size    = NNUE_DENSE_SIZE;
+    int  hidden_in     = NNUE_ACC_SIZE + NNUE_DENSE_SIZE;
+    int  hidden_size   = NNUE_HIDDEN_SIZE;
+    bool has_policy    = false;
+    bool has_mov_feats = false;
+    bool loaded        = false;
 
     bool load(const std::string& path) {
         FILE* f = fopen(path.c_str(), "rb");
@@ -87,23 +97,28 @@ struct NNUEModel {
             fclose(f); return false;
         }
 
-        uint32_t version, feat_size, acc_size, dense_size, h_size, out_size;
+        uint32_t version, feat_size, acc_size, d_size, h_size, out_size;
         fread(&version,     4, 1, f);
         fread(&feat_size,   4, 1, f);
         fread(&acc_size,    4, 1, f);
-        fread(&dense_size,  4, 1, f);
+        fread(&d_size,      4, 1, f);
         fread(&h_size,      4, 1, f);
         fread(&out_size,    4, 1, f);
 
-        if ((version != 1 && version != 2) ||
+        bool dense_ok = ((int)d_size == NNUE_DENSE_SIZE) ||
+                        (version >= 3 && (int)d_size == NNUE_DENSE_SIZE_V3);
+        if ((version < 1 || version > 3) ||
             (int)feat_size != NNUE_FEAT_SIZE || (int)acc_size != NNUE_ACC_SIZE ||
-            (int)dense_size != NNUE_DENSE_SIZE || (int)out_size != NNUE_OUT_SIZE ||
+            !dense_ok || (int)out_size != NNUE_OUT_SIZE ||
             h_size == 0 || (int)h_size > NNUE_MAX_HIDDEN) {
             fclose(f); return false;
         }
 
-        hidden_size = (int)h_size;
-        has_policy  = false;
+        dense_size    = (int)d_size;
+        hidden_in     = NNUE_ACC_SIZE + dense_size;
+        hidden_size   = (int)h_size;
+        has_policy    = false;
+        has_mov_feats = false;
 
         auto read_floats = [&](std::vector<float>& v, size_t n) -> bool {
             v.resize(n);
@@ -113,7 +128,7 @@ struct NNUEModel {
         bool ok =
             read_floats(acc_weight, (size_t)NNUE_FEAT_SIZE * NNUE_ACC_SIZE) &&
             read_floats(acc_bias,   NNUE_ACC_SIZE) &&
-            read_floats(hid_weight, (size_t)hidden_size * (acc_size + dense_size)) &&
+            read_floats(hid_weight, (size_t)hidden_size * hidden_in) &&
             read_floats(hid_bias,   hidden_size) &&
             read_floats(out_weight, (size_t)NNUE_OUT_SIZE * hidden_size) &&
             read_floats(out_bias,   NNUE_OUT_SIZE);
@@ -127,10 +142,19 @@ struct NNUEModel {
                 read_floats(pol_tac_weight,  (size_t)NNUE_POL_TAC_SIZE * hidden_size) &&
                 read_floats(pol_tac_bias,    NNUE_POL_TAC_SIZE);
             if (ok) has_policy = true;
+            if (ok && version >= 3) {
+                ok =
+                    read_floats(pol_mov_weight, (size_t)NNUE_POL_MOV_FEATS * hidden_size) &&
+                    read_floats(pol_mov_bias,   NNUE_POL_MOV_FEATS);
+                if (ok) has_mov_feats = true;
+            } else {
+                pol_mov_weight.clear(); pol_mov_bias.clear();
+            }
         } else {
             pol_from_weight.clear(); pol_from_bias.clear();
             pol_pto_weight.clear();  pol_pto_bias.clear();
             pol_tac_weight.clear();  pol_tac_bias.clear();
+            pol_mov_weight.clear();  pol_mov_bias.clear();
         }
 
         fclose(f);

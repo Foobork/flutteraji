@@ -12,7 +12,7 @@ on:
         required: true
         default: 'nnue/checkpoints/gen11.nnue'
       games_per_shard:
-        description: 'Self-play games per shard (8 shards total)'
+        description: 'Self-play games per shard (12 shards total)'
         required: true
         default: '1000'
       iters:
@@ -26,11 +26,11 @@ on:
       dirichlet:
         description: 'Root Dirichlet noise epsilon during self-play (0 disables)'
         required: true
-        default: '0.20'
+        default: '0.25'
       q_weight:
         description: 'MCTS Q-value target weight (0.0=Result, 1.0=Q)'
         required: true
-        default: '0.25'
+        default: '0.50'
       policy_weight:
         description: 'Policy head cross-entropy loss weight (0 disables PolicyNet)'
         required: true
@@ -38,7 +38,11 @@ on:
       hidden_size:
         description: 'NNUE hidden layer width (32, 64, 128)'
         required: true
-        default: '64'
+        default: '128'
+      rich_features:
+        description: 'Use NNUE v3 CHT4 format (20 dense + 10 tactical per-move features)'
+        required: true
+        default: 'true'
       epochs:
         description: 'Training epochs'
         required: true
@@ -54,7 +58,7 @@ on:
       base_seed:
         description: 'Base RNG seed'
         required: true
-        default: '909'
+        default: '1212'
 
 jobs:
   selfplay:
@@ -63,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 
     steps:
       - name: Checkout repository
@@ -102,10 +106,15 @@ jobs:
       - name: Parse Shard to Binary
         run: |
           mkdir -p nnue/data/shards
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.rich_features }}" = "true" ]; then
+            EXTRA_ARGS="--v3"
+          fi
           python nnue/parse_selfplay.py \
             --input engine/selfplay_s${{ matrix.shard }}.txt \
             --output nnue/data/shards/shard_${{ matrix.shard }}.bin \
-            --skip-opening 0
+            --skip-opening 0 \
+            ${EXTRA_ARGS}
 
       - name: Upload Shard Dataset
         uses: actions/upload-artifact@v4
@@ -151,6 +160,7 @@ jobs:
           python nnue/merge_datasets.py \
             --inputs nnue/data/shards/shard_*.bin \
             --output nnue/data/${{ github.event.inputs.model_tag }}_merged.bin
+          rm -rf nnue/data/shards
 
       - name: Train PyTorch NNUE (${{ github.event.inputs.epochs }} epochs, hidden=${{ github.event.inputs.hidden_size }})
         run: |

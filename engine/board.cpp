@@ -452,16 +452,20 @@ bool Board::isKingInCheck(uint8_t color) const {
 }
 
 bool Board::isSquareAttacked(int square, uint32_t byColors) const {
+    return isSquareAttackedExcept(square, byColors, -1);
+}
+
+bool Board::isSquareAttackedExcept(int square, uint32_t byColors, int ignoreSq) const {
     for (int d = 0; d < 8; d++) {
         int pos = square + KNIGHT_OFFSETS[d];
-        if ((pos & 0x88) == 0) {
+        if ((pos & 0x88) == 0 && pos != ignoreSq) {
             uint8_t p = board[pos];
             if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == KNIGHT && (byColors & (1u << (p & COLOR_MASK)))) return true;
         }
     }
     for (int d = 0; d < 8; d++) {
         int pos = square + KING_OFFSETS[d];
-        if ((pos & 0x88) == 0) {
+        if ((pos & 0x88) == 0 && pos != ignoreSq) {
             uint8_t p = board[pos];
             if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == KING && (byColors & (1u << (p & COLOR_MASK)))) return true;
         }
@@ -473,6 +477,7 @@ bool Board::isSquareAttacked(int square, uint32_t byColors) const {
             while (true) {
                 pos += s.offsets[d];
                 if ((pos & 0x88) != 0) break;
+                if (pos == ignoreSq) continue;
                 uint8_t p = board[pos];
                 if (p != EMPTY) {
                     if (!(p & DEAD) && (p & PIECE_MASK) == s.type && (byColors & (1u << (p & COLOR_MASK)))) return true;
@@ -485,7 +490,7 @@ bool Board::isSquareAttacked(int square, uint32_t byColors) const {
         if (!(byColors & (1u << color))) continue;
         for (int j = 1; j <= 2; j++) {
             int pos = square - PAWN_OFFSETS[color][j];
-            if ((pos & 0x88) == 0) {
+            if ((pos & 0x88) == 0 && pos != ignoreSq) {
                 uint8_t p = board[pos];
                 if (p != EMPTY && !(p & DEAD) && (p & PIECE_MASK) == PAWN && (p & COLOR_MASK) == color) return true;
             }

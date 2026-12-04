@@ -540,10 +540,14 @@ class Board {
   }
 
   bool isSquareAttacked(int square, Set<int> byColors) {
+    return isSquareAttackedExcept(square, byColors, -1);
+  }
+
+  bool isSquareAttackedExcept(int square, Set<int> byColors, int ignoreSq) {
     // Check for knights
     for (final offset in pieceOffsets[knight]!) {
       final pos = square + offset;
-      if ((pos & 0x88) == 0) {
+      if ((pos & 0x88) == 0 && pos != ignoreSq) {
         final piece = board[pos];
         if (piece != empty &&
             (piece & dead) == 0 &&
@@ -557,7 +561,7 @@ class Board {
     // Check for kings
     for (final offset in pieceOffsets[king]!) {
       final pos = square + offset;
-      if ((pos & 0x88) == 0) {
+      if ((pos & 0x88) == 0 && pos != ignoreSq) {
         final piece = board[pos];
         if (piece != empty &&
             (piece & dead) == 0 &&
@@ -579,6 +583,7 @@ class Board {
         while (true) {
           pos += offset;
           if ((pos & 0x88) != 0) break;
+          if (pos == ignoreSq) continue;
           final piece = board[pos];
           if (piece != empty) {
             if ((piece & dead) == 0 &&
@@ -594,15 +599,10 @@ class Board {
 
     // Check for pawns
     for (final color in byColors) {
-      // Pawns capture diagonally.
-      // If a pawn at 'from' captures 'to', then 'to' = 'from' + offset.
-      // So 'from' = 'to' - offset.
-      // We are at 'square' (target). We want to see if there is a pawn at 'square - offset'.
-      // The capture offsets are indices 1 and 2 in pawnOffsets.
       for (var i = 1; i <= 2; i++) {
         final offset = pawnOffsets[color][i];
         final pos = square - offset;
-        if ((pos & 0x88) == 0) {
+        if ((pos & 0x88) == 0 && pos != ignoreSq) {
           final piece = board[pos];
           if (piece != empty &&
               (piece & dead) == 0 &&

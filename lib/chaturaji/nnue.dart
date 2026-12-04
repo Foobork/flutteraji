@@ -12,19 +12,23 @@ class NNUEValuePolicy {
 class NNUEModel {
   static const int featSize = 1408;
   static const int accSize = 256;
-  static const int denseSize = 9;
-  static const int hiddenIn = accSize + denseSize; // 265
+  static const int denseSizeV1 = 9;
+  static const int denseSizeV3 = 20;
   static const int defaultHiddenSize = 32;
   static const int maxHiddenSize = 256;
   static const int outSize = 4;
 
-  // Policy head dimensions (NNUE format v2)
+  // Policy head dimensions (NNUE format v2 & v3)
   static const int polFromSize = 64;
   static const int polPtoSize = 320;
   static const int polTacSize = 16;
+  static const int polMovFeats = 10;
 
+  int denseSize = denseSizeV1;
+  int hiddenIn = accSize + denseSizeV1; // 265 or 276
   int hiddenSize = defaultHiddenSize;
   bool hasPolicy = false;
+  bool hasMovFeats = false;
 
   static const int aliveOffset = 0;
   static const int deadOffset = 1280;
@@ -49,6 +53,8 @@ class NNUEModel {
   Float32List? polPtoBias;
   Float32List? polTacWeight;
   Float32List? polTacBias;
+  Float32List? polMovWeight;
+  Float32List? polMovBias;
 
   bool isLoaded = false;
 
@@ -75,18 +81,23 @@ class NNUEModel {
     final oSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
 
-    if ((version != 1 && version != 2) ||
+    final validDense =
+        (dSize == denseSizeV1) || (version >= 3 && dSize == denseSizeV3);
+    if ((version != 1 && version != 2 && version != 3) ||
         fSize != featSize ||
         aSize != accSize ||
-        dSize != denseSize ||
+        !validDense ||
         oSize != outSize ||
         hSize == 0 ||
         hSize > maxHiddenSize) {
       return false;
     }
 
+    denseSize = dSize;
+    hiddenIn = accSize + denseSize;
     hiddenSize = hSize;
     hasPolicy = false;
+    hasMovFeats = false;
 
     // Helper to read float32 array
     Float32List readFloatArray(int count) {
@@ -127,6 +138,19 @@ class NNUEModel {
       polTacBias = null;
     }
 
+    if (version >= 3) {
+      final neededMovFloats = polMovFeats * (hiddenSize + 1);
+      if (offset + neededMovFloats * 4 > bytes.length) {
+        return false;
+      }
+      polMovWeight = readFloatArray(polMovFeats * hiddenSize);
+      polMovBias = readFloatArray(polMovFeats);
+      hasMovFeats = true;
+    } else {
+      polMovWeight = null;
+      polMovBias = null;
+    }
+
     isLoaded = true;
     return true;
   }
@@ -162,113 +186,74 @@ class NNUEModel {
 
   static int pieceIdx(int ptype) => (ptype >> 2) - 1;
 
+  static bool _pieceDirectlyAttacksSq(
+    Board board,
+    int fromSq,
+    int toSq,
+    int targetSq,
+    int pieceType,
+    int activeColor,
+  ) {
+    if (targetSq < 0 || toSq == targetSq) return false;
+    if (pieceType == pawn) {
+      for (int j = 1; j <= 2; j++) {
+        final pos = toSq + pawnOffsets[activeColor][j];
+        if ((pos & 0x88) == 0 && pos == targetSq) return true;
+      }
+      return false;
+    }
+    if (pieceType == knight) {
+      for (final offset in pieceOffsets[knight]!) {
+        final pos = toSq + offset;
+        if ((pos & 0x88) == 0 && pos == targetSq) return true;
+      }
+      return false;
+    }
+    if (pieceType == king) {
+      for (final offset in pieceOffsets[king]!) {
+        final pos = toSq + offset;
+        if ((pos & 0x88) == 0 && pos == targetSq) return true;
+      }
+      return false;
+    }
+    // Sliders: rook or bishop
+    final r1 = toSq >> 4;
+    final c1 = toSq & 7;
+    final r2 = targetSq >> 4;
+    final c2 = targetSq & 7;
+    final dr = r2 - r1;
+    final dc = c2 - c1;
+    int step = 0;
+    if (pieceType == rook) {
+      if (dr == 0 && dc != 0) {
+        step = dc > 0 ? 1 : -1;
+      } else if (dc == 0 && dr != 0) {
+        step = dr > 0 ? 16 : -16;
+      } else {
+        return false;
+      }
+    } else if (pieceType == bishop) {
+      if (dr != 0 && (dr == dc || dr == -dc)) {
+        step = (dr > 0 ? 16 : -16) + (dc > 0 ? 1 : -1);
+      } else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+    int pos = toSq + step;
+    while ((pos & 0x88) == 0) {
+      if (pos == targetSq) return true;
+      if (pos != fromSq && board.board[pos] != empty) return false;
+      pos += step;
+    }
+    return false;
+  }
+
   /// Evaluates the position and returns [output] probabilities in CANONICAL order:
   /// [self, left, across, right] for the active player.
   List<double> evaluateCanonical(Board board) {
-    if (!isLoaded) return [0.25, 0.25, 0.25, 0.25];
-
-    final int active = board.turn == gameOver ? 0 : board.turn;
-
-    // 1. Accumulator forward pass
-    final acc = Float32List(accSize);
-    for (int j = 0; j < accSize; j++) {
-      acc[j] = accBias[j];
-    }
-
-    for (int sq = squaresA8; sq <= squaresH1; sq++) {
-      if ((sq & 0x88) != 0) {
-        sq += 7;
-        continue;
-      }
-      final piece = board.board[sq];
-      if (piece == empty) continue;
-
-      final bool isDead = (piece & dead) != 0;
-      final int ptype = piece & pieceMask;
-      final int color = piece & colorMask;
-      final int canonSq = canonicalSq(sq, active);
-
-      int fi;
-      if (!isDead) {
-        final int rel = relation[active][color];
-        final int pid = pieceIdx(ptype);
-        fi = aliveOffset + rel * 5 * 64 + pid * 64 + canonSq;
-      } else {
-        final int dc = (ptype == king) ? 1 : 0;
-        fi = deadOffset + dc * 64 + canonSq;
-      }
-
-      final int wOffset = fi * accSize;
-      for (int j = 0; j < accSize; j++) {
-        acc[j] += accWeight[wOffset + j];
-      }
-    }
-
-    // 2. Clipped ReLU on accumulator + Dense input vector
-    final x = Float32List(hiddenIn);
-    for (int j = 0; j < accSize; j++) {
-      final v = acc[j];
-      x[j] = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
-    }
-
-    // Check which kings are alive
-    final alive = [false, false, false, false];
-    for (int sq = squaresA8; sq <= squaresH1; sq++) {
-      if ((sq & 0x88) != 0) {
-        sq += 7;
-        continue;
-      }
-      final p = board.board[sq];
-      if (p != empty && (p & pieceMask) == king && (p & dead) == 0) {
-        alive[p & colorMask] = true;
-      }
-    }
-
-    for (int c = 0; c < 4; c++) {
-      final int ci = relation[active][c];
-      x[accSize + ci] = board.points[c] / 54.0;
-      x[accSize + 4 + ci] = alive[c] ? 1.0 : 0.0;
-    }
-    x[accSize + 8] = board.ply / 512.0;
-
-    // 3. Hidden layer (32) + Clipped ReLU
-    final h = Float32List(hiddenSize);
-    for (int i = 0; i < hiddenSize; i++) {
-      double sum = hidBias[i];
-      final int row = i * hiddenIn;
-      for (int j = 0; j < hiddenIn; j++) {
-        sum += hidWeight[row + j] * x[j];
-      }
-      h[i] = sum < 0.0 ? 0.0 : (sum > 1.0 ? 1.0 : sum);
-    }
-
-    // 4. Output layer (4) + Softmax
-    final logits = Float32List(outSize);
-    for (int i = 0; i < outSize; i++) {
-      double sum = outBias[i];
-      final int row = i * hiddenSize;
-      for (int j = 0; j < hiddenSize; j++) {
-        sum += outWeight[row + j] * h[j];
-      }
-      logits[i] = sum;
-    }
-
-    double maxL = logits[0];
-    for (int i = 1; i < outSize; i++) {
-      if (logits[i] > maxL) maxL = logits[i];
-    }
-
-    final output = List<double>.filled(outSize, 0.0);
-    double expSum = 0.0;
-    for (int i = 0; i < outSize; i++) {
-      output[i] = exp(logits[i] - maxL);
-      expSum += output[i];
-    }
-    for (int i = 0; i < outSize; i++) {
-      output[i] /= expSum;
-    }
-
-    return output;
+    return evaluateValueAndPolicy(board, const []).value;
   }
 
   /// Evaluates BOTH canonical value [self, left, across, right] and policy
@@ -283,11 +268,17 @@ class NNUEModel {
 
     final int active = board.turn == gameOver ? 0 : board.turn;
 
-    // 1. Accumulator forward pass
+    // 1. Accumulator forward pass + board metadata scan
     final acc = Float32List(accSize);
     for (int j = 0; j < accSize; j++) {
       acc[j] = accBias[j];
     }
+
+    final alive = [false, false, false, false];
+    final liveMat = [0, 0, 0, 0];
+    final kingSq = [-1, -1, -1, -1];
+    int deadKings = 0;
+    final liveSet = <int>{};
 
     for (int sq = squaresA8; sq <= squaresH1; sq++) {
       if ((sq & 0x88) != 0) {
@@ -307,9 +298,18 @@ class NNUEModel {
         final int rel = relation[active][color];
         final int pid = pieceIdx(ptype);
         fi = aliveOffset + rel * 5 * 64 + pid * 64 + canonSq;
+        liveMat[color] += capturePoints[piece] ?? 0;
+        if (ptype == king) {
+          alive[color] = true;
+          kingSq[color] = sq;
+          liveSet.add(color);
+        }
       } else {
         final int dc = (ptype == king) ? 1 : 0;
         fi = deadOffset + dc * 64 + canonSq;
+        if (ptype == king) {
+          deadKings++;
+        }
       }
 
       final int wOffset = fi * accSize;
@@ -318,31 +318,52 @@ class NNUEModel {
       }
     }
 
-    // 2. Clipped ReLU on accumulator + Dense input vector
+    // 2. Clipped ReLU on accumulator + Dense input vector (9 or 20 floats)
     final x = Float32List(hiddenIn);
     for (int j = 0; j < accSize; j++) {
       final v = acc[j];
       x[j] = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
     }
 
-    final alive = [false, false, false, false];
-    for (int sq = squaresA8; sq <= squaresH1; sq++) {
-      if ((sq & 0x88) != 0) {
-        sq += 7;
-        continue;
-      }
-      final p = board.board[sq];
-      if (p != empty && (p & pieceMask) == king && (p & dead) == 0) {
-        alive[p & colorMask] = true;
-      }
+    final enemySet = liveSet.difference({active});
+    final mySet = <int>{active};
+    bool? myInCheckCache;
+    bool getMyInCheck() {
+      myInCheckCache ??= (kingSq[active] >= 0) &&
+          board.isSquareAttacked(kingSq[active], enemySet);
+      return myInCheckCache!;
     }
 
-    for (int c = 0; c < 4; c++) {
-      final int ci = relation[active][c];
-      x[accSize + ci] = board.points[c] / 54.0;
-      x[accSize + 4 + ci] = alive[c] ? 1.0 : 0.0;
+    if (denseSize == denseSizeV3) {
+      final totalLiveMat = liveMat[0] + liveMat[1] + liveMat[2] + liveMat[3];
+      for (int c = 0; c < 4; c++) {
+        final int ci = relation[active][c];
+        x[accSize + ci] = board.points[c] / 25.0;
+        x[accSize + 4 + ci] = alive[c] ? 1.0 : 0.0;
+        x[accSize + 9 + ci] = liveMat[c] / 20.0;
+        int maxOther = -1000000;
+        for (int o = 0; o < 4; o++) {
+          if (o != c && board.points[o] > maxOther) {
+            maxOther = board.points[o];
+          }
+        }
+        double lead = (board.points[c] - maxOther) / 20.0;
+        if (lead < -1.0) lead = -1.0;
+        if (lead > 1.0) lead = 1.0;
+        x[accSize + 13 + ci] = lead;
+      }
+      x[accSize + 8] = board.ply / 512.0;
+      x[accSize + 17] = totalLiveMat / 80.0;
+      x[accSize + 18] = deadKings / 3.0;
+      x[accSize + 19] = getMyInCheck() ? 1.0 : 0.0;
+    } else {
+      for (int c = 0; c < 4; c++) {
+        final int ci = relation[active][c];
+        x[accSize + ci] = board.points[c] / 54.0;
+        x[accSize + 4 + ci] = alive[c] ? 1.0 : 0.0;
+      }
+      x[accSize + 8] = board.ply / 512.0;
     }
-    x[accSize + 8] = board.ply / 512.0;
 
     // 3. Hidden layer + Clipped ReLU
     final h = Float32List(hiddenSize);
@@ -381,7 +402,7 @@ class NNUEModel {
       output[i] /= expSum;
     }
 
-    // 5. Policy head (if v2 model and moves provided)
+    // 5. Policy head (if v2/v3 model and moves provided)
     if (!hasPolicy || moves.isEmpty) {
       final uniform = moves.isEmpty
           ? <double>[]
@@ -405,6 +426,19 @@ class NNUEModel {
       return s;
     }
 
+    final movCoeff = Float32List(polMovFeats);
+    bool myInCheck = false;
+    final srcAtkCache = List<bool>.filled(64, false);
+    final srcAtkValid = List<bool>.filled(64, false);
+    if (hasMovFeats) {
+      final pmW = polMovWeight!;
+      final pmB = polMovBias!;
+      for (int k = 0; k < polMovFeats; k++) {
+        movCoeff[k] = pmB[k] + dotRow(pmW, k);
+      }
+      myInCheck = getMyInCheck();
+    }
+
     final priors = List<double>.filled(moves.length, 0.0);
     double maxPl = -1e30;
     for (int i = 0; i < moves.length; i++) {
@@ -418,7 +452,8 @@ class NNUEModel {
       final canonTo = canonicalSq(m.to, active);
       final moving = board.board[m.from];
       final target = board.board[m.to];
-      final pid = pieceIdx(moving & pieceMask);
+      final movingType = moving & pieceMask;
+      final pid = pieceIdx(movingType);
       final ptoIdx = pid * 64 + canonTo;
 
       int capClass = 0;
@@ -432,9 +467,58 @@ class NNUEModel {
       final isPromo = (pid == 0 && canonTo < 8);
       final tacIdx = capClass + (isPromo ? 8 : 0);
 
+      double movVal = 0.0;
+      if (hasMovFeats) {
+        final from64 = ((m.from >> 4) << 3) | (m.from & 7);
+        if (!srcAtkValid[from64]) {
+          srcAtkCache[from64] = board.isSquareAttacked(m.from, enemySet);
+          srcAtkValid[from64] = true;
+        }
+        final srcAtk = srcAtkCache[from64];
+        final dstAtk = board.isSquareAttackedExcept(m.to, enemySet, m.from);
+        final dstDef = board.isSquareAttackedExcept(m.to, mySet, m.from);
+        final atkPts = capturePoints[moving] ?? 0;
+        final vicPts = target != empty ? (capturePoints[target] ?? 0) : 0;
+        final winTrade = (target != empty) && (!dstAtk || vicPts >= atkPts);
+        final loseHang = dstAtk && (vicPts < atkPts);
+
+        final postType = isPromo ? rook : movingType;
+        int directChecks = 0;
+        for (int c = 0; c < 4; c++) {
+          if (c == active || !alive[c]) continue;
+          if (_pieceDirectlyAttacksSq(
+              board, m.from, m.to, kingSq[c], postType, active)) {
+            directChecks++;
+          }
+        }
+        if (directChecks > 3) directChecks = 3;
+        final multiCheck = directChecks >= 2;
+
+        int evasionCode = 0;
+        if (myInCheck) {
+          if (movingType == king && !dstAtk) {
+            evasionCode = 2;
+          } else if (target != empty) {
+            evasionCode = 1;
+          }
+        }
+
+        movVal = movCoeff[0] * (srcAtk ? 1.0 : 0.0) +
+            movCoeff[1] * (dstAtk ? 1.0 : 0.0) +
+            movCoeff[2] * (dstDef ? 1.0 : 0.0) +
+            movCoeff[3] * (atkPts / 5.0) +
+            movCoeff[4] * (vicPts / 5.0) +
+            movCoeff[5] * (winTrade ? 1.0 : 0.0) +
+            movCoeff[6] * (loseHang ? 1.0 : 0.0) +
+            movCoeff[7] * (directChecks / 3.0) +
+            movCoeff[8] * (multiCheck ? 1.0 : 0.0) +
+            movCoeff[9] * (evasionCode / 2.0);
+      }
+
       final logit = (pfB[canonFrom] + dotRow(pfW, canonFrom)) +
           (ppB[ptoIdx] + dotRow(ppW, ptoIdx)) +
-          (ptB[tacIdx] + dotRow(ptW, tacIdx));
+          (ptB[tacIdx] + dotRow(ptW, tacIdx)) +
+          movVal;
       priors[i] = logit;
       if (logit > maxPl) maxPl = logit;
     }

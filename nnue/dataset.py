@@ -47,23 +47,58 @@ from torch.utils.data import Dataset, DataLoader
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
 from parse_selfplay import (
-    MAGIC, MAGIC_V3, HEADER_FMT, HEADER_SIZE,
+    MAGIC, MAGIC_V3, MAGIC_V4, HEADER_FMT, HEADER_SIZE,
     RECORD_FMT, RECORD_SIZE,
     POLICY_FMT, POLICY_SIZE, RECORD_SIZE_V3,
-    MAX_FEATURES, DENSE_SIZE, TARGET_SIZE, MAX_POLICY_MOVES,
+    RECORD_FMT_V4_BASE, RECORD_SIZE_V4_BASE, RECORD_SIZE_V4,
+    MAX_FEATURES, DENSE_SIZE, DENSE_SIZE_V3, TARGET_SIZE, MAX_POLICY_MOVES,
 )
+from features import unpack_mov_bits_array
+
+# Structured NumPy dtypes matching parse_selfplay.py binary record layouts
+_DTYPE_CHT2 = np.dtype([
+    ('n_active', '<u2'),
+    ('features', '<u2', (MAX_FEATURES,)),
+    ('dense',    '<f4', (DENSE_SIZE,)),
+    ('target',   'u1',  (TARGET_SIZE,)),
+    ('q_target', '<f4', (TARGET_SIZE,)),
+])
+_DTYPE_CHT3 = np.dtype(_DTYPE_CHT2.descr + [
+    ('n_pol',    '<u2'),
+    ('m_from',   'u1',  (MAX_POLICY_MOVES,)),
+    ('m_pto',    '<u2', (MAX_POLICY_MOVES,)),
+    ('m_tac',    'u1',  (MAX_POLICY_MOVES,)),
+    ('m_prob',   '<u2', (MAX_POLICY_MOVES,)),
+])
+_DTYPE_CHT4 = np.dtype([
+    ('n_active', '<u2'),
+    ('features', '<u2', (MAX_FEATURES,)),
+    ('dense',    '<f4', (DENSE_SIZE_V3,)),
+    ('target',   'u1',  (TARGET_SIZE,)),
+    ('q_target', '<f4', (TARGET_SIZE,)),
+    ('n_pol',    '<u2'),
+    ('m_from',   'u1',  (MAX_POLICY_MOVES,)),
+    ('m_pto',    '<u2', (MAX_POLICY_MOVES,)),
+    ('m_tac',    'u1',  (MAX_POLICY_MOVES,)),
+    ('m_prob',   '<u2', (MAX_POLICY_MOVES,)),
+    ('m_bits',   '<u2', (MAX_POLICY_MOVES,)),
+])
+_FEAT_ARANGE = np.arange(MAX_FEATURES, dtype=np.uint16)[None, :]
+_POL_ARANGE  = np.arange(MAX_POLICY_MOVES, dtype=np.uint16)[None, :]
 
 # ---------------------------------------------------------------------------
 # Dataset
 # ---------------------------------------------------------------------------
 class SelfplayDataset(Dataset):
     """
-    Memory-mapped binary dataset of Chaturaji self-play positions (CHT2 or CHT3).
+    Memory-mapped binary dataset of Chaturaji self-play positions (CHT2, CHT3, or CHT4).
 
     When include_policy=False (default):
-        returns (indices: list[int], dense: np.ndarray[9], target: np.ndarray[4])
-    When include_policy=True (requires CHT3):
+        returns (indices: list[int], dense: np.ndarray[9|20], target: np.ndarray[4])
+    When include_policy=True and format is CHT3:
         returns (indices, dense, target, m_from, m_pto, m_tac, m_prob, m_mask)
+    When include_policy=True and format is CHT4:
+        returns (indices, dense, target, m_from, m_pto, m_tac, m_prob, m_mask, m_feats)
     """
 
     def __init__(
@@ -92,6 +127,9 @@ class SelfplayDataset(Dataset):
                     f"code expects {RECORD_SIZE}"
                 )
             self.has_policy = False
+            self.has_mov_feats = False
+            self._base_fmt = RECORD_FMT
+            self._base_size = RECORD_SIZE
         elif magic == MAGIC_V3:
             if record_size != RECORD_SIZE_V3:
                 raise ValueError(
@@ -99,18 +137,124 @@ class SelfplayDataset(Dataset):
                     f"code expects {RECORD_SIZE_V3}"
                 )
             self.has_policy = True
+            self.has_mov_feats = False
+            self._base_fmt = RECORD_FMT
+            self._base_size = RECORD_SIZE
+        elif magic == MAGIC_V4:
+            if record_size != RECORD_SIZE_V4 or dense_size != DENSE_SIZE_V3:
+                raise ValueError(
+                    f"CHT4 mismatch: file has rec_size={record_size}, dense={dense_size}, "
+                    f"expected rec_size={RECORD_SIZE_V4}, dense={DENSE_SIZE_V3}"
+                )
+            self.has_policy = True
+            self.has_mov_feats = True
+            self._base_fmt = RECORD_FMT_V4_BASE
+            self._base_size = RECORD_SIZE_V4_BASE
         else:
-            raise ValueError(f"Bad magic bytes: {magic!r}, expected {MAGIC!r} or {MAGIC_V3!r}")
+            raise ValueError(
+                f"Bad magic bytes: {magic!r}, expected {MAGIC!r}, {MAGIC_V3!r}, or {MAGIC_V4!r}"
+            )
 
         if self.include_policy and not self.has_policy:
             raise ValueError(f"Dataset {self.path} is {magic!r} and does not contain policy targets")
 
         self.magic        = magic
+        self.dense_size   = dense_size
         self.record_size  = record_size
         self.n_records    = n_records
         self.max_features = max_features
+        self._dtype = (
+            _DTYPE_CHT4 if magic == MAGIC_V4
+            else (_DTYPE_CHT3 if magic == MAGIC_V3 else _DTYPE_CHT2)
+        )
         self._file = open(self.path, 'rb')
         self._mmap = mmap.mmap(self._file.fileno(), 0, access=mmap.ACCESS_READ)
+        self._arr  = np.frombuffer(
+            self._mmap, dtype=self._dtype, count=self.n_records, offset=HEADER_SIZE
+        )
+
+    def iter_batches(
+        self,
+        indices: np.ndarray,
+        batch_size: int,
+        shuffle: bool = False,
+        rng: Optional[np.random.Generator] = None,
+    ):
+        """
+        High-throughput vectorized batch iterator directly over the memory-mapped
+        structured array (eliminates per-sample Python __getitem__/collate overhead).
+        """
+        if shuffle:
+            if rng is None:
+                rng = np.random.default_rng()
+            order = rng.permutation(indices)
+        else:
+            order = indices
+
+        arr = self._arr
+        qw = float(self.q_weight)
+        inv_res = np.float32((1.0 - qw) / 12.0)
+        inv_q   = np.float32(qw / 12.0)
+        inv_u16 = np.float32(1.0 / 65535.0)
+        n = len(order)
+
+        for start in range(0, n, batch_size):
+            batch_idx = order[start: start + batch_size]
+            chunk = arr[batch_idx]
+
+            n_act = chunk['n_active']
+            fmask = _FEAT_ARANGE < n_act[:, None]
+            flat_feat = chunk['features'][fmask].astype(np.int64, copy=False)
+            offsets = np.empty(len(batch_idx), dtype=np.int64)
+            offsets[0] = 0
+            if len(batch_idx) > 1:
+                np.cumsum(n_act[:-1], dtype=np.int64, out=offsets[1:])
+
+            dense = np.array(chunk['dense'], dtype=np.float32, copy=True)
+            target = (
+                chunk['target'].astype(np.float32) * inv_res
+                + chunk['q_target'].astype(np.float32) * inv_q
+            )
+
+            t_feat = torch.from_numpy(flat_feat)
+            t_off  = torch.from_numpy(offsets)
+            t_den  = torch.from_numpy(dense)
+            t_tgt  = torch.from_numpy(target)
+
+            if not self.include_policy:
+                yield t_feat, t_off, t_den, t_tgt
+                continue
+
+            n_pol = chunk['n_pol']
+            pmask = _POL_ARANGE < n_pol[:, None]
+            m_from = chunk['m_from'].astype(np.int64)
+            m_pto  = chunk['m_pto'].astype(np.int64)
+            m_tac  = chunk['m_tac'].astype(np.int64)
+            m_prob = chunk['m_prob'].astype(np.float32) * inv_u16
+            m_prob *= pmask
+            p_sum = m_prob.sum(axis=1, keepdims=True)
+            np.divide(m_prob, np.where(p_sum > 0.0, p_sum, 1.0), out=m_prob)
+
+            if not self.has_mov_feats:
+                yield (
+                    t_feat, t_off, t_den, t_tgt,
+                    torch.from_numpy(m_from),
+                    torch.from_numpy(m_pto),
+                    torch.from_numpy(m_tac),
+                    torch.from_numpy(m_prob),
+                    torch.from_numpy(pmask),
+                )
+            else:
+                m_feats = unpack_mov_bits_array(chunk['m_bits'])
+                yield (
+                    t_feat, t_off, t_den, t_tgt,
+                    torch.from_numpy(m_from),
+                    torch.from_numpy(m_pto),
+                    torch.from_numpy(m_tac),
+                    torch.from_numpy(m_prob),
+                    torch.from_numpy(pmask),
+                    torch.from_numpy(m_feats),
+                )
 
     def __len__(self) -> int:
         return self.n_records
@@ -120,21 +264,22 @@ class SelfplayDataset(Dataset):
             raise IndexError(f"Index {idx} out of range [0, {self.n_records})")
 
         offset = HEADER_SIZE + idx * self.record_size
-        base_bytes = self._mmap[offset: offset + RECORD_SIZE]
-        unpacked = struct.unpack(RECORD_FMT, base_bytes)
+        base_bytes = self._mmap[offset: offset + self._base_size]
+        unpacked = struct.unpack(self._base_fmt, base_bytes)
 
+        d_size = self.dense_size
         n_active = unpacked[0]
         features = list(unpacked[1: 1 + MAX_FEATURES])[:n_active]
-        dense    = np.array(unpacked[1 + MAX_FEATURES: 1 + MAX_FEATURES + DENSE_SIZE],
+        dense    = np.array(unpacked[1 + MAX_FEATURES: 1 + MAX_FEATURES + d_size],
                             dtype=np.float32)
 
         # Result target (canonical rank points [6/4/2/0])
-        raw_res = np.array(unpacked[1 + MAX_FEATURES + DENSE_SIZE: 1 + MAX_FEATURES + DENSE_SIZE + TARGET_SIZE],
+        raw_res = np.array(unpacked[1 + MAX_FEATURES + d_size: 1 + MAX_FEATURES + d_size + TARGET_SIZE],
                            dtype=np.float32)
         res_target = raw_res / 12.0
 
         # Q target (MCTS evaluations)
-        raw_q = np.array(unpacked[1 + MAX_FEATURES + DENSE_SIZE + TARGET_SIZE:],
+        raw_q = np.array(unpacked[1 + MAX_FEATURES + d_size + TARGET_SIZE:],
                          dtype=np.float32)
         q_target = raw_q / 12.0
 
@@ -144,7 +289,7 @@ class SelfplayDataset(Dataset):
         if not self.include_policy:
             return features, dense, target
 
-        pol_off = offset + RECORD_SIZE
+        pol_off = offset + self._base_size
         n_pol = struct.unpack_from('<H', self._mmap, pol_off)[0]
         p_off = pol_off + 2
         m_from = np.frombuffer(self._mmap, dtype='<u1', count=MAX_POLICY_MOVES, offset=p_off).astype(np.int64)
@@ -154,6 +299,7 @@ class SelfplayDataset(Dataset):
         m_tac  = np.frombuffer(self._mmap, dtype='<u1', count=MAX_POLICY_MOVES, offset=p_off).astype(np.int64)
         p_off += MAX_POLICY_MOVES
         m_prob = np.frombuffer(self._mmap, dtype='<u2', count=MAX_POLICY_MOVES, offset=p_off).astype(np.float32) / 65535.0
+        p_off += MAX_POLICY_MOVES * 2
         p_sum = float(m_prob[:n_pol].sum()) if n_pol > 0 else 0.0
         if p_sum > 0.0:
             m_prob[:n_pol] /= p_sum
@@ -161,7 +307,12 @@ class SelfplayDataset(Dataset):
         if n_pol > 0:
             m_mask[:n_pol] = True
 
-        return features, dense, target, m_from, m_pto, m_tac, m_prob, m_mask
+        if not self.has_mov_feats:
+            return features, dense, target, m_from, m_pto, m_tac, m_prob, m_mask
+
+        m_bits = np.frombuffer(self._mmap, dtype='<u2', count=MAX_POLICY_MOVES, offset=p_off)
+        m_feats = unpack_mov_bits_array(m_bits)
+        return features, dense, target, m_from, m_pto, m_tac, m_prob, m_mask, m_feats
 
     def __del__(self) -> None:
         try:
@@ -241,6 +392,45 @@ class SelfplayDataset(Dataset):
             torch.tensor(np.stack(tac_rows), dtype=torch.long),
             torch.tensor(np.stack(prob_rows), dtype=torch.float32),
             torch.tensor(np.stack(mask_rows), dtype=torch.bool),
+        )
+
+    @staticmethod
+    def collate_policy_v3(batch):
+        """Collate CHT4 (..., m_mask, m_feats[64, 10]) tuples."""
+        all_indices: list[int] = []
+        offsets:     list[int] = []
+        dense_rows:  list[np.ndarray] = []
+        target_rows: list[np.ndarray] = []
+        from_rows:   list[np.ndarray] = []
+        pto_rows:    list[np.ndarray] = []
+        tac_rows:    list[np.ndarray] = []
+        prob_rows:   list[np.ndarray] = []
+        mask_rows:   list[np.ndarray] = []
+        feat_rows:   list[np.ndarray] = []
+
+        for indices, dense, target, mf, mp, mt, mpr, mm, mfe in batch:
+            offsets.append(len(all_indices))
+            all_indices.extend(indices)
+            dense_rows.append(dense)
+            target_rows.append(target)
+            from_rows.append(mf)
+            pto_rows.append(mp)
+            tac_rows.append(mt)
+            prob_rows.append(mpr)
+            mask_rows.append(mm)
+            feat_rows.append(mfe)
+
+        return (
+            torch.tensor(all_indices, dtype=torch.long),
+            torch.tensor(offsets, dtype=torch.long),
+            torch.tensor(np.stack(dense_rows), dtype=torch.float32),
+            torch.tensor(np.stack(target_rows), dtype=torch.float32),
+            torch.tensor(np.stack(from_rows), dtype=torch.long),
+            torch.tensor(np.stack(pto_rows), dtype=torch.long),
+            torch.tensor(np.stack(tac_rows), dtype=torch.long),
+            torch.tensor(np.stack(prob_rows), dtype=torch.float32),
+            torch.tensor(np.stack(mask_rows), dtype=torch.bool),
+            torch.tensor(np.stack(feat_rows), dtype=torch.float32),
         )
 
     # ------------------------------------------------------------------

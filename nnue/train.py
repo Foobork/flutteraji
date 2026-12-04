@@ -39,10 +39,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.utils.data import DataLoader, random_split
 
 from dataset import SelfplayDataset
 from model import ChaturajiNNUE
@@ -105,40 +105,37 @@ def train(
     torch.set_num_threads(threads)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Probe dataset header to see if policy targets are available
+    # Probe dataset header to see dense size and whether policy / move features are available
     probe_ds = SelfplayDataset(data_path, q_weight=q_weight, include_policy=False)
-    use_policy = probe_ds.has_policy and policy_weight > 0.0
+    dense_size    = probe_ds.dense_size
+    use_policy    = probe_ds.has_policy and policy_weight > 0.0
+    use_mov_feats = use_policy and probe_ds.has_mov_feats
     del probe_ds
 
     # --- Dataset split ---
     full_ds = SelfplayDataset(data_path, q_weight=q_weight, include_policy=use_policy)
-    n_val   = max(1, int(len(full_ds) * val_split))
-    n_train = len(full_ds) - n_val
-    train_ds, val_ds = random_split(
-        full_ds, [n_train, n_val],
-        generator=torch.Generator().manual_seed(seed),
-    )
+    n_total = len(full_ds)
+    n_val   = max(1, int(n_total * val_split))
+    n_train = n_total - n_val
+    rng = np.random.default_rng(seed)
+    all_idx = rng.permutation(n_total)
+    train_idx = all_idx[:n_train]
+    val_idx   = all_idx[n_train:]
 
-    collate_fn = SelfplayDataset.collate_policy if use_policy else SelfplayDataset.collate
-    train_loader = DataLoader(
-        train_ds, batch_size=batch_size, shuffle=True,
-        collate_fn=collate_fn,
-        num_workers=0,
-    )
-    val_loader = DataLoader(
-        val_ds, batch_size=batch_size, shuffle=False,
-        collate_fn=collate_fn,
-        num_workers=0,
-    )
-
-    print(f"Dataset : {len(full_ds):,} positions  "
-          f"(train {n_train:,} / val {n_val:,})  format={full_ds.magic.decode()}")
+    print(f"Dataset : {n_total:,} positions  "
+          f"(train {n_train:,} / val {n_val:,})  format={full_ds.magic.decode()}  dense={dense_size}")
     print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   "
-          f"Hidden: {hidden_size}   PolicyW: {policy_weight if use_policy else 0.0}   Threads: {threads}")
+          f"Hidden: {hidden_size}   PolicyW: {policy_weight if use_policy else 0.0}   "
+          f"MovFeats: {use_mov_feats}   Threads: {threads}")
     print(f"Output  : {out_path}\n")
 
     # --- Model ---
-    model = ChaturajiNNUE(hidden_size=hidden_size, with_policy=use_policy)
+    model = ChaturajiNNUE(
+        hidden_size=hidden_size,
+        dense_size=dense_size,
+        with_policy=use_policy,
+        with_mov_feats=use_mov_feats,
+    )
 
     sparse_params = [model.accumulator.weight]
     dense_params  = [p for name, p in model.named_parameters()
@@ -151,7 +148,7 @@ def train(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer_dense, T_max=epochs, eta_min=1e-5)
 
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Model params: {n_params:,}  (with_policy={use_policy})\n")
+    print(f"Model params: {n_params:,}  (dense={dense_size}, policy={use_policy}, mov_feats={use_mov_feats})\n")
 
     # --- Training loop ---
     best_val_loss = float('inf')
@@ -177,10 +174,20 @@ def train(
         tr_val_sum = 0.0
         tr_pol_sum = 0.0
         train_batches = 0
-        for batch in train_loader:
+        for batch in full_ds.iter_batches(train_idx, batch_size=batch_size, shuffle=True, rng=rng):
             optimizer.zero_grad()
             optimizer_dense.zero_grad()
-            if use_policy:
+            if use_mov_feats:
+                feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = batch
+                v_logits, p_logits = model.forward_value_and_policy(
+                    feat, off, den, mf, mp, mt, mm, move_feats=mfe
+                )
+                v_loss = value_loss(v_logits, tgt)
+                p_loss, _, _ = policy_loss(p_logits, mpr, mm)
+                loss = v_loss + policy_weight * p_loss
+                tr_val_sum += v_loss.item()
+                tr_pol_sum += p_loss.item()
+            elif use_policy:
                 feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
                 v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
                 v_loss = value_loss(v_logits, tgt)
@@ -207,8 +214,20 @@ def train(
         va_top1_n  = 0
         val_batches = 0
         with torch.no_grad():
-            for batch in val_loader:
-                if use_policy:
+            for batch in full_ds.iter_batches(val_idx, batch_size=batch_size, shuffle=False):
+                if use_mov_feats:
+                    feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = batch
+                    v_logits, p_logits = model.forward_value_and_policy(
+                        feat, off, den, mf, mp, mt, mm, move_feats=mfe
+                    )
+                    v_loss = value_loss(v_logits, tgt)
+                    p_loss, ok, nv = policy_loss(p_logits, mpr, mm)
+                    loss = v_loss + policy_weight * p_loss
+                    va_val_sum += v_loss.item()
+                    va_pol_sum += p_loss.item()
+                    va_top1_ok += ok
+                    va_top1_n  += nv
+                elif use_policy:
                     feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
                     v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
                     v_loss = value_loss(v_logits, tgt)

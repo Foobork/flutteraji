@@ -174,6 +174,7 @@ public:
     int getKingSquare(uint8_t color) const;
     bool isKingInCheck(uint8_t color) const;
     bool isSquareAttacked(int square, uint32_t byColors) const;
+    bool isSquareAttackedExcept(int square, uint32_t byColors, int ignoreSq) const;
     void getSquareAttackers(int square, uint32_t byColors, uint64_t out[4]) const;
 
     // --- Material & Scoring ---

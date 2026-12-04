@@ -45,17 +45,22 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import numpy as np
 from chaturaji_board import ChaturajiBoard, ROTATION_MAP
-from features import encode, encode_move
+from features import (
+    encode, encode_move,
+    encode_v3, make_tactics_context, encode_move_tactics,
+    DENSE_SIZE_V3,
+)
 
 # ---------------------------------------------------------------------------
 # Binary format constants
 # ---------------------------------------------------------------------------
 MAGIC            = b'CHT2'
 MAGIC_V3         = b'CHT3'
+MAGIC_V4         = b'CHT4'
 MAX_FEATURES     = 40          # exact maximum is lower, but 40 is safe padding
 DENSE_SIZE       = 9
 TARGET_SIZE      = 4
-MAX_POLICY_MOVES = 64          # legal non-resign moves stored per CHT3 record
+MAX_POLICY_MOVES = 64          # legal non-resign moves stored per CHT3/CHT4 record
 
 # Struct formats (little-endian)
 # Header: magic(4s) n_records(I) max_features(H) dense_size(B) target_size(B) record_size(I)
@@ -74,6 +79,14 @@ POLICY_SIZE    = struct.calcsize(POLICY_FMT)  # 2 + 64 + 128 + 64 + 128 = 386 by
 RECORD_FMT_V3  = RECORD_FMT + POLICY_FMT[1:]
 RECORD_SIZE_V3 = struct.calcsize(RECORD_FMT_V3)  # 138 + 386 = 524 bytes
 
+# CHT4 Record (NNUE v3): 20 dense floats + 64x packed uint16 tactical move features
+RECORD_FMT_V4_BASE = f'<H{MAX_FEATURES}H{DENSE_SIZE_V3}f{TARGET_SIZE}B4f'
+RECORD_SIZE_V4_BASE = struct.calcsize(RECORD_FMT_V4_BASE)  # 2 + 80 + 80 + 4 + 16 = 182 bytes
+POLICY_FMT_V4      = POLICY_FMT + f'{MAX_POLICY_MOVES}H'
+POLICY_SIZE_V4     = struct.calcsize(POLICY_FMT_V4)        # 386 + 128 = 514 bytes
+RECORD_FMT_V4      = RECORD_FMT_V4_BASE + POLICY_FMT_V4[1:]
+RECORD_SIZE_V4     = struct.calcsize(RECORD_FMT_V4)        # 182 + 514 = 696 bytes
+
 
 # ---------------------------------------------------------------------------
 # Parser
@@ -83,6 +96,7 @@ def parse_selfplay(
     output_path: Path,
     skip_opening: int = 0,
     verbose: bool = True,
+    rich_features: bool = False,
 ) -> int:
     """
     Parse selfplay.txt and write binary dataset.
@@ -93,13 +107,20 @@ def parse_selfplay(
         skip_opening:  Skip the first N positions of each game (opening noise).
                        Set to 0 to keep all positions.
         verbose:       Print progress.
+        rich_features: Emit CHT4 (NNUE v3: 20 dense features + 10 tactical
+                       per-move features packed into uint16).
 
     Returns:
         Number of records written.
     """
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    records_v2: list[bytes] = []
+    base_fmt  = RECORD_FMT_V4_BASE if rich_features else RECORD_FMT
+    pol_fmt   = POLICY_FMT_V4 if rich_features else POLICY_FMT
+    pol_size  = POLICY_SIZE_V4 if rich_features else POLICY_SIZE
+    out_dense = DENSE_SIZE_V3 if rich_features else DENSE_SIZE
+
+    records_base: list[bytes] = []
     records_pol: list[bytes] = []
     has_any_policy = False
     skipped = 0
@@ -143,9 +164,14 @@ def parse_selfplay(
                 continue
 
             # Encode position
+            ctx = None
             try:
                 board = ChaturajiBoard.from_fen(fen_full)
-                indices, dense = encode(board)
+                if rich_features:
+                    ctx = make_tactics_context(board)
+                    indices, dense = encode_v3(board, ctx)
+                else:
+                    indices, dense = encode(board)
             except Exception as e:
                 print(f"  Error at line {lineno}: {e}", file=sys.stderr)
                 errors += 1
@@ -187,14 +213,14 @@ def parse_selfplay(
             else:
                 canon_q = [float(x) for x in canon_target]
 
-            # Pack base CHT2 record
+            # Pack base record
             n_active = len(indices)
             padded   = indices + [0] * (MAX_FEATURES - n_active)
-            rec_v2   = struct.pack(RECORD_FMT, n_active, *padded, *dense.tolist(), *canon_target, *canon_q)
-            records_v2.append(rec_v2)
+            rec_base = struct.pack(base_fmt, n_active, *padded, *dense.tolist(), *canon_target, *canon_q)
+            records_base.append(rec_base)
 
             # Parse optional 4th column: MCTS legal move visit counts
-            pol_entries: list[tuple[int, int, int, int]] = []
+            pol_entries = []
             if pol_str:
                 for tok in pol_str.split():
                     if ':' not in tok:
@@ -203,9 +229,13 @@ def parse_selfplay(
                     if m_str == 'resign':
                         continue
                     try:
-                        c_from, pto_idx, tac_idx = encode_move(board, m_str)
-                        visits = int(v_str)
-                        pol_entries.append((c_from, pto_idx, tac_idx, max(0, visits)))
+                        visits = max(0, int(v_str))
+                        if rich_features:
+                            c_from, pto_idx, tac_idx, mov_bits = encode_move_tactics(board, m_str, ctx)
+                            pol_entries.append((c_from, pto_idx, tac_idx, visits, mov_bits))
+                        else:
+                            c_from, pto_idx, tac_idx = encode_move(board, m_str)
+                            pol_entries.append((c_from, pto_idx, tac_idx, visits, 0))
                     except Exception:
                         continue
 
@@ -221,24 +251,39 @@ def parse_selfplay(
                 p_pto  = [0] * MAX_POLICY_MOVES
                 p_tac  = [0] * MAX_POLICY_MOVES
                 p_prob = [0] * MAX_POLICY_MOVES
-                for k, (cf, pto, tac, v) in enumerate(pol_entries):
+                p_bits = [0] * MAX_POLICY_MOVES
+                for k, (cf, pto, tac, v, mbits) in enumerate(pol_entries):
                     p_from[k] = cf
                     p_pto[k]  = pto
                     p_tac[k]  = tac
+                    p_bits[k] = mbits
                     if total_v > 0:
                         p_prob[k] = min(65535, int(round((v / total_v) * 65535.0)))
                     else:
                         p_prob[k] = min(65535, int(round(65535.0 / n_pol)))
-                records_pol.append(struct.pack(POLICY_FMT, n_pol, *p_from, *p_pto, *p_tac, *p_prob))
+                if rich_features:
+                    records_pol.append(struct.pack(pol_fmt, n_pol, *p_from, *p_pto, *p_tac, *p_prob, *p_bits))
+                else:
+                    records_pol.append(struct.pack(pol_fmt, n_pol, *p_from, *p_pto, *p_tac, *p_prob))
             else:
-                records_pol.append(b'\x00' * POLICY_SIZE)
+                records_pol.append(b'\x00' * pol_size)
 
     if errors:
         print(f"  {errors} lines had errors and were skipped.", file=sys.stderr)
 
-    n_records = len(records_v2)
-    out_magic = MAGIC_V3 if has_any_policy else MAGIC
-    out_rec_size = RECORD_SIZE_V3 if has_any_policy else RECORD_SIZE
+    n_records = len(records_base)
+    if rich_features:
+        out_magic = MAGIC_V4
+        out_rec_size = RECORD_SIZE_V4
+        write_pol = True
+    elif has_any_policy:
+        out_magic = MAGIC_V3
+        out_rec_size = RECORD_SIZE_V3
+        write_pol = True
+    else:
+        out_magic = MAGIC
+        out_rec_size = RECORD_SIZE
+        write_pol = False
 
     # Write binary file
     with open(output_path, 'wb') as f:
@@ -248,44 +293,50 @@ def parse_selfplay(
             out_magic,
             n_records,
             MAX_FEATURES,
-            DENSE_SIZE,
+            out_dense,
             TARGET_SIZE,
             out_rec_size,
         )
         f.write(header)
-        if has_any_policy:
-            for r2, rp in zip(records_v2, records_pol):
-                f.write(r2)
+        if write_pol:
+            for rbase, rp in zip(records_base, records_pol):
+                f.write(rbase)
                 f.write(rp)
         else:
-            for r2 in records_v2:
-                f.write(r2)
+            for rbase in records_base:
+                f.write(rbase)
 
     size_kb = output_path.stat().st_size / 1024
     if verbose:
-        print(f"\nWrote {n_records:,} records to {output_path} (format={out_magic.decode()})")
+        print(f"\nWrote {n_records:,} records to {output_path} (format={out_magic.decode()}, dense={out_dense})")
         print(f"Skipped {skipped:,} opening positions (skip_opening={skip_opening})")
         print(f"File size: {size_kb:.1f} KB  ({out_rec_size} bytes/record)")
         if n_records > 0:
             print(f"\nSample record 0:")
-            _print_sample(records_v2[0])
+            _print_sample(records_base[0], rich_features=rich_features)
 
     return n_records
 
 
-def _print_sample(record_bytes: bytes) -> None:
+def _print_sample(record_bytes: bytes, rich_features: bool = False) -> None:
     """Pretty-print a single packed record for verification."""
-    unpacked = struct.unpack(RECORD_FMT, record_bytes)
+    fmt = RECORD_FMT_V4_BASE if rich_features else RECORD_FMT
+    d_size = DENSE_SIZE_V3 if rich_features else DENSE_SIZE
+    unpacked = struct.unpack(fmt, record_bytes)
     n_active = unpacked[0]
     features = list(unpacked[1:1 + MAX_FEATURES])[:n_active]
-    dense    = list(unpacked[1 + MAX_FEATURES: 1 + MAX_FEATURES + DENSE_SIZE])
-    target   = list(unpacked[1 + MAX_FEATURES + DENSE_SIZE: 1 + MAX_FEATURES + DENSE_SIZE + TARGET_SIZE])
-    q_target = list(unpacked[1 + MAX_FEATURES + DENSE_SIZE + TARGET_SIZE:])
+    dense    = list(unpacked[1 + MAX_FEATURES: 1 + MAX_FEATURES + d_size])
+    target   = list(unpacked[1 + MAX_FEATURES + d_size: 1 + MAX_FEATURES + d_size + TARGET_SIZE])
+    q_target = list(unpacked[1 + MAX_FEATURES + d_size + TARGET_SIZE:])
     
     print(f"  n_active : {n_active}")
     print(f"  features : {features[:8]}{'...' if n_active > 8 else ''}")
     print(f"  dense    : pts={[f'{d:.3f}' for d in dense[:4]]}  "
           f"alive={[int(a) for a in dense[4:8]]}  ply={dense[8]:.3f}")
+    if rich_features:
+        print(f"  dense_v3 : mat={[f'{d:.2f}' for d in dense[9:13]]}  "
+              f"lead={[f'{d:+.2f}' for d in dense[13:17]]}  totMat={dense[17]:.2f}  "
+              f"deadK={dense[18]:.2f}  inChk={int(dense[19])}")
     print(f"  target   : {target}  (canonical result [self/left/across/right], sum={sum(target)})")
     print(f"  q_target : {[f'{q:.2f}' for q in q_target]} (MCTS Q-values)")
 
@@ -318,13 +369,26 @@ def main() -> None:
         metavar='N',
         help='Skip first N positions of each game (default: 0)',
     )
+    parser.add_argument(
+        '--v3', '--rich-features',
+        dest='rich_features',
+        action='store_true',
+        help='Write CHT4 format (20 dense features + 10 tactical per-move features)',
+    )
     args = parser.parse_args()
 
     print(f"Input : {args.input}")
     print(f"Output: {args.output}")
     print(f"Skip opening plies: {args.skip_opening}")
+    if args.rich_features:
+        print("Format: CHT4 (NNUE v3 rich dense + tactical move features)")
 
-    n = parse_selfplay(args.input, args.output, skip_opening=args.skip_opening)
+    n = parse_selfplay(
+        args.input,
+        args.output,
+        skip_opening=args.skip_opening,
+        rich_features=args.rich_features,
+    )
     print(f"\nDone. {n:,} training positions ready.")
 
 
