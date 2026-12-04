@@ -613,7 +613,7 @@
     <div class="tabs">
       <button class="pill active" id="tabGames" onclick="setView('games')">Game Replay</button>
       <button class="pill" id="tabStandings" onclick="setView('standings')">Standings &amp; H2H</button>
-      <button class="pill" id="tabIndex" onclick="setView('index')">All 48 Games</button>
+      <button class="pill" id="tabIndex" onclick="setView('index')">All Games</button>
       <button class="pill" id="tabEngines" onclick="setView('engines')">Engines &amp; Memo</button>
     </div>
   </div>
@@ -1325,6 +1325,7 @@
           </tr>`).join("")}
       </tbody>`;
 
+    $("tabIndex").textContent = `All ${d.games.length} Games`;
     $("indexCount").textContent = `${d.games.length} games`;
     $("indexTable").innerHTML = `
       <thead><tr>
