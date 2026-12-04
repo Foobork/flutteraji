@@ -1,10 +1,47 @@
 {
   "tournaments": [
     {
+      "id": "2026-12-04_4way_150ms_gen11_tuned",
+      "title": "4-Way Chaturaji Engine Championship (Gen 11 + Tuned MCTS)",
+      "date": "2026-12-04",
+      "subtitle": "96 games \u00b7 150 ms/move \u00b7 Flutteraji (0.748) vs chaturaji-engine (0.786) vs Chaturaj",
+      "json": "2026-12-04_4way_150ms_gen11_tuned/tournament.json",
+      "pgn4": "2026-12-04_4way_150ms_gen11_tuned/tournament.pgn4",
+      "graph": "2026-12-04_4way_150ms_gen11_tuned/tournament_graph.txt",
+      "readme": "2026-12-04_4way_150ms_gen11_tuned/README.md",
+      "notes": "96 balanced clean-opening games (seed=2026, 150 ms/move single-threaded on identical GitHub Actions ubuntu-latest runners). Winner: chaturaji-engine (0.786 \u00b1 0.053 FFA).",
+      "engines": {
+        "Flutteraji": {
+          "repo": "https://github.com/Foobork/flutteraji",
+          "repoLabel": "Foobork/flutteraji",
+          "lang": "C++ (AVX2) / Flutter",
+          "summary": "FPU-PUCT MCTS (C=5.0, FPU=2.2) with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 11 Dual-Head NNUE v2 (1408->256->64 value + factorized PolicyNet, 47.8% top-1 policy accuracy)."
+        },
+        "chaturaji-engine": {
+          "repo": "https://github.com/manfredmirsch/chaturaji-engine",
+          "repoLabel": "manfredmirsch/chaturaji-engine",
+          "lang": "Rust (release + LTO)",
+          "summary": "FPU-PUCT MCTS with subtree reuse, an embedded learned PolicyNet, and a 7.2M-step self-play NNUE (nnue-state release weights, commit ee10a25)."
+        },
+        "Chaturaj-Greedy": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python",
+          "summary": "Paranoid alpha-beta search with a hand-crafted material and threat evaluation heuristic from the Chaturaj project (commit 2a2194a)."
+        },
+        "Chaturaj-MLP": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python / PyTorch",
+          "summary": "AlphaZero-style PUCT MCTS paired with Chaturaj's 3M-parameter PyTorch MLP (BEST_taran0915_model.pt), running single-threaded on CPU (commit 2a2194a)."
+        }
+      }
+    },
+    {
       "id": "2026-12-02_4way_150ms_gen11",
       "title": "4-Way Chaturaji Engine Championship (Gen 11)",
       "date": "2026-12-02",
-      "subtitle": "48 games · 150 ms/move · Flutteraji Gen 11 (PolicyNet bootstrap) vs chaturaji-engine vs Chaturaj",
+      "subtitle": "48 games \u00b7 150 ms/move \u00b7 Flutteraji Gen 11 (PolicyNet bootstrap) vs chaturaji-engine vs Chaturaj",
       "json": "2026-12-02_4way_150ms_gen11/tournament.json",
       "pgn4": "2026-12-02_4way_150ms_gen11/tournament.pgn4",
       "graph": "2026-12-02_4way_150ms_gen11/tournament_graph.txt",
@@ -41,7 +78,7 @@
       "id": "2026-12-02_4way_150ms",
       "title": "4-Way Chaturaji Engine Championship (Gen 10)",
       "date": "2026-12-02",
-      "subtitle": "48 games · 150 ms/move · Flutteraji Gen 10 (Policy+Value) vs chaturaji-engine vs Chaturaj",
+      "subtitle": "48 games \u00b7 150 ms/move \u00b7 Flutteraji Gen 10 (Policy+Value) vs chaturaji-engine vs Chaturaj",
       "json": "2026-12-02_4way_150ms/tournament.json",
       "pgn4": "2026-12-02_4way_150ms/tournament.pgn4",
       "graph": "2026-12-02_4way_150ms/tournament_graph.txt",
