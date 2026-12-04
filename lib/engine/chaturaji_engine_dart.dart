@@ -295,13 +295,13 @@ class ChaturajiEngineDart implements ChaturajiEngine {
     final sqrtSumN = sqrt(max(1.0, sumN));
     final parentQ =
         parent.visitCount > 0 ? parent.qSum[turn] / parent.visitCount : 3.0;
-    final fpuQ = max(0.0, parentQ - 1.2);
+    final fpuQ = max(0.0, parentQ - 2.2);
 
     for (final child in parent.children) {
       final double q =
           child.visitCount > 0 ? child.qSum[turn] / child.visitCount : fpuQ;
       final double u =
-          8.0 * child.prior * (sqrtSumN / (1.0 + child.visitCount));
+          5.0 * child.prior * (sqrtSumN / (1.0 + child.visitCount));
       final double puct = q + u;
       if (puct > bestPuct) {
         bestPuct = puct;

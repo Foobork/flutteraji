@@ -164,16 +164,25 @@ inline bool canClaimWin(const Board& board) {
 // ============================================================
 // MCTS
 // ============================================================
+struct MCTSConfig {
+    double uctC         = 5.0;  // exploration constant on 0..6 rank-point scale (tuned for PolicyNet)
+    double fpuReduction = 2.2;  // First Play Urgency penalty (tuned for PolicyNet)
+    double cBase        = 0.0;  // AlphaZero dynamic c_puct base (0 = static uctC)
+};
+
 class MCTS {
 public:
-    static constexpr double UCT_C         = 8.0;  // exploration constant on 0..6 rank-point scale
-    static constexpr double FPU_REDUCTION = 1.2;  // First Play Urgency penalty (20% of 0..6 scale)
+    static constexpr double UCT_C         = 5.0;  // exploration constant on 0..6 rank-point scale
+    static constexpr double FPU_REDUCTION = 2.2;  // First Play Urgency penalty
+    static constexpr double C_BASE        = 0.0;  // dynamic c_puct base (0 = disabled)
     static constexpr int    MAX_DESCENT   = 200;
 
-    explicit MCTS(unsigned seed = 42, NNUEModel* model = nullptr)
-        : rng_(seed), nnueModel_(model) {}
+    explicit MCTS(unsigned seed = 42, NNUEModel* model = nullptr, MCTSConfig cfg = {})
+        : rng_(seed), nnueModel_(model), cfg_(cfg) {}
 
     void setNNUE(NNUEModel* model) { nnueModel_ = model; }
+    void setConfig(MCTSConfig cfg) { cfg_ = cfg; }
+    const MCTSConfig& config() const { return cfg_; }
 
     // Advance root to the child matching `move`, preserving its explored subtree.
     // Returns a fresh root if `move` was not in the tree or wasn't expanded.
@@ -224,6 +233,7 @@ public:
 private:
     std::mt19937 rng_;
     NNUEModel*   nnueModel_;
+    MCTSConfig   cfg_;
 
     void simulate(Node& root, Board& board) {
         // ---- 1. Selection: walk down expanded nodes using PUCT + FPU ----
@@ -356,13 +366,17 @@ private:
         }
         double sqrtSumN = std::sqrt(std::max(1.0, sumN));
         double parentQ = (node->visitCount > 0) ? (node->qSum[turn] / node->visitCount) : 3.0;
-        double fpuQ = std::max(0.0, parentQ - FPU_REDUCTION);
+        double fpuQ = std::max(0.0, parentQ - cfg_.fpuReduction);
+        double cPuct = cfg_.uctC;
+        if (cfg_.cBase > 0.0) {
+            cPuct += 6.0 * std::log((1.0 + sumN + cfg_.cBase) / cfg_.cBase);
+        }
 
         for (const auto& child : node->children) {
             double exploit = (child->visitCount > 0)
                 ? (child->qSum[turn] / child->visitCount)
                 : fpuQ;
-            double explore = UCT_C * child->prior * (sqrtSumN / (1.0 + child->visitCount));
+            double explore = cPuct * child->prior * (sqrtSumN / (1.0 + child->visitCount));
             double val = exploit + explore;
             if (val > bestVal) {
                 bestVal = val;

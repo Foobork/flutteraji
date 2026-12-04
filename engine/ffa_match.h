@@ -26,6 +26,8 @@ struct FFAMatchConfig {
     int seed       = 2026;
     bool symmetric = false; // if true, also play 1x baseline vs 3x candidate
     bool verbose   = false;
+    MCTSConfig candMcts{};
+    MCTSConfig baseMcts{};
 };
 
 struct FFAGameResult {
@@ -88,7 +90,9 @@ static FFAGameResult playSingleFFAGame(
     int iters,
     unsigned seed,
     NNUEModel* candModel,
-    NNUEModel* baseModel)
+    NNUEModel* baseModel,
+    const MCTSConfig& candMcts,
+    const MCTSConfig& baseMcts)
 {
     Board board;
     board.reset();
@@ -97,11 +101,12 @@ static FFAGameResult playSingleFFAGame(
     }
 
     std::mt19937 rng(seed);
+    auto seatIsCand = [&](int seat) { return (seat == soloSeat) ? candidateSolo : !candidateSolo; };
     std::array<MCTS, 4> mcts = {
-        MCTS(rng(), (soloSeat == 0 ? (candidateSolo ? candModel : baseModel) : (candidateSolo ? baseModel : candModel))),
-        MCTS(rng(), (soloSeat == 1 ? (candidateSolo ? candModel : baseModel) : (candidateSolo ? baseModel : candModel))),
-        MCTS(rng(), (soloSeat == 2 ? (candidateSolo ? candModel : baseModel) : (candidateSolo ? baseModel : candModel))),
-        MCTS(rng(), (soloSeat == 3 ? (candidateSolo ? candModel : baseModel) : (candidateSolo ? baseModel : candModel))),
+        MCTS(rng(), seatIsCand(0) ? candModel : baseModel, seatIsCand(0) ? candMcts : baseMcts),
+        MCTS(rng(), seatIsCand(1) ? candModel : baseModel, seatIsCand(1) ? candMcts : baseMcts),
+        MCTS(rng(), seatIsCand(2) ? candModel : baseModel, seatIsCand(2) ? candMcts : baseMcts),
+        MCTS(rng(), seatIsCand(3) ? candModel : baseModel, seatIsCand(3) ? candMcts : baseMcts),
     };
     std::array<std::unique_ptr<Node>, 4> roots;
     for (int c = 0; c < 4; c++) roots[c] = std::make_unique<Node>();
@@ -202,14 +207,16 @@ static int runFFAMatch(const FFAMatchConfig& cfg) {
     printf("  1v3 FFA Match (%d games, %d iters/move, %d threads)\n",
            totalGames, cfg.iters, numThreads);
     printf("============================================================\n");
-    printf("Candidate : %s (hidden=%d%s)\n",
+    printf("Candidate : %s (hidden=%d%s | C=%.2f FPU=%.2f cBase=%.0f)\n",
            useCand ? cfg.candidate.c_str() : "Hand-crafted",
            useCand ? candModel.hidden_size : 0,
-           (useCand && candModel.has_policy) ? ", policy" : "");
-    printf("Baseline  : %s (hidden=%d%s)\n",
+           (useCand && candModel.has_policy) ? ", policy" : "",
+           cfg.candMcts.uctC, cfg.candMcts.fpuReduction, cfg.candMcts.cBase);
+    printf("Baseline  : %s (hidden=%d%s | C=%.2f FPU=%.2f cBase=%.0f)\n",
            useBase ? cfg.baseline.c_str() : "Hand-crafted",
            useBase ? baseModel.hidden_size : 0,
-           (useBase && baseModel.has_policy) ? ", policy" : "");
+           (useBase && baseModel.has_policy) ? ", policy" : "",
+           cfg.baseMcts.uctC, cfg.baseMcts.fpuReduction, cfg.baseMcts.cBase);
     printf("Format    : %s (%d paired %d-ply openings x 4 seat rotations)\n\n",
            cfg.symmetric ? "Symmetric (1v3 + 3v1)" : "1x Candidate vs 3x Baseline",
            cfg.openings, cfg.openPlies);
@@ -235,7 +242,9 @@ static int runFFAMatch(const FFAMatchConfig& cfg) {
                 cfg.iters,
                 gSeed,
                 useCand ? &candModel : nullptr,
-                useBase ? &baseModel : nullptr);
+                useBase ? &baseModel : nullptr,
+                cfg.candMcts,
+                cfg.baseMcts);
 
             int done = doneCount.fetch_add(1) + 1;
             if (cfg.verbose || done % 20 == 0 || done == totalGames) {
@@ -327,6 +336,12 @@ static int ffaMatchMain(int argc, char* argv[]) {
         else if (arg == "--threads" && i + 1 < argc) cfg.threads = std::stoi(argv[++i]);
         else if (arg == "--seed" && i + 1 < argc) cfg.seed = std::stoi(argv[++i]);
         else if (arg == "--open-plies" && i + 1 < argc) cfg.openPlies = std::stoi(argv[++i]);
+        else if (arg == "--cand-c" && i + 1 < argc) cfg.candMcts.uctC = std::stod(argv[++i]);
+        else if (arg == "--cand-fpu" && i + 1 < argc) cfg.candMcts.fpuReduction = std::stod(argv[++i]);
+        else if (arg == "--cand-cbase" && i + 1 < argc) cfg.candMcts.cBase = std::stod(argv[++i]);
+        else if (arg == "--base-c" && i + 1 < argc) cfg.baseMcts.uctC = std::stod(argv[++i]);
+        else if (arg == "--base-fpu" && i + 1 < argc) cfg.baseMcts.fpuReduction = std::stod(argv[++i]);
+        else if (arg == "--base-cbase" && i + 1 < argc) cfg.baseMcts.cBase = std::stod(argv[++i]);
         else if (arg == "--symmetric") cfg.symmetric = true;
         else if (arg == "--verbose") cfg.verbose = true;
     }

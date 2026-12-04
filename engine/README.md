@@ -79,5 +79,5 @@ These match the Dart engine (`test/perft_test.dart`).
 - **Make/Unmake**: undo stack — no board copies on the hot path.
 - **MCTS**: tree-based; each node stores `visitCount` and per-player `qSum` (rank-points 6/4/2/0).
 - **Leaf evaluation**: NNUE when loaded, otherwise `evaluate()` from `eval.h`.
-- **UCT constant**: C = 12.0 (matches Dart).
+- **PUCT / FPU**: `C = 5.0`, `FPU_REDUCTION = 2.2` on the `0..6` rank-point scale (tuned for PolicyNet v2; matches Dart).
 - **FFI**: Flutter loads `chaturaji.dll` via `lib/engine/chaturaji_engine.dart`.
