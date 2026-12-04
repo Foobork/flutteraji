@@ -31,6 +31,10 @@ on:
         description: 'Opening book RNG seed'
         required: true
         default: '2026'
+      rust_branch:
+        description: 'Branch of manfredmirsch/chaturaji-engine to test'
+        required: true
+        default: 'nnue-mcts'
       publish:
         description: 'Commit tournament to tournaments/ and redeploy GitHub Pages'
         type: boolean
@@ -52,7 +56,7 @@ jobs:
       - name: Clone Opponent Repositories
         run: |
           mkdir -p tool/arena/external
-          git clone --depth 1 https://github.com/manfredmirsch/chaturaji-engine.git tool/arena/external/chaturaji-engine
+          git clone --depth 1 --branch ${{ inputs.rust_branch }} https://github.com/manfredmirsch/chaturaji-engine.git tool/arena/external/chaturaji-engine
           git clone --depth 1 https://github.com/ArnoUUU/Chaturaj.git tool/arena/external/Chaturaj
 
       - name: Record Opponent Commit SHAs
