@@ -1,0 +1,216 @@
+name: 4-Way Chaturaji Arena (Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tournament_id:
+        description: 'Tournament folder ID (e.g. 2026-12-04_4way_150ms_gen11_tuned)'
+        required: true
+        default: '2026-12-04_4way_150ms_gen11_tuned'
+      title:
+        description: 'Display title for tournament report & web viewer'
+        required: true
+        default: '4-Way Chaturaji Engine Championship (Gen 11 + Tuned MCTS)'
+      flutteraji_nnue:
+        description: 'Flutteraji NNUE checkpoint path'
+        required: true
+        default: 'nnue/checkpoints/gen11.nnue'
+      flutteraji_note:
+        description: 'Short architecture memo for Flutteraji in this tournament'
+        required: true
+        default: 'FPU-PUCT MCTS (C=5.0, FPU=2.2) with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 11 Dual-Head NNUE v2 (1408->256->64 value + factorized PolicyNet, 47.8% top-1 policy accuracy).'
+      rounds:
+        description: 'Balanced rounds (x24 games per round: 2=48g, 4=96g)'
+        required: true
+        default: '4'
+      time_ms:
+        description: 'Wall-clock budget per move in milliseconds'
+        required: true
+        default: '150'
+      seed:
+        description: 'Opening book RNG seed'
+        required: true
+        default: '2026'
+      publish:
+        description: 'Commit tournament to tournaments/ and redeploy GitHub Pages'
+        type: boolean
+        required: false
+        default: true
+
+jobs:
+  build-workers:
+    name: Build C++ & Rust Arena Workers
+    runs-on: ubuntu-latest
+    outputs:
+      rust_sha: ${{ steps.shas.outputs.rust_sha }}
+      chaturaj_sha: ${{ steps.shas.outputs.chaturaj_sha }}
+
+    steps:
+      - name: Checkout Flutteraji
+        uses: actions/checkout@v4
+
+      - name: Clone Opponent Repositories
+        run: |
+          mkdir -p tool/arena/external
+          git clone --depth 1 https://github.com/manfredmirsch/chaturaji-engine.git tool/arena/external/chaturaji-engine
+          git clone --depth 1 https://github.com/ArnoUUU/Chaturaj.git tool/arena/external/Chaturaj
+
+      - name: Record Opponent Commit SHAs
+        id: shas
+        run: |
+          echo "rust_sha=$(git -C tool/arena/external/chaturaji-engine rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "chaturaj_sha=$(git -C tool/arena/external/Chaturaj rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Download chaturaji-engine NNUE Weights
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download nnue-state -R manfredmirsch/chaturaji-engine -p weights.json -D tool/arena/external
+
+      - name: Build Flutteraji Referee Library & Worker (C++ AVX2)
+        run: |
+          cmake -B engine/build -S engine -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build --target chaturaji_engine -j$(nproc)
+          cmake -B tool/arena/flutteraji_worker/build -S tool/arena/flutteraji_worker -DCMAKE_BUILD_TYPE=Release
+          cmake --build tool/arena/flutteraji_worker/build -j$(nproc)
+
+      - name: Setup Rust & Build chaturaji-engine Worker (Release + LTO)
+        run: |
+          cargo build --release --manifest-path tool/arena/chaturaji_engine_worker/Cargo.toml
+
+      - name: Upload Compiled Arena Workers & Weights
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-binaries
+          path: |
+            engine/build/libchaturaji.so
+            tool/arena/flutteraji_worker/build/flutteraji_worker
+            tool/arena/chaturaji_engine_worker/target/release/chaturaji_engine_worker
+            tool/arena/external/weights.json
+          retention-days: 1
+
+  arena-shard:
+    name: Arena Shard ${{ matrix.shard }}
+    needs: build-workers
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+
+    steps:
+      - name: Checkout Flutteraji
+        uses: actions/checkout@v4
+
+      - name: Clone Chaturaj Opponent
+        run: |
+          mkdir -p tool/arena/external
+          git clone --depth 1 https://github.com/ArnoUUU/Chaturaj.git tool/arena/external/Chaturaj
+
+      - name: Download Compiled Arena Workers
+        uses: actions/download-artifact@v4
+        with:
+          name: arena-binaries
+      - name: Mark Workers Executable
+        run: |
+          chmod +x tool/arena/flutteraji_worker/build/flutteraji_worker
+          chmod +x tool/arena/chaturaji_engine_worker/target/release/chaturaji_engine_worker
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyTorch (CPU) & NumPy
+        run: |
+          pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch
+          pip install --no-cache-dir numpy
+
+      - name: Run 4-Way Arena Shard ${{ matrix.shard }}
+        run: |
+          mkdir -p arena_shards
+          python tool/arena/arena.py \
+            --rounds ${{ inputs.rounds }} \
+            --time-ms ${{ inputs.time_ms }} \
+            --seed ${{ inputs.seed }} \
+            --threads 1 \
+            --event "${{ inputs.title }}" \
+            --flutteraji-lib engine/build/libchaturaji.so \
+            --flutteraji-exe tool/arena/flutteraji_worker/build/flutteraji_worker \
+            --flutteraji-nnue "${{ inputs.flutteraji_nnue }}" \
+            --rust-exe tool/arena/chaturaji_engine_worker/target/release/chaturaji_engine_worker \
+            --rust-weights tool/arena/external/weights.json \
+            --chaturaj-dir tool/arena/external/Chaturaj \
+            --shard-idx ${{ matrix.shard }} \
+            --num-shards 4 \
+            --shard-only \
+            --out arena_shards/shard_${{ matrix.shard }}.json
+
+      - name: Upload Shard Results
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-shard-${{ matrix.shard }}
+          path: arena_shards/shard_${{ matrix.shard }}.json
+          retention-days: 7
+
+  merge-and-publish:
+    name: Merge & Publish Tournament
+    needs: [build-workers, arena-shard]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+
+    steps:
+      - name: Checkout Flutteraji
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download All Arena Shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: arena-shard-*
+          path: arena_shards
+          merge-multiple: true
+
+      - name: Merge Shards & Generate Tournament Bundle
+        run: |
+          python tool/arena/merge_arena.py \
+            --shards arena_shards/shard_*.json \
+            --out-dir "tournaments/${{ inputs.tournament_id }}" \
+            --tournament-id "${{ inputs.tournament_id }}" \
+            --title "${{ inputs.title }}" \
+            --event "${{ inputs.title }}" \
+            --manifest tournaments/manifest.json \
+            --flutteraji-note "${{ inputs.flutteraji_note }}" \
+            --rust-sha "${{ needs.build-workers.outputs.rust_sha }}" \
+            --chaturaj-sha "${{ needs.build-workers.outputs.chaturaj_sha }}" \
+            --summary-md-out arena_summary.md
+
+          cat arena_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Full Tournament Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tournament-${{ inputs.tournament_id }}
+          path: tournaments/${{ inputs.tournament_id }}
+          retention-days: 30
+
+      - name: Commit & Publish to GitHub Pages
+        if: ${{ inputs.publish == true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "tournaments/${{ inputs.tournament_id }}" tournaments/manifest.json
+          git commit -m "docs(tournaments): publish ${{ inputs.tournament_id }} cloud arena"
+          git pull --rebase origin main
+          git push origin main
+          gh workflow run deploy_web.yml --ref main

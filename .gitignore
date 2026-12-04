@@ -70,6 +70,12 @@ app.*.map.json
 *.env
 !*.env.example
 
+# Arena local build & cloned opponents
+/tool/arena/external/
+/tool/arena/flutteraji_worker/build/
+/tool/arena/chaturaji_engine_worker/target/
+/tool/arena/chaturaji_engine_worker/Cargo.lock
+
 # Python virtual environment and caches
 .venv/
 __pycache__/
