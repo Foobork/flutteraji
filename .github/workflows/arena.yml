@@ -4,21 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       tournament_id:
-        description: 'Tournament folder ID (e.g. 2026-12-04_4way_150ms_gen11_tuned)'
+        description: 'Tournament folder ID (e.g. 2026-12-04_4way_150ms_gen12_v3)'
         required: true
-        default: '2026-12-04_4way_150ms_gen11_tuned'
+        default: '2026-12-04_4way_150ms_gen12_v3'
       title:
         description: 'Display title for tournament report & web viewer'
         required: true
-        default: '4-Way Chaturaji Engine Championship (Gen 11 + Tuned MCTS)'
+        default: '4-Way Chaturaji Engine Championship (Gen 12 NNUE v3)'
       flutteraji_nnue:
         description: 'Flutteraji NNUE checkpoint path'
         required: true
-        default: 'nnue/checkpoints/gen11.nnue'
+        default: 'nnue/checkpoints/gen12.nnue'
       flutteraji_note:
         description: 'Short architecture memo for Flutteraji in this tournament'
         required: true
-        default: 'FPU-PUCT MCTS (C=5.0, FPU=2.2) with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 11 Dual-Head NNUE v2 (1408->256->64 value + factorized PolicyNet, 47.8% top-1 policy accuracy).'
+        default: 'FPU-PUCT MCTS (C=5.0, FPU=2.2) with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 12 Dual-Head NNUE v3 (1408->256+20->128 value + tactical 10-feature PolicyNet, 48.7% top-1 policy accuracy, +88 Elo over Gen 11).'
       rounds:
         description: 'Balanced rounds (x24 games per round: 2=48g, 4=96g)'
         required: true
