@@ -372,3 +372,128 @@ def test_end_to_end_nnue_v3_cht4_and_cpp_parity(tmp_path: Path):
         text=True,
     )
     assert "hidden=128, policy" in ffa_res.stdout
+
+
+def test_end_to_end_nnue_v4_king_buckets_warmstart_playout_cap_and_parity(tmp_path: Path):
+    if not EXE_PATH.exists():
+        pytest.skip("C++ chaturaji.exe not built")
+
+    # 1. Self-play with Playout Cap Randomization + Random Clean Openings
+    sp_txt = tmp_path / "sp_v4.txt"
+    subprocess.run(
+        [
+            str(EXE_PATH), "selfplay",
+            "--games", "8",
+            "--iters", "60",
+            "--fast-iters", "15",
+            "--full-prob", "0.40",
+            "--open-random", "0.50",
+            "--temp-plies", "4",
+            "--dirichlet", "0.25",
+            "--threads", "2",
+            "--seed", "444",
+            "--out", str(sp_txt),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert sp_txt.exists() and sp_txt.stat().st_size > 0
+
+    bin1 = tmp_path / "shard_v4.bin"
+    n_rec = parse_selfplay(sp_txt, bin1, skip_opening=0, verbose=False, rich_features=True)
+    assert n_rec > 15
+
+    # 2. Train NNUE v4 (4 king buckets + dedicated val_hidden=64), warm-starting from gen13.pt if present
+    pt_path = tmp_path / "v4_test.pt"
+    nnue_path = tmp_path / "v4_test.nnue"
+    gen13_pt = REPO_ROOT / "nnue" / "checkpoints" / "gen13.pt"
+    train(
+        data_path=bin1,
+        out_path=pt_path,
+        epochs=2,
+        batch_size=32,
+        lr=1e-3,
+        q_weight=0.50,
+        hidden_size=128,
+        policy_weight=0.50,
+        king_buckets=4,
+        val_hidden_size=64,
+        init_from=gen13_pt if gen13_pt.exists() else None,
+        threads=2,
+        seed=77,
+    )
+    export(pt_path, nnue_path)
+
+    # 3. Verify EXACT Python <-> C++ parity across ALL 4 king quadrants (buckets 0, 1, 2, 3)
+    #    and ALL 4 active player perspectives!
+    state = torch.load(pt_path, map_location="cpu", weights_only=True)
+    model = ChaturajiNNUE(
+        hidden_size=128,
+        dense_size=DENSE_SIZE_V3,
+        with_policy=True,
+        with_mov_feats=True,
+        king_buckets=4,
+        val_hidden_size=64,
+    )
+    model.load_state_dict(state)
+    model.eval()
+
+    # FENs covering every canonical king quadrant (0=TL, 1=TR, 2=BL, 3=BR) + all 4 turns
+    fens = [
+        # Red king at d1 (row 7, col 3 -> bucket 2 BL)
+        "bRbP2yKyByNyR/bNbP2yPyPyPyP/bBbP6/bKbP6/6gPgK/6gPgB/rPrPrPrP2gPgN/rRrNrBrK2gPgR 0/0/0/0 r 0",
+        # Red king at e1 (row 7, col 4 -> bucket 3 BR), in check from Blue rook, dead Green king
+        "4yK3/8/8/bK3bR3/3rR1yB2/8/8/4rK2*gK 12/7/3/5 r 42",
+        # Red king at b6 (row 2, col 1 -> bucket 0 TL)
+        "4yK3/8/1rK6/bK3bR3/3rR1yB2/8/8/7*gK 12/7/3/5 r 55",
+        # Red king at f7 (row 1, col 5 -> bucket 1 TR)
+        "4yK3/5rK2/8/bK3bR3/3rR1yB2/8/8/7*gK 12/7/3/5 r 66",
+        # Blue to move, Blue king at b5 -> canon(7-1, 3)=(6,3) bucket 2 BL
+        "4*yK3/6bP1/8/1bK2rR3/3bN4/4gK3/2rP5/4rK3 18/22/6/14 b 88",
+        # Yellow to move, Yellow king at e8 -> canon(7,3) bucket 2 BL
+        "4yK3/8/8/1bK6/4yB3/8/3yP4/rK1*gK1rR3 4/19/11/8 y 120",
+        # Green to move, Green king at e4 -> canon(4,3) bucket 2 BL
+        "4yK3/8/2yB5/8/4gK3/3rN1gR2/1gP6/4rK3 15/2/9/20 g 75",
+    ]
+
+    for fen in fens:
+        res = subprocess.run(
+            [str(EXE_PATH), "probe", "--nnue", str(nnue_path), "--fen", fen],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        cpp_val, cpp_pol = _parse_probe_output(res.stdout)
+
+        board = ChaturajiBoard.from_fen(fen)
+        ctx = make_tactics_context(board)
+        idx, den = encode_v3(board, ctx)
+        moves_list = list(cpp_pol.keys())
+        enc_t = [encode_move_tactics(board, m, ctx) for m in moves_list]
+        enc_moves = [(e[0], e[1], e[2]) for e in enc_t]
+        mov_bits = np.array([e[3] for e in enc_t], dtype=np.uint16)
+        mov_feats = unpack_mov_bits_array(mov_bits)
+
+        py_val, py_pol = model.evaluate_value_and_policy(idx, den, enc_moves, move_feats_np=mov_feats)
+
+        np.testing.assert_allclose(py_val, cpp_val, atol=1e-4, err_msg=f"v4 Value mismatch on {fen}")
+        cpp_pol_arr = np.array([cpp_pol[m] for m in moves_list])
+        np.testing.assert_allclose(py_pol, cpp_pol_arr, atol=5e-4, err_msg=f"v4 Policy mismatch on {fen}")
+
+    # 4. Smoke-test C++ 1v3 FFA with NNUE v4 vs gen13.nnue (exercises incremental king-bucket updates!)
+    ffa_res = subprocess.run(
+        [
+            str(EXE_PATH), "ffa",
+            "--candidate", str(nnue_path),
+            "--baseline", str(REPO_ROOT / "nnue" / "checkpoints" / "gen13.nnue"),
+            "--openings", "1",
+            "--iters", "100",
+            "--threads", "2",
+            "--seed", "42",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "hidden=128, policy" in ffa_res.stdout

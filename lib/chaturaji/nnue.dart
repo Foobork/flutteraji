@@ -11,22 +11,26 @@ class NNUEValuePolicy {
 
 class NNUEModel {
   static const int featSize = 1408;
+  static const int maxBuckets = 4;
   static const int accSize = 256;
   static const int denseSizeV1 = 9;
   static const int denseSizeV3 = 20;
   static const int defaultHiddenSize = 32;
   static const int maxHiddenSize = 256;
+  static const int maxValHiddenSize = 256;
   static const int outSize = 4;
 
-  // Policy head dimensions (NNUE format v2 & v3)
+  // Policy head dimensions (NNUE format v2/v3/v4)
   static const int polFromSize = 64;
   static const int polPtoSize = 320;
   static const int polTacSize = 16;
   static const int polMovFeats = 10;
 
+  int kingBuckets = 1;
   int denseSize = denseSizeV1;
   int hiddenIn = accSize + denseSizeV1; // 265 or 276
   int hiddenSize = defaultHiddenSize;
+  int valHiddenSize = 0;
   bool hasPolicy = false;
   bool hasMovFeats = false;
 
@@ -44,6 +48,8 @@ class NNUEModel {
   late Float32List accBias;
   late Float32List hidWeight;
   late Float32List hidBias;
+  Float32List? valHidWeight;
+  Float32List? valHidBias;
   late Float32List outWeight;
   late Float32List outBias;
 
@@ -81,21 +87,33 @@ class NNUEModel {
     final oSize = byteData.getUint32(offset, Endian.little);
     offset += 4;
 
+    int vhSize = 0;
+    if (version >= 4) {
+      if (offset + 4 > bytes.length) return false;
+      vhSize = byteData.getUint32(offset, Endian.little);
+      offset += 4;
+    }
+
+    final validFeat = (fSize == featSize) ||
+        (version >= 4 && fSize == featSize * maxBuckets);
     final validDense =
         (dSize == denseSizeV1) || (version >= 3 && dSize == denseSizeV3);
-    if ((version != 1 && version != 2 && version != 3) ||
-        fSize != featSize ||
+    if ((version < 1 || version > 4) ||
+        !validFeat ||
         aSize != accSize ||
         !validDense ||
         oSize != outSize ||
         hSize == 0 ||
-        hSize > maxHiddenSize) {
+        hSize > maxHiddenSize ||
+        vhSize > maxValHiddenSize) {
       return false;
     }
 
+    kingBuckets = fSize ~/ featSize;
     denseSize = dSize;
     hiddenIn = accSize + denseSize;
     hiddenSize = hSize;
+    valHiddenSize = vhSize;
     hasPolicy = false;
     hasMovFeats = false;
 
@@ -109,11 +127,20 @@ class NNUEModel {
       return list;
     }
 
-    accWeight = readFloatArray(featSize * accSize);
+    final valIn = valHiddenSize > 0 ? valHiddenSize : hiddenSize;
+
+    accWeight = readFloatArray(fSize * accSize);
     accBias = readFloatArray(accSize);
     hidWeight = readFloatArray(hiddenSize * hiddenIn);
     hidBias = readFloatArray(hiddenSize);
-    outWeight = readFloatArray(outSize * hiddenSize);
+    if (valHiddenSize > 0) {
+      valHidWeight = readFloatArray(valHiddenSize * hiddenSize);
+      valHidBias = readFloatArray(valHiddenSize);
+    } else {
+      valHidWeight = null;
+      valHidBias = null;
+    }
+    outWeight = readFloatArray(outSize * valIn);
     outBias = readFloatArray(outSize);
 
     if (version >= 2) {
@@ -185,6 +212,15 @@ class NNUEModel {
   }
 
   static int pieceIdx(int ptype) => (ptype >> 2) - 1;
+
+  static int kingBucket(int kingSq0x88, int active, int numBuckets) {
+    if (numBuckets <= 1) return 0;
+    if (kingSq0x88 < 0) return 2;
+    final csq = canonicalSq(kingSq0x88, active);
+    final kr = csq >> 3;
+    final kc = csq & 7;
+    return ((kr >> 2) << 1) | (kc >> 2);
+  }
 
   static bool _pieceDirectlyAttacksSq(
     Board board,
@@ -269,6 +305,9 @@ class NNUEModel {
     final int active = board.turn == gameOver ? 0 : board.turn;
 
     // 1. Accumulator forward pass + board metadata scan
+    final int bucketOffset = kingBuckets > 1
+        ? kingBucket(board.getKingSquare(active), active, kingBuckets) * featSize
+        : 0;
     final acc = Float32List(accSize);
     for (int j = 0; j < accSize; j++) {
       acc[j] = accBias[j];
@@ -312,7 +351,7 @@ class NNUEModel {
         }
       }
 
-      final int wOffset = fi * accSize;
+      final int wOffset = (bucketOffset + fi) * accSize;
       for (int j = 0; j < accSize; j++) {
         acc[j] += accWeight[wOffset + j];
       }
@@ -376,15 +415,37 @@ class NNUEModel {
       h[i] = sum < 0.0 ? 0.0 : (sum > 1.0 ? 1.0 : sum);
     }
 
-    // 4. Value head + Softmax
+    // 4. Value head (+ optional v4 dedicated 2nd hidden layer) + Softmax
     final logits = Float32List(outSize);
-    for (int i = 0; i < outSize; i++) {
-      double sum = outBias[i];
-      final int row = i * hiddenSize;
-      for (int j = 0; j < hiddenSize; j++) {
-        sum += outWeight[row + j] * h[j];
+    if (valHiddenSize > 0) {
+      final vhW = valHidWeight!;
+      final vhB = valHidBias!;
+      final vh = Float32List(valHiddenSize);
+      for (int i = 0; i < valHiddenSize; i++) {
+        double sum = vhB[i];
+        final int row = i * hiddenSize;
+        for (int j = 0; j < hiddenSize; j++) {
+          sum += vhW[row + j] * h[j];
+        }
+        vh[i] = sum < 0.0 ? 0.0 : (sum > 1.0 ? 1.0 : sum);
       }
-      logits[i] = sum;
+      for (int i = 0; i < outSize; i++) {
+        double sum = outBias[i];
+        final int row = i * valHiddenSize;
+        for (int j = 0; j < valHiddenSize; j++) {
+          sum += outWeight[row + j] * vh[j];
+        }
+        logits[i] = sum;
+      }
+    } else {
+      for (int i = 0; i < outSize; i++) {
+        double sum = outBias[i];
+        final int row = i * hiddenSize;
+        for (int j = 0; j < hiddenSize; j++) {
+          sum += outWeight[row + j] * h[j];
+        }
+        logits[i] = sum;
+      }
     }
 
     double maxL = logits[0];

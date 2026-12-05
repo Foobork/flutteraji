@@ -2,39 +2,81 @@
 #include "board.h"
 #include <immintrin.h>
 
-void NNUEModel::refresh_accumulator(const Board& board, Accumulator& acc) const {
-    // Initialize with bias for all 4 perspectives
-    for (int p = 0; p < 4; p++) {
-        for (int j = 0; j < NNUE_ACC_SIZE / 8; j++) {
-            _mm256_store_ps(acc.v[p] + j * 8, _mm256_loadu_ps(acc_bias.data() + j * 8));
-        }
+void NNUEModel::refresh_perspective(const Board& board, Accumulator& acc, int active) const {
+    int ksq = board.getKingSquare(static_cast<uint8_t>(active));
+    int kb  = nnue_king_bucket(ksq, active, king_buckets);
+    acc.king_bucket[active] = static_cast<int8_t>(kb);
+
+    float* v = acc.v[active];
+    for (int j = 0; j < NNUE_ACC_SIZE / 8; j++) {
+        _mm256_store_ps(v + j * 8, _mm256_loadu_ps(acc_bias.data() + j * 8));
     }
 
-    // Add all pieces on the board
+    const int bucket_offset = kb * NNUE_FEAT_SIZE;
     for (int sq = SQ_A8; sq <= SQ_H1; sq++) {
         if (sq & 0x88) { sq += 7; continue; }
         uint8_t piece = board.board[sq];
         if (piece == EMPTY) continue;
 
-        update_feature(acc, piece & COLOR_MASK, piece & PIECE_MASK, sq, (piece & DEAD) != 0, true);
+        int color = piece & COLOR_MASK;
+        int ptype = piece & PIECE_MASK;
+        bool is_dead = (piece & DEAD) != 0;
+        int canon_sq = nnue_canonical_sq(sq, active);
+        int base_fi;
+        if (!is_dead) {
+            int rel = NNUE_RELATION[active][color];
+            int pid = nnue_piece_idx(ptype);
+            base_fi = NNUE_ALIVE_OFFSET + rel * 5 * 64 + pid * 64 + canon_sq;
+        } else {
+            int dc = (ptype == KING) ? 1 : 0;
+            base_fi = NNUE_DEAD_OFFSET + dc * 64 + canon_sq;
+        }
+
+        const float* row = acc_weight.data() + (size_t)(bucket_offset + base_fi) * NNUE_ACC_SIZE;
+        for (int j = 0; j < NNUE_ACC_SIZE / 8; j++) {
+            __m256 v_acc = _mm256_load_ps(v + j * 8);
+            __m256 v_row = _mm256_loadu_ps(row + j * 8);
+            _mm256_store_ps(v + j * 8, _mm256_add_ps(v_acc, v_row));
+        }
+    }
+    acc.persp_valid[active] = true;
+}
+
+void NNUEModel::refresh_accumulator(const Board& board, Accumulator& acc) const {
+    for (int p = 0; p < 4; p++) {
+        refresh_perspective(board, acc, p);
     }
     acc.initialized = true;
 }
 
 void NNUEModel::update_feature(Accumulator& acc, int color, int ptype, int sq0x88, bool is_dead, bool add) const {
+    if (!acc.initialized) return;
+
+    // If a live king moves into/out of a different king quadrant bucket, invalidate
+    // ONLY that king's perspective so it refreshes lazily before evaluation.
+    if (king_buckets > 1 && ptype == KING && !is_dead) {
+        int kb = nnue_king_bucket(sq0x88, color, king_buckets);
+        if (kb != acc.king_bucket[color]) {
+            acc.persp_valid[color] = false;
+        }
+    }
+
     for (int active = 0; active < 4; active++) {
+        if (!acc.persp_valid[active]) continue;
+
         int canon_sq = nnue_canonical_sq(sq0x88, active);
-        int fi;
+        int base_fi;
         if (!is_dead) {
             int rel = NNUE_RELATION[active][color];
             int pid = nnue_piece_idx(ptype);
-            fi = NNUE_ALIVE_OFFSET + rel * 5 * 64 + pid * 64 + canon_sq;
+            base_fi = NNUE_ALIVE_OFFSET + rel * 5 * 64 + pid * 64 + canon_sq;
         } else {
             int dc = (ptype == KING) ? 1 : 0;
-            fi = NNUE_DEAD_OFFSET + dc * 64 + canon_sq;
+            base_fi = NNUE_DEAD_OFFSET + dc * 64 + canon_sq;
         }
 
-        const float* row = acc_weight.data() + fi * NNUE_ACC_SIZE;
+        int fi = acc.king_bucket[active] * NNUE_FEAT_SIZE + base_fi;
+        const float* row = acc_weight.data() + (size_t)fi * NNUE_ACC_SIZE;
         float* v = acc.v[active];
 
         if (add) {
@@ -123,11 +165,12 @@ void NNUEModel::evaluate_value_and_policy(
     int count,
     double* priors) const
 {
+    const int active = board.turn;
     if (!board.nnue_acc.initialized) {
         refresh_accumulator(board, const_cast<Board&>(board).nnue_acc);
+    } else if (!board.nnue_acc.persp_valid[active]) {
+        refresh_perspective(board, const_cast<Board&>(board).nnue_acc, active);
     }
-
-    const int active = board.turn;
     const float* acc = board.nnue_acc.v[active];
 
     // 1. ClippedReLU on the accumulator (local copy to avoid mutating the board's acc)
@@ -216,11 +259,24 @@ void NNUEModel::evaluate_value_and_policy(
         h[i] = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
     }
 
-    // 4. Value head + Softmax
+    // 4. Value head (+ optional v4 dedicated 2nd hidden layer) + Softmax
     float logits[NNUE_OUT_SIZE];
-    for (int i = 0; i < NNUE_OUT_SIZE; i++) {
-        const float* row = out_weight.data() + (size_t)i * hidden_size;
-        logits[i] = out_bias[i] + dot_avx_h(row, h, hidden_size);
+    if (val_hidden_size > 0) {
+        alignas(32) float vh[NNUE_MAX_VAL_HID];
+        for (int i = 0; i < val_hidden_size; i++) {
+            const float* row = val_hid_weight.data() + (size_t)i * hidden_size;
+            float v = val_hid_bias[i] + dot_avx_h(row, h, hidden_size);
+            vh[i] = v < 0.0f ? 0.0f : (v > 1.0f ? 1.0f : v);
+        }
+        for (int i = 0; i < NNUE_OUT_SIZE; i++) {
+            const float* row = out_weight.data() + (size_t)i * val_hidden_size;
+            logits[i] = out_bias[i] + dot_avx_h(row, vh, val_hidden_size);
+        }
+    } else {
+        for (int i = 0; i < NNUE_OUT_SIZE; i++) {
+            const float* row = out_weight.data() + (size_t)i * hidden_size;
+            logits[i] = out_bias[i] + dot_avx_h(row, h, hidden_size);
+        }
     }
 
     float max_l = logits[0];

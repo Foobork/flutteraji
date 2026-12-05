@@ -15,15 +15,18 @@
 // Self-play configuration
 // ============================================================
 struct SelfPlayConfig {
-    int         games        = 100;   // number of games to play
-    int         iters        = 400;   // MCTS iterations per move
-    int         tempPlies    = 8;     // plies with temperature > 0 (opening diversity)
-    double      dirichletEps = 0.20;  // root Dirichlet noise epsilon (0 = disabled)
-    int         seed         = 42;
-    int         threads      = 6;     // parallel worker threads
-    const char* outFile      = "selfplay.txt";
-    const char* nnuePath     = nullptr;
-    bool        verbose      = false; // print game summaries to stderr
+    int         games         = 100;   // number of games to play
+    int         iters         = 400;   // full-search MCTS iterations per move
+    int         fastIters     = 0;     // Playout Cap fast-search iters (0 = disabled, all moves full)
+    double      fullProb      = 1.0;   // probability of full search & recording when fastIters > 0
+    double      openRandProb  = 0.0;   // probability of starting with a clean random 4-ply opening
+    int         tempPlies     = 8;     // plies with temperature > 0 (opening diversity)
+    double      dirichletEps  = 0.20;  // root Dirichlet noise epsilon (0 = disabled)
+    int         seed          = 42;
+    int         threads       = 6;     // parallel worker threads
+    const char* outFile       = "selfplay.txt";
+    const char* nnuePath      = nullptr;
+    bool        verbose       = false; // print game summaries to stderr
 };
 
 // ============================================================
@@ -53,39 +56,70 @@ static std::vector<PositionRecord> playSingleGame(
     std::vector<PositionRecord> records;
     int ply = 0;
 
+    std::uniform_real_distribution<double> uni01(0.0, 1.0);
+
+    // Optional clean random 4-ply opening (excluding starting king squares so no king hangs)
+    if (cfg.openRandProb > 0.0 && uni01(rng) < cfg.openRandProb) {
+        static constexpr int START_KING_SQ[4] = { 115, 48, 4, 71 }; // d1, a5, e8, h4
+        for (int op = 0; op < 4 && board.turn != GAME_OVER; op++) {
+            Move moves[MAX_MOVES];
+            int cnt = board.generateMoves(moves);
+            Move clean[MAX_MOVES];
+            int nClean = 0;
+            for (int i = 0; i < cnt; i++) {
+                if (moves[i] == RESIGN_MOVE) continue;
+                bool isKing = false;
+                for (int k = 0; k < 4; k++) {
+                    if (moves[i].from == START_KING_SQ[k]) { isKing = true; break; }
+                }
+                if (!isKing) clean[nClean++] = moves[i];
+            }
+            if (nClean == 0) break;
+            std::uniform_int_distribution<int> pick(0, nClean - 1);
+            board.makeMove(clean[pick(rng)], nnueModel);
+            ply++;
+        }
+    }
+
     MCTS mcts(rng(), nnueModel);  // use parent rng for child seed
+    const bool useCap = (cfg.fastIters > 0 && cfg.fullProb < 1.0);
 
     while (board.turn != GAME_OVER) {
+        bool isFull = !useCap || (uni01(rng) < cfg.fullProb);
+        int moveIters = isFull ? cfg.iters : cfg.fastIters;
+        double moveDir = isFull ? cfg.dirichletEps : 0.0;
+
         // Run MCTS from this position
         Node root;
-        mcts.search(root, board, cfg.iters, cfg.dirichletEps);
+        mcts.search(root, board, moveIters, moveDir);
 
-        // Record the position before the move
-        PositionRecord rec;
-        std::string fen = board.generateFen();
-        strncpy(rec.fen, fen.c_str(), sizeof(rec.fen) - 1);
-        rec.fen[sizeof(rec.fen) - 1] = '\0';
-        memset(rec.rankPoints, 0, sizeof(rec.rankPoints));
-        
-        // Store MCTS evaluations (root Q-values)
-        if (root.visitCount > 0) {
-            for (int c = 0; c < 4; c++) {
-                rec.rootQ[c] = static_cast<float>(root.qSum[c] / root.visitCount);
+        // Only record full-search positions (KataGo Playout Cap Randomization)
+        if (isFull) {
+            PositionRecord rec;
+            std::string fen = board.generateFen();
+            strncpy(rec.fen, fen.c_str(), sizeof(rec.fen) - 1);
+            rec.fen[sizeof(rec.fen) - 1] = '\0';
+            memset(rec.rankPoints, 0, sizeof(rec.rankPoints));
+            
+            // Store MCTS evaluations (root Q-values)
+            if (root.visitCount > 0) {
+                for (int c = 0; c < 4; c++) {
+                    rec.rootQ[c] = static_cast<float>(root.qSum[c] / root.visitCount);
+                }
+            } else {
+                for (int c = 0; c < 4; c++) rec.rootQ[c] = 3.0f;
             }
-        } else {
-            // Should not happen, but fallback to 3.0 (uniform)
-            for (int c = 0; c < 4; c++) rec.rootQ[c] = 3.0f;
-        }
 
-        // Store ALL non-resign legal moves and their MCTS visit counts for PolicyNet training
-        rec.policy.reserve(root.children.size());
-        for (const auto& child : root.children) {
-            if (child->move != RESIGN_MOVE) {
-                rec.policy.push_back({child->move, child->visitCount});
+            // Store ALL non-resign legal moves and their MCTS visit counts for PolicyNet training
+            rec.policy.reserve(root.children.size());
+            for (const auto& child : root.children) {
+                if (child->move != RESIGN_MOVE) {
+                    rec.policy.push_back({child->move, child->visitCount});
+                }
             }
-        }
 
-        records.push_back(std::move(rec));
+            records.push_back(std::move(rec));
+        }
 
         // Move selection:
         // - during opening (ply < tempPlies): sample proportional to visit^1 (temperature=1)
@@ -163,8 +197,8 @@ static int runSelfPlay(const SelfPlayConfig& cfg) {
 
     int numThreads = std::max(1, cfg.threads);
 
-    fprintf(stderr, "Self-play: %d games, %d iters/move, %d temp-plies, %d threads, seed=%d\n",
-            cfg.games, cfg.iters, cfg.tempPlies, numThreads, cfg.seed);
+    fprintf(stderr, "Self-play: %d games, %d iters/move (fast=%d, fullProb=%.2f, openRand=%.2f), %d temp-plies, %d threads, seed=%d\n",
+            cfg.games, cfg.iters, cfg.fastIters, cfg.fullProb, cfg.openRandProb, cfg.tempPlies, numThreads, cfg.seed);
     if (cfg.nnuePath) fprintf(stderr, "Model:     %s\n", cfg.nnuePath);
     else              fprintf(stderr, "Model:     Hand-crafted evaluator (baseline)\n");
     fprintf(stderr, "Output:    %s\n\n", cfg.outFile);
@@ -240,6 +274,12 @@ static int selfPlayMain(int argc, char* argv[]) {
             cfg.games = std::stoi(argv[++i]);
         } else if ((arg == "--iters" || arg == "-n") && i + 1 < argc) {
             cfg.iters = std::stoi(argv[++i]);
+        } else if ((arg == "--fast-iters") && i + 1 < argc) {
+            cfg.fastIters = std::stoi(argv[++i]);
+        } else if ((arg == "--full-prob") && i + 1 < argc) {
+            cfg.fullProb = std::stod(argv[++i]);
+        } else if ((arg == "--open-random") && i + 1 < argc) {
+            cfg.openRandProb = std::stod(argv[++i]);
         } else if ((arg == "--temp-plies") && i + 1 < argc) {
             cfg.tempPlies = std::stoi(argv[++i]);
         } else if ((arg == "--dirichlet") && i + 1 < argc) {

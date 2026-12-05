@@ -45,6 +45,39 @@ DEAD_OFFSET  = ALIVE_SIZE        # 1,280
 
 FEATURE_SIZE = ALIVE_SIZE + DEAD_SIZE  # 1,408
 
+# NNUE v4: King quadrant buckets (4 quadrants in canonical active-player frame)
+KING_BUCKETS_V4 = 4
+_SELF_KING_OFFSET = ALIVE_OFFSET + 0 * NUM_PIECE_TYPES * NUM_SQUARES + KING * NUM_SQUARES  # 256
+
+
+def king_bucket_from_indices(indices: list[int], num_buckets: int = KING_BUCKETS_V4) -> int:
+    """
+    Derive the active player's canonical king quadrant bucket (0..3) directly
+    from sparse feature indices (matches C++ nnue_king_bucket & Dart kingBucket).
+    """
+    if num_buckets <= 1:
+        return 0
+    for fi in indices:
+        if _SELF_KING_OFFSET <= fi < _SELF_KING_OFFSET + NUM_SQUARES:
+            csq = fi - _SELF_KING_OFFSET
+            kr = csq >> 3
+            kc = csq & 7
+            return ((kr >> 2) << 1) | (kc >> 2)
+    return 2  # home quadrant fallback
+
+
+def king_buckets_from_batch(features_u16: np.ndarray, n_active: np.ndarray) -> np.ndarray:
+    """Vectorized king quadrant bucket extraction for a batch of CHT records."""
+    arange_f = np.arange(features_u16.shape[1], dtype=np.uint16)[None, :]
+    fmask = arange_f < n_active[:, None]
+    is_k = fmask & (features_u16 >= _SELF_KING_OFFSET) & (features_u16 < _SELF_KING_OFFSET + NUM_SQUARES)
+    has_k = is_k.any(axis=1)
+    pos = is_k.argmax(axis=1)
+    ksq = features_u16[np.arange(len(n_active)), pos].astype(np.int64) - _SELF_KING_OFFSET
+    kr = ksq >> 3
+    kc = ksq & 7
+    return np.where(has_k, ((kr >> 2) << 1) | (kc >> 2), 2).astype(np.int64)
+
 # Dense vector sizes
 DENSE_SIZE    = 9   # v1/v2: points[4] + alive[4] + ply_norm[1]
 DENSE_SIZE_V3 = 20  # v3: points/25[4] + alive[4] + ply/512 + live_mat/20[4] + score_lead[4] + total_mat/80 + dead_kings/3 + my_in_check

@@ -88,18 +88,51 @@ def policy_loss(
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
+def _warm_start(model: ChaturajiNNUE, init_path: Path) -> None:
+    """
+    Initialize weights from a previous .pt checkpoint.
+    Supports both exact same-architecture warm-starts (v4 -> v4) AND
+    cross-version warm-starts (v3 -> v4, copying v3 accumulator into v4's
+    shared_accumulator while leaving king-bucket deltas at zero).
+    """
+    prev = torch.load(init_path, map_location='cpu', weights_only=True)
+    cur = model.state_dict()
+    copied = []
+
+    for k, v in prev.items():
+        if k in cur and cur[k].shape == v.shape:
+            cur[k].copy_(v)
+            copied.append(k)
+
+    # Cross-version v3 -> v4: transfer v3's 1408x256 accumulator into shared_accumulator
+    if (
+        'shared_accumulator.weight' in cur
+        and 'shared_accumulator.weight' not in prev
+        and 'accumulator.weight' in prev
+        and prev['accumulator.weight'].shape == cur['shared_accumulator.weight'].shape
+    ):
+        cur['shared_accumulator.weight'].copy_(prev['accumulator.weight'])
+        copied.append('accumulator.weight->shared_accumulator.weight')
+
+    model.load_state_dict(cur)
+    print(f"Warm-started from {init_path} ({len(copied)}/{len(cur)} tensors transferred)")
+
+
 def train(
-    data_path:     Path,
-    out_path:      Path,
-    epochs:        int   = 25,
-    batch_size:    int   = 1024,
-    lr:            float = 1e-3,
-    val_split:     float = 0.05,
-    q_weight:      float = 0.10,
-    hidden_size:   int   = 32,
-    policy_weight: float = 0.50,
-    threads:       int   = 4,
-    seed:          int   = 42,
+    data_path:       Path,
+    out_path:        Path,
+    epochs:          int   = 25,
+    batch_size:      int   = 1024,
+    lr:              float = 1e-3,
+    val_split:       float = 0.05,
+    q_weight:        float = 0.10,
+    hidden_size:     int   = 32,
+    policy_weight:   float = 0.50,
+    king_buckets:    int   = 1,
+    val_hidden_size: int   = 0,
+    init_from:       Path | None = None,
+    threads:         int   = 4,
+    seed:            int   = 42,
 ) -> None:
     torch.manual_seed(seed)
     torch.set_num_threads(threads)
@@ -125,7 +158,8 @@ def train(
     print(f"Dataset : {n_total:,} positions  "
           f"(train {n_train:,} / val {n_val:,})  format={full_ds.magic.decode()}  dense={dense_size}")
     print(f"Epochs  : {epochs}   Batch: {batch_size}   LR: {lr}   Q-Weight: {q_weight}   "
-          f"Hidden: {hidden_size}   PolicyW: {policy_weight if use_policy else 0.0}   "
+          f"Hidden: {hidden_size}   ValHid: {val_hidden_size}   Buckets: {king_buckets}   "
+          f"PolicyW: {policy_weight if use_policy else 0.0}   "
           f"MovFeats: {use_mov_feats}   Threads: {threads}")
     print(f"Output  : {out_path}\n")
 
@@ -135,11 +169,15 @@ def train(
         dense_size=dense_size,
         with_policy=use_policy,
         with_mov_feats=use_mov_feats,
+        king_buckets=king_buckets,
+        val_hidden_size=val_hidden_size,
     )
+    if init_from is not None and init_from.exists():
+        _warm_start(model, init_from)
 
-    sparse_params = [model.accumulator.weight]
-    dense_params  = [p for name, p in model.named_parameters()
-                     if name != 'accumulator.weight']
+    sparse_names = {'accumulator.weight', 'shared_accumulator.weight'}
+    sparse_params = [p for name, p in model.named_parameters() if name in sparse_names]
+    dense_params  = [p for name, p in model.named_parameters() if name not in sparse_names]
 
     optimizer = torch.optim.SparseAdam(sparse_params, lr=lr)
     optimizer_dense = torch.optim.Adam(
@@ -148,7 +186,8 @@ def train(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer_dense, T_max=epochs, eta_min=1e-5)
 
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"Model params: {n_params:,}  (dense={dense_size}, policy={use_policy}, mov_feats={use_mov_feats})\n")
+    print(f"Model params: {n_params:,}  (buckets={king_buckets}, dense={dense_size}, "
+          f"val_hid={val_hidden_size}, policy={use_policy}, mov_feats={use_mov_feats})\n")
 
     # --- Training loop ---
     best_val_loss = float('inf')
@@ -174,13 +213,17 @@ def train(
         tr_val_sum = 0.0
         tr_pol_sum = 0.0
         train_batches = 0
-        for batch in full_ds.iter_batches(train_idx, batch_size=batch_size, shuffle=True, rng=rng):
+        for batch in full_ds.iter_batches(
+            train_idx, batch_size=batch_size, shuffle=True, rng=rng, king_buckets=king_buckets
+        ):
             optimizer.zero_grad()
             optimizer_dense.zero_grad()
+            bfeat = batch[-1] if king_buckets > 1 else None
+            core = batch[:-1] if king_buckets > 1 else batch
             if use_mov_feats:
-                feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = batch
+                feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = core
                 v_logits, p_logits = model.forward_value_and_policy(
-                    feat, off, den, mf, mp, mt, mm, move_feats=mfe
+                    feat, off, den, mf, mp, mt, mm, move_feats=mfe, bucketed_indices=bfeat
                 )
                 v_loss = value_loss(v_logits, tgt)
                 p_loss, _, _ = policy_loss(p_logits, mpr, mm)
@@ -188,16 +231,18 @@ def train(
                 tr_val_sum += v_loss.item()
                 tr_pol_sum += p_loss.item()
             elif use_policy:
-                feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
-                v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
+                feat, off, den, tgt, mf, mp, mt, mpr, mm = core
+                v_logits, p_logits = model.forward_value_and_policy(
+                    feat, off, den, mf, mp, mt, mm, bucketed_indices=bfeat
+                )
                 v_loss = value_loss(v_logits, tgt)
                 p_loss, _, _ = policy_loss(p_logits, mpr, mm)
                 loss = v_loss + policy_weight * p_loss
                 tr_val_sum += v_loss.item()
                 tr_pol_sum += p_loss.item()
             else:
-                feat, off, den, tgt = batch
-                logits = model(feat, off, den, return_logits=True)
+                feat, off, den, tgt = core
+                logits = model(feat, off, den, return_logits=True, bucketed_indices=bfeat)
                 loss = value_loss(logits, tgt)
             loss.backward()
             optimizer.step()
@@ -214,11 +259,15 @@ def train(
         va_top1_n  = 0
         val_batches = 0
         with torch.no_grad():
-            for batch in full_ds.iter_batches(val_idx, batch_size=batch_size, shuffle=False):
+            for batch in full_ds.iter_batches(
+                val_idx, batch_size=batch_size, shuffle=False, king_buckets=king_buckets
+            ):
+                bfeat = batch[-1] if king_buckets > 1 else None
+                core = batch[:-1] if king_buckets > 1 else batch
                 if use_mov_feats:
-                    feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = batch
+                    feat, off, den, tgt, mf, mp, mt, mpr, mm, mfe = core
                     v_logits, p_logits = model.forward_value_and_policy(
-                        feat, off, den, mf, mp, mt, mm, move_feats=mfe
+                        feat, off, den, mf, mp, mt, mm, move_feats=mfe, bucketed_indices=bfeat
                     )
                     v_loss = value_loss(v_logits, tgt)
                     p_loss, ok, nv = policy_loss(p_logits, mpr, mm)
@@ -228,8 +277,10 @@ def train(
                     va_top1_ok += ok
                     va_top1_n  += nv
                 elif use_policy:
-                    feat, off, den, tgt, mf, mp, mt, mpr, mm = batch
-                    v_logits, p_logits = model.forward_value_and_policy(feat, off, den, mf, mp, mt, mm)
+                    feat, off, den, tgt, mf, mp, mt, mpr, mm = core
+                    v_logits, p_logits = model.forward_value_and_policy(
+                        feat, off, den, mf, mp, mt, mm, bucketed_indices=bfeat
+                    )
                     v_loss = value_loss(v_logits, tgt)
                     p_loss, ok, nv = policy_loss(p_logits, mpr, mm)
                     loss = v_loss + policy_weight * p_loss
@@ -238,8 +289,8 @@ def train(
                     va_top1_ok += ok
                     va_top1_n  += nv
                 else:
-                    feat, off, den, tgt = batch
-                    logits = model(feat, off, den, return_logits=True)
+                    feat, off, den, tgt = core
+                    logits = model(feat, off, den, return_logits=True, bucketed_indices=bfeat)
                     loss = value_loss(logits, tgt)
                 va_tot_sum += loss.item()
                 val_batches += 1
@@ -284,23 +335,29 @@ def main() -> None:
     parser.add_argument('--val-split',     type=float, default=0.05)
     parser.add_argument('--q-weight',      type=float, default=0.10, help='Weight for MCTS Q-values (0.0=Result, 1.0=Q)')
     parser.add_argument('--hidden',        type=int,   default=32,   help='Hidden layer width (default: 32, max: 256)')
+    parser.add_argument('--val-hidden',    type=int,   default=0,    help='Dedicated value 2nd hidden layer width (0=v1-v3, 64=v4)')
+    parser.add_argument('--king-buckets',  type=int,   default=1,    help='King quadrant buckets (1=v1-v3, 4=v4)')
+    parser.add_argument('--init-from',     type=Path,  default=None, help='Optional .pt checkpoint to warm-start from')
     parser.add_argument('--policy-weight', type=float, default=0.50, help='Policy cross-entropy loss weight (0 disables)')
     parser.add_argument('--threads',       type=int,   default=4)
     parser.add_argument('--seed',          type=int,   default=42)
     args = parser.parse_args()
 
     train(
-        data_path     = args.data,
-        out_path      = args.out,
-        epochs        = args.epochs,
-        batch_size    = args.batch,
-        lr            = args.lr,
-        val_split     = args.val_split,
-        q_weight      = args.q_weight,
-        hidden_size   = args.hidden,
-        policy_weight = args.policy_weight,
-        threads       = args.threads,
-        seed          = args.seed,
+        data_path       = args.data,
+        out_path        = args.out,
+        epochs          = args.epochs,
+        batch_size      = args.batch,
+        lr              = args.lr,
+        val_split       = args.val_split,
+        q_weight        = args.q_weight,
+        hidden_size     = args.hidden,
+        policy_weight   = args.policy_weight,
+        king_buckets    = args.king_buckets,
+        val_hidden_size = args.val_hidden,
+        init_from       = args.init_from,
+        threads         = args.threads,
+        seed            = args.seed,
     )
 
 

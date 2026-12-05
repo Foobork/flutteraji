@@ -53,7 +53,7 @@ from parse_selfplay import (
     RECORD_FMT_V4_BASE, RECORD_SIZE_V4_BASE, RECORD_SIZE_V4,
     MAX_FEATURES, DENSE_SIZE, DENSE_SIZE_V3, TARGET_SIZE, MAX_POLICY_MOVES,
 )
-from features import unpack_mov_bits_array
+from features import unpack_mov_bits_array, king_buckets_from_batch, FEATURE_SIZE
 
 # Structured NumPy dtypes matching parse_selfplay.py binary record layouts
 _DTYPE_CHT2 = np.dtype([
@@ -179,10 +179,13 @@ class SelfplayDataset(Dataset):
         batch_size: int,
         shuffle: bool = False,
         rng: Optional[np.random.Generator] = None,
+        king_buckets: int = 1,
     ):
         """
         High-throughput vectorized batch iterator directly over the memory-mapped
         structured array (eliminates per-sample Python __getitem__/collate overhead).
+        When king_buckets > 1, appends `t_bfeat` (bucket-offset sparse feature
+        indices) as the final element of each yielded tuple.
         """
         if shuffle:
             if rng is None:
@@ -210,6 +213,12 @@ class SelfplayDataset(Dataset):
             if len(batch_idx) > 1:
                 np.cumsum(n_act[:-1], dtype=np.int64, out=offsets[1:])
 
+            t_bfeat = None
+            if king_buckets > 1:
+                buckets = king_buckets_from_batch(chunk['features'], n_act)
+                bucket_shifts = np.repeat(buckets * FEATURE_SIZE, n_act)
+                t_bfeat = torch.from_numpy(flat_feat + bucket_shifts)
+
             dense = np.array(chunk['dense'], dtype=np.float32, copy=True)
             target = (
                 chunk['target'].astype(np.float32) * inv_res
@@ -222,7 +231,10 @@ class SelfplayDataset(Dataset):
             t_tgt  = torch.from_numpy(target)
 
             if not self.include_policy:
-                yield t_feat, t_off, t_den, t_tgt
+                if t_bfeat is not None:
+                    yield t_feat, t_off, t_den, t_tgt, t_bfeat
+                else:
+                    yield t_feat, t_off, t_den, t_tgt
                 continue
 
             n_pol = chunk['n_pol']
@@ -236,7 +248,7 @@ class SelfplayDataset(Dataset):
             np.divide(m_prob, np.where(p_sum > 0.0, p_sum, 1.0), out=m_prob)
 
             if not self.has_mov_feats:
-                yield (
+                out = (
                     t_feat, t_off, t_den, t_tgt,
                     torch.from_numpy(m_from),
                     torch.from_numpy(m_pto),
@@ -244,9 +256,10 @@ class SelfplayDataset(Dataset):
                     torch.from_numpy(m_prob),
                     torch.from_numpy(pmask),
                 )
+                yield (*out, t_bfeat) if t_bfeat is not None else out
             else:
                 m_feats = unpack_mov_bits_array(chunk['m_bits'])
-                yield (
+                out = (
                     t_feat, t_off, t_den, t_tgt,
                     torch.from_numpy(m_from),
                     torch.from_numpy(m_pto),
@@ -255,6 +268,7 @@ class SelfplayDataset(Dataset):
                     torch.from_numpy(pmask),
                     torch.from_numpy(m_feats),
                 )
+                yield (*out, t_bfeat) if t_bfeat is not None else out
 
     def __len__(self) -> int:
         return self.n_records

@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       model_tag:
-        description: 'Model generation tag (e.g. gen15)'
+        description: 'Model generation tag (e.g. gen16)'
         required: true
-        default: 'gen15'
+        default: 'gen16'
       teacher:
         description: 'Teacher/baseline .nnue checkpoint path'
         required: true
@@ -14,17 +14,29 @@ on:
       games_per_shard:
         description: 'Self-play games per shard (20 shards total)'
         required: true
-        default: '600'
+        default: '2000'
       iters:
-        description: 'MCTS iterations per move in self-play'
+        description: 'Full-search MCTS iterations per move in self-play'
         required: true
-        default: '5000'
+        default: '2500'
+      fast_iters:
+        description: 'Playout Cap fast-search iters (0 disables Playout Cap)'
+        required: true
+        default: '300'
+      full_prob:
+        description: 'Fraction of plies using full search & recorded (KataGo Playout Cap)'
+        required: true
+        default: '0.25'
+      open_random:
+        description: 'Fraction of games starting from clean random 4-ply openings'
+        required: true
+        default: '0.35'
       temp_plies:
         description: 'Opening temperature plies'
         required: true
         default: '8'
       dirichlet:
-        description: 'Root Dirichlet noise epsilon during self-play (0 disables)'
+        description: 'Root Dirichlet noise epsilon on full searches (0 disables)'
         required: true
         default: '0.25'
       q_weight:
@@ -36,13 +48,29 @@ on:
         required: true
         default: '0.50'
       hidden_size:
-        description: 'NNUE hidden layer width (32, 64, 128)'
+        description: 'NNUE shared hidden trunk width (32, 64, 128)'
         required: true
         default: '128'
-      rich_features:
-        description: 'Use NNUE v3 CHT4 format (20 dense + 10 tactical per-move features)'
+      val_hidden_size:
+        description: 'NNUE v4 dedicated value 2nd hidden layer width (0=v3, 64=v4)'
         required: true
-        default: 'true'
+        default: '64'
+      king_buckets:
+        description: 'NNUE v4 king quadrant buckets (1=v3, 4=v4)'
+        required: true
+        default: '4'
+      init_from:
+        description: 'Optional .pt checkpoint for warm-start (empty = random init)'
+        required: false
+        default: 'nnue/checkpoints/gen13.pt'
+      lr:
+        description: 'Initial learning rate (1e-3 for new arch, 4e-4 for same-arch warm-start)'
+        required: true
+        default: '1e-3'
+      replay_run_id:
+        description: 'Optional prior workflow run ID whose selfplay shards to blend into replay window'
+        required: false
+        default: ''
       epochs:
         description: 'Training epochs'
         required: true
@@ -58,7 +86,7 @@ on:
       base_seed:
         description: 'Base RNG seed'
         required: true
-        default: '1515'
+        default: '1616'
       auto_promote:
         description: 'Auto-promote and push to main if 1v3 FFA verdict is PROMOTE'
         type: boolean
@@ -107,24 +135,23 @@ jobs:
             --nnue ${{ github.event.inputs.teacher }} \
             --games ${{ github.event.inputs.games_per_shard }} \
             --iters ${{ github.event.inputs.iters }} \
+            --fast-iters ${{ github.event.inputs.fast_iters }} \
+            --full-prob ${{ github.event.inputs.full_prob }} \
+            --open-random ${{ github.event.inputs.open_random }} \
             --temp-plies ${{ github.event.inputs.temp_plies }} \
             --dirichlet ${{ github.event.inputs.dirichlet }} \
             --threads $(nproc) \
             --seed ${SHARD_SEED} \
             --out engine/selfplay_s${{ matrix.shard }}.txt
 
-      - name: Parse Shard to Binary
+      - name: Parse Shard to Binary (CHT4)
         run: |
           mkdir -p nnue/data/shards
-          EXTRA_ARGS=""
-          if [ "${{ github.event.inputs.rich_features }}" = "true" ]; then
-            EXTRA_ARGS="--v3"
-          fi
           python nnue/parse_selfplay.py \
             --input engine/selfplay_s${{ matrix.shard }}.txt \
             --output nnue/data/shards/shard_${{ matrix.shard }}.bin \
             --skip-opening 0 \
-            ${EXTRA_ARGS}
+            --v3
 
       - name: Upload Shard Dataset
         uses: actions/upload-artifact@v7
@@ -169,26 +196,48 @@ jobs:
           path: nnue/data/shards
           merge-multiple: true
 
+      - name: Download Replay Shards from Previous Run (Optional)
+        if: ${{ inputs.replay_run_id != '' }}
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.replay_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: selfplay-shard-*
+          path: nnue/data/replay_shards
+          merge-multiple: true
+
       - name: Merge Shard Datasets
         run: |
           ls -lh nnue/data/shards/
+          REPLAY_FILES=""
+          if [ -d nnue/data/replay_shards ]; then
+            ls -lh nnue/data/replay_shards/
+            REPLAY_FILES=$(ls nnue/data/replay_shards/shard_*.bin 2>/dev/null || true)
+          fi
           python nnue/merge_datasets.py \
-            --inputs nnue/data/shards/shard_*.bin \
+            --inputs nnue/data/shards/shard_*.bin ${REPLAY_FILES} \
             --output nnue/data/${{ github.event.inputs.model_tag }}_merged.bin
-          rm -rf nnue/data/shards
+          rm -rf nnue/data/shards nnue/data/replay_shards
 
-      - name: Train PyTorch NNUE (${{ github.event.inputs.epochs }} epochs, hidden=${{ github.event.inputs.hidden_size }})
+      - name: Train PyTorch NNUE (${{ github.event.inputs.epochs }} epochs, hidden=${{ github.event.inputs.hidden_size }}, buckets=${{ github.event.inputs.king_buckets }}, val_hid=${{ github.event.inputs.val_hidden_size }})
         run: |
           set -o pipefail
+          INIT_ARG=""
+          if [ -n "${{ github.event.inputs.init_from }}" ] && [ -f "${{ github.event.inputs.init_from }}" ]; then
+            INIT_ARG="--init-from ${{ github.event.inputs.init_from }}"
+          fi
           python -u nnue/train.py \
             --data nnue/data/${{ github.event.inputs.model_tag }}_merged.bin \
             --out nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt \
             --epochs ${{ github.event.inputs.epochs }} \
             --batch ${{ github.event.inputs.batch_size }} \
-            --lr 1e-3 \
+            --lr ${{ github.event.inputs.lr }} \
             --q-weight ${{ github.event.inputs.q_weight }} \
             --policy-weight ${{ github.event.inputs.policy_weight }} \
             --hidden ${{ github.event.inputs.hidden_size }} \
+            --val-hidden ${{ github.event.inputs.val_hidden_size }} \
+            --king-buckets ${{ github.event.inputs.king_buckets }} \
+            ${INIT_ARG} \
             --threads $(nproc) \
             --seed ${{ github.event.inputs.base_seed }} | tee engine/train_log_${{ github.event.inputs.model_tag }}.txt
 
@@ -240,6 +289,8 @@ jobs:
             --ffa "engine/ffa_result_${{ github.event.inputs.model_tag }}.txt" \
             --train-log "engine/train_log_${{ github.event.inputs.model_tag }}.txt" \
             --hidden "${{ github.event.inputs.hidden_size }}" \
+            --king-buckets "${{ github.event.inputs.king_buckets }}" \
+            --val-hidden "${{ github.event.inputs.val_hidden_size }}" \
             --out-env "$GITHUB_OUTPUT"
 
       - name: Commit Promotion, Redeploy Pages & Launch 96-Game Cloud Arena
@@ -262,7 +313,7 @@ jobs:
             tool/arena/flutteraji_worker/main.cpp \
             README.md \
             .antigravity/nnue_roadmap.md
-          git commit -m "Promote ${TAG} (NNUE v3, hidden=${{ github.event.inputs.hidden_size }}): ${{ steps.promote.outputs.ffa_score }} vs ${PREV_TAG} (${{ steps.promote.outputs.elo_str }})"
+          git commit -m "Promote ${TAG} (NNUE v4, ${{ github.event.inputs.king_buckets }}x1408->256->${{ github.event.inputs.hidden_size }}->val:${{ github.event.inputs.val_hidden_size }}): ${{ steps.promote.outputs.ffa_score }} vs ${PREV_TAG} (${{ steps.promote.outputs.elo_str }})"
           git pull --rebase origin main
           git push origin main
 

@@ -525,6 +525,81 @@ static bool testDrawScoring() {
     return allPass;
 }
 
+static bool testNNUEv4Incremental() {
+    NNUEModel m;
+    m.king_buckets    = 4;
+    m.dense_size      = NNUE_DENSE_SIZE_V3;
+    m.hidden_in       = NNUE_ACC_SIZE + NNUE_DENSE_SIZE_V3;
+    m.hidden_size     = 32;
+    m.val_hidden_size = 16;
+    m.has_policy      = false;
+    m.has_mov_feats   = false;
+    m.loaded          = true;
+
+    std::mt19937 rng(202604);
+    std::uniform_real_distribution<float> dist(-0.15f, 0.15f);
+    auto fill = [&](std::vector<float>& v, size_t n) {
+        v.resize(n);
+        for (size_t i = 0; i < n; i++) v[i] = dist(rng);
+    };
+    fill(m.acc_weight,     (size_t)NNUE_FEAT_SIZE * 4 * NNUE_ACC_SIZE);
+    fill(m.acc_bias,       NNUE_ACC_SIZE);
+    fill(m.hid_weight,     (size_t)m.hidden_size * m.hidden_in);
+    fill(m.hid_bias,       m.hidden_size);
+    fill(m.val_hid_weight, (size_t)m.val_hidden_size * m.hidden_size);
+    fill(m.val_hid_bias,   m.val_hidden_size);
+    fill(m.out_weight,     (size_t)NNUE_OUT_SIZE * m.val_hidden_size);
+    fill(m.out_bias,       NNUE_OUT_SIZE);
+
+    // Start from an open board where kings can freely cross all 4 quadrant boundaries
+    Board b;
+    b.load("4yK3/8/8/bK3bR3/3rR1yB2/8/8/3rK3*gK 12/7/3/5 r 42");
+    m.refresh_accumulator(b, b.nnue_acc);
+
+    auto checkParity = [&](const char* stage) -> bool {
+        if (b.turn == GAME_OVER) return true;
+        float incOut[4], refOut[4];
+        m.evaluate(b, incOut);
+        Board copy;
+        memcpy(&copy, &b, sizeof(Board));
+        copy.nnue_acc.zero();
+        m.evaluate(copy, refOut);
+        for (int i = 0; i < 4; i++) {
+            if (fabsf(incOut[i] - refOut[i]) > 1e-4f) {
+                printf("[FAIL] NNUEv4Incremental (%s): inc=%.6f ref=%.6f\n", stage, incOut[i], refOut[i]);
+                return false;
+            }
+        }
+        return true;
+    };
+
+    // Play 60 random moves (explicitly favoring king moves to cross quadrant boundaries), then unmake all 60!
+    int made = 0;
+    for (int step = 0; step < 60 && b.turn != GAME_OVER; step++) {
+        Move moves[MAX_MOVES];
+        int cnt = b.generateMoves(moves);
+        std::vector<Move> nonResign, kingMoves;
+        for (int i = 0; i < cnt; i++) {
+            if (moves[i] == RESIGN_MOVE) continue;
+            nonResign.push_back(moves[i]);
+            if ((b.board[moves[i].from] & PIECE_MASK) == KING) kingMoves.push_back(moves[i]);
+        }
+        if (nonResign.empty()) break;
+        const auto& pool = (!kingMoves.empty() && (step % 2 == 0)) ? kingMoves : nonResign;
+        Move chosen = pool[rng() % pool.size()];
+        b.makeMove(chosen, &m);
+        made++;
+        if (!checkParity("makeMove")) return false;
+    }
+    for (int step = 0; step < made; step++) {
+        b.unmakeMove(&m);
+        if (!checkParity("unmakeMove")) return false;
+    }
+
+    printf("[PASS] NNUEv4Incremental: %d king-bucket make/unmake steps matched full refresh\n", made);
+    return true;
+}
+
 static bool testMctsImprovements() {
     bool allPass = true;
 
@@ -847,6 +922,7 @@ int main(int argc, char* argv[]) {
     testCheckScoring();
     testDrawScoring();
     testMctsImprovements();
+    testNNUEv4Incremental();
     testMakeUnmakeDepth(2);
     testMakeUnmakeDepth(3);
     testMakeUnmakeDepth(4);
