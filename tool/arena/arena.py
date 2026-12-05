@@ -256,7 +256,7 @@ def main() -> None:
     ap.add_argument("--shard-only", action="store_true", help="Write shard JSON only (merge later via merge_arena.py)")
     ap.add_argument("--flutteraji-lib", type=Path, default=_default_referee_lib())
     ap.add_argument("--flutteraji-exe", type=Path, default=_default_flutteraji_exe())
-    ap.add_argument("--flutteraji-nnue", type=Path, default=REPO_ROOT / "nnue" / "checkpoints" / "gen13.nnue")
+    ap.add_argument("--flutteraji-nnue", type=Path, default=REPO_ROOT / "nnue" / "checkpoints" / "gen16.nnue")
     ap.add_argument("--rust-exe", type=Path, default=_default_rust_exe())
     ap.add_argument("--rust-weights", type=Path, default=ARENA_DIR / "external" / "weights.json")
     ap.add_argument("--chaturaj-dir", type=Path, default=ARENA_DIR / "external" / "Chaturaj")

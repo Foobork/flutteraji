@@ -35,7 +35,7 @@ static bool uciToMove(const std::string& s, Move& out) {
 }
 
 int main(int argc, char* argv[]) {
-    std::string nnuePath = (argc > 1) ? argv[1] : "nnue/checkpoints/gen13.nnue";
+    std::string nnuePath = (argc > 1) ? argv[1] : "nnue/checkpoints/gen16.nnue";
     NNUEModel nnue;
     if (!nnue.load(nnuePath)) {
         fprintf(stderr, "Failed to load NNUE: %s\n", nnuePath.c_str());
