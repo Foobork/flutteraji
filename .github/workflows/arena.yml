@@ -51,7 +51,7 @@ jobs:
 
     steps:
       - name: Checkout Flutteraji
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Clone Opponent Repositories
         run: |
@@ -83,7 +83,7 @@ jobs:
           cargo build --release --manifest-path tool/arena/chaturaji_engine_worker/Cargo.toml
 
       - name: Upload Compiled Arena Workers & Weights
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: arena-binaries
           path: |
@@ -104,7 +104,7 @@ jobs:
 
     steps:
       - name: Checkout Flutteraji
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Clone Chaturaj Opponent
         run: |
@@ -112,7 +112,7 @@ jobs:
           git clone --depth 1 https://github.com/ArnoUUU/Chaturaj.git tool/arena/external/Chaturaj
 
       - name: Download Compiled Arena Workers
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: arena-binaries
       - name: Mark Workers Executable
@@ -121,7 +121,7 @@ jobs:
           chmod +x tool/arena/chaturaji_engine_worker/target/release/chaturaji_engine_worker
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -151,7 +151,7 @@ jobs:
             --out arena_shards/shard_${{ matrix.shard }}.json
 
       - name: Upload Shard Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: arena-shard-${{ matrix.shard }}
           path: arena_shards/shard_${{ matrix.shard }}.json
@@ -167,17 +167,17 @@ jobs:
 
     steps:
       - name: Checkout Flutteraji
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
       - name: Download All Arena Shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: arena-shard-*
           path: arena_shards
@@ -200,7 +200,7 @@ jobs:
           cat arena_summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Full Tournament Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tournament-${{ inputs.tournament_id }}
           path: tournaments/${{ inputs.tournament_id }}

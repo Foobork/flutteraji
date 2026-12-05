@@ -81,10 +81,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -127,7 +127,7 @@ jobs:
             ${EXTRA_ARGS}
 
       - name: Upload Shard Dataset
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: selfplay-shard-${{ matrix.shard }}
           path: nnue/data/shards/shard_${{ matrix.shard }}.bin
@@ -143,12 +143,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -163,7 +163,7 @@ jobs:
           cmake --build engine/build --config Release -j$(nproc)
 
       - name: Download All Self-Play Shards
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: selfplay-shard-*
           path: nnue/data/shards
@@ -219,7 +219,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Model Weights & FFA Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ github.event.inputs.model_tag }}-artifacts
           path: |
