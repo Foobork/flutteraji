@@ -39,7 +39,7 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | True 1v3 FFA Match Harness | ✅ Complete | `engine/ffa_match.h` | Multi-threaded symmetric 1v3 + 3v1 paired-opening FFA eval |
 | Dynamic NNUE Hidden Width | ✅ Complete | `engine/nnue.{h,cpp}`, `lib/chaturaji/nnue.dart`, `nnue/` | Supports 32–256 hidden neurons from `.nnue` header |
 | Dual-Head Factorized PolicyNet | ✅ Complete | `engine/nnue.{h,cpp}`, `lib/chaturaji/nnue.dart`, `nnue/` | Format v2: `pol_from(64) + pol_pto(320) + pol_tac(16)` on shared hidden trunk |
-| Default Production Model | ✅ Active | `nnue/checkpoints/gen12.nnue` | **Gen 12 (`hidden=128`, NNUE v3: 20 dense + 10 tactical move feats)** — `0.624 ± 0.035` vs Gen 11 (400g 1v3 FFA, **+88 Elo**) |
+| Default Production Model | ✅ Active | `nnue/checkpoints/gen13.nnue` | **Gen 13 (`hidden=128`, NNUE v3)** — `0.555 ± 0.037` vs Gen 12 (400g 1v3 FFA, **+38 Elo**) |
 
 ---
 
@@ -60,6 +60,7 @@ $$\text{Score}(M_2) = \text{Points}(\text{Blue}) + \text{Points}(\text{Green})$$
 | **Gen 10** | 1.12M (`CHT3`, 8,000g GH Actions, `hidden=64`, PolicyNet v2) | `0.702 ± 0.034` vs Gen 9 (400g 1v3 FFA, +149 Elo) | Shattered the value-only plateau! 44.7% top-1 policy acc. |
 | **Gen 11** | 1.51M (`CHT3`, 8,000g PolicyNet self-play, `hidden=64`) | `0.559 ± 0.026` vs Gen 10 (800g 1v3 FFA, +41 Elo) | First PolicyNet → PolicyNet bootstrap; 47.8% top-1 policy acc. |
 | **Gen 12** | **2.64M (`CHT4`, 12,000g cloud self-play, `hidden=128`, NNUE v3)** | **`0.624 ± 0.035` vs Gen 11 (400g 1v3 FFA, +88 Elo)** | **NEW CHAMPION.** NNUE v3 (20 dense + 10 tactical per-move PolicyNet features, `q_weight=0.50`, 48.7% top-1 policy acc, +2.46 pts/g over Gen 11)! 🏆 |
+| **Gen 13** | **2.62M (`CHT4`, 12,000g Gen 12 self-play, `hidden=128`, NNUE v3)** | **`0.555 ± 0.037` vs Gen 12 (400g 1v3 FFA, +38 Elo)** | **NEW CHAMPION.** NNUE v3 bootstrap (54.3% top-1 policy acc, +0.74 pts/g)! 🏆 |
 
 ---
 

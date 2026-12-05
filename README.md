@@ -13,7 +13,7 @@ Chaturaji analysis tool and engine. Flutteraji combines a Flutter UI for explori
 - **Graph-based exploration**: Track positions as a directed graph; export and import analysis graphs.
 - **FEN support**: Load and generate Forsyth–Edwards Notation adapted for four-player Chaturaji.
 - **C++ engine**: Fast 0x88 board, make/unmake, hand-crafted eval, MCTS, self-play, and head-to-head NNUE matches. Exposed to Dart via FFI (`chaturaji.dll`).
-- **NNUE (Dual-Head Policy+Value v3)**: Relative-perspective network serving as both MCTS leaf value evaluator and tactical move-prior PolicyNet (`1408 → 256 + 20 dense → 128`, with 10 position-conditioned per-move tactical features). Gen 12 (trained on 2.64M positions from 12,000 PolicyNet-guided cloud self-play games) is the current champion loaded by the UI (`nnue/checkpoints/gen12.nnue`), beating Gen 11 by `0.624 ± 0.035` (+88 Elo) across 400 symmetric 1v3 FFA games.
+- **NNUE (Dual-Head Policy+Value v3)**: Relative-perspective network serving as both MCTS leaf value evaluator and tactical move-prior PolicyNet (`1408 → 256 + 20 dense → 128`, with 10 position-conditioned per-move tactical features). Gen 13 (trained on 2.62M positions from cloud self-play) is the current champion loaded by the UI (`nnue/checkpoints/gen13.nnue`), beating Gen 12 by `0.555 ± 0.037` (+38 Elo) across 400 symmetric 1v3 FFA games.
 - **WebAssembly**: Compiles to WebAssembly (Wasm-GC) for instant browser-based analysis on GitHub Pages.
 
 ## Getting Started
@@ -39,7 +39,7 @@ flutter pub get
 flutter run -d windows
 ```
 
-On Windows desktop the app loads `engine/chaturaji.dll` and, if present, `nnue/checkpoints/gen12.nnue` (falling back to `gen11.nnue` / `gen10.nnue` / `gen9.nnue` / `gen8.nnue` / `gen4.nnue`). Without the DLL it falls back to the Dart board/MCTS path.
+On Windows desktop the app loads `engine/chaturaji.dll` and, if present, `nnue/checkpoints/gen13.nnue` (falling back to `gen12.nnue` / `gen11.nnue` / `gen10.nnue` / `gen9.nnue` / `gen8.nnue` / `gen4.nnue`). Without the DLL it falls back to the Dart board/MCTS path.
 
 ## Project Structure
 
@@ -73,7 +73,8 @@ Self-play generations are trained in `nnue/` and evaluated with `engine` match m
 | 9 | 0.520 ± 0.026 vs Gen 8 (800g 1v3 FFA) | `hidden=64`, 8-shard GH Actions training (1.17M pos), FPU PUCT + Claim-Win + tree reuse |
 | 10 | 0.702 ± 0.034 vs Gen 9 (400g 1v3 FFA) | Dual-head factorized PolicyNet v2 (`hidden=64`, 44.7% top-1 policy acc, +149 Elo) |
 | 11 | 0.559 ± 0.026 vs Gen 10 (800g 1v3 FFA) | First PolicyNet → PolicyNet bootstrap (1.51M pos, 47.8% top-1 policy acc, +41 Elo) |
-| **12** | **0.624 ± 0.035 vs Gen 11 (400g 1v3 FFA)** | **NEW CHAMPION (+88 Elo over Gen 11).** NNUE v3 (`hidden=128`, 20 dense + 10 tactical move features, 2.64M pos, 48.7% top-1 policy acc) |
+| 12 | 0.624 ± 0.035 vs Gen 11 (400g 1v3 FFA) |  NNUE v3 (`hidden=128`, 20 dense + 10 tactical move features, 2.64M pos, 48.7% top-1 policy acc) |
+| **13** | **0.555 ± 0.037 vs Gen 12 (400g 1v3 FFA)** | **NEW CHAMPION (+38 Elo over Gen 12).** NNUE v3 (`hidden=128`, 2.62M pos, 54.3% top-1 policy acc, +0.74 pts/g) |
 
 Training details, root-cause diagnosis, and future improvement roadmap live in [`.antigravity/nnue_roadmap.md`](.antigravity/nnue_roadmap.md).
 
