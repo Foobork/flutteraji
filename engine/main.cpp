@@ -350,8 +350,177 @@ static bool testDrawScoring() {
         }
     }
 
+    // 5. 50-move rule: 50 * popCount() plies (100 for 2p, 150 for 3p, 200 for 4p) + unmake
+    {
+        auto runFiftyMoveTest = [&](int numPlayers, int expectedPlies) -> bool {
+            Board b;
+            b.clear();
+            b.turn = RED;
+            b.liveColors = (1u << RED) | (1u << YELLOW);
+            b.board[96]  = RED | KING;      // a2
+            b.board[112] = RED | ROOK;      // a1
+            b.board[23]  = YELLOW | KING;   // h7
+            b.board[0]   = YELLOW | ROOK;   // a8
+            if (numPlayers >= 3) {
+                b.liveColors |= (1u << BLUE);
+                b.board[39] = BLUE | KING;  // h6
+                b.board[32] = BLUE | ROOK;  // a6
+            }
+            if (numPlayers >= 4) {
+                b.liveColors |= (1u << GREEN);
+                b.board[71] = GREEN | KING; // h4
+                b.board[64] = GREEN | ROOK; // a4
+            }
+
+            int redMoves = 0;
+            int redKingSq = 96;
+            int redRookSq = 112;
+            int blueRookSq = 32;
+            int yellowRookSq = 0;
+            int greenRookSq = 64;
+
+            for (int step = 1; step <= expectedPlies; step++) {
+                Move m = RESIGN_MOVE;
+                if (b.turn == RED) {
+                    if (redMoves > 0 && redMoves % 8 == 0) {
+                        m = {(uint8_t)redKingSq, (uint8_t)(redKingSq + 1)};
+                        redKingSq++;
+                    } else {
+                        int nextSq = 112 + ((redMoves + 1) % 8);
+                        if (nextSq == redRookSq) nextSq = 112 + ((nextSq + 1) % 8);
+                        m = {(uint8_t)redRookSq, (uint8_t)nextSq};
+                        redRookSq = nextSq;
+                    }
+                    redMoves++;
+                } else if (b.turn == BLUE) {
+                    int nextSq = (blueRookSq == 32) ? 33 : 32;
+                    m = {(uint8_t)blueRookSq, (uint8_t)nextSq};
+                    blueRookSq = nextSq;
+                } else if (b.turn == YELLOW) {
+                    int nextSq = (yellowRookSq == 0) ? 1 : 0;
+                    m = {(uint8_t)yellowRookSq, (uint8_t)nextSq};
+                    yellowRookSq = nextSq;
+                } else if (b.turn == GREEN) {
+                    int nextSq = (greenRookSq == 64) ? 65 : 64;
+                    m = {(uint8_t)greenRookSq, (uint8_t)nextSq};
+                    greenRookSq = nextSq;
+                }
+
+                b.makeMove(m, nullptr);
+
+                if (step < expectedPlies) {
+                    if (b.turn == GAME_OVER || b.halfmoveClock != step) {
+                        printf("[FAIL] DrawScoring 50-move (%dp) ended early at step %d (turn=%d, hmc=%d)\n",
+                               numPlayers, step, b.turn, b.halfmoveClock);
+                        return false;
+                    }
+                } else {
+                    if (b.turn != GAME_OVER || b.halfmoveClock != expectedPlies || b.points[RED] != 2) {
+                        printf("[FAIL] DrawScoring 50-move (%dp) did not draw at %d (turn=%d, hmc=%d, red=%d)\n",
+                               numPlayers, expectedPlies, b.turn, b.halfmoveClock, b.points[RED]);
+                        return false;
+                    }
+                }
+            }
+
+            // Unmake last move must restore pre-draw state and halfmoveClock
+            b.unmakeMove(nullptr);
+            if (b.turn == GAME_OVER || b.halfmoveClock != expectedPlies - 1 || b.points[RED] != 0) {
+                printf("[FAIL] DrawScoring 50-move (%dp) unmake failed (turn=%d, hmc=%d, red=%d)\n",
+                       numPlayers, b.turn, b.halfmoveClock, b.points[RED]);
+                return false;
+            }
+            return true;
+        };
+
+        if (!runFiftyMoveTest(2, 100)) allPass = false;
+        if (!runFiftyMoveTest(3, 150)) allPass = false;
+        if (!runFiftyMoveTest(4, 200)) allPass = false;
+    }
+
+    // 6. 50-move clock resets on pawn move, capture, and resignation
+    {
+        Board b;
+        b.reset();
+        b.makeMove({113, 82}, nullptr); // Red Nb1-c3 (reversible)
+        b.makeMove({16, 34}, nullptr);  // Blue Na7-c6 (reversible)
+        if (b.halfmoveClock != 2) {
+            printf("[FAIL] DrawScoring halfmoveClock expected 2, got %d\n", b.halfmoveClock);
+            allPass = false;
+        }
+        b.makeMove({21, 37}, nullptr);  // Yellow pawn f7-f6 (irreversible)
+        if (b.halfmoveClock != 0) {
+            printf("[FAIL] DrawScoring pawn move did not reset halfmoveClock (got %d)\n", b.halfmoveClock);
+            allPass = false;
+        }
+        b.makeMove({103, 85}, nullptr); // Green Nh2-f3 (reversible)
+        if (b.halfmoveClock != 1) {
+            printf("[FAIL] DrawScoring halfmoveClock expected 1 after Green move, got %d\n", b.halfmoveClock);
+            allPass = false;
+        }
+        b.makeMove(RESIGN_MOVE, nullptr); // Red resigns (irreversible)
+        if (b.halfmoveClock != 0) {
+            printf("[FAIL] DrawScoring resign did not reset halfmoveClock (got %d)\n", b.halfmoveClock);
+            allPass = false;
+        }
+        b.unmakeMove(nullptr);
+        if (b.halfmoveClock != 1) {
+            printf("[FAIL] DrawScoring unmake resign did not restore halfmoveClock=1 (got %d)\n", b.halfmoveClock);
+            allPass = false;
+        }
+    }
+
+    // 7. Double check resets threefold repetition, but does NOT reset 50-move clock
+    {
+        Board b;
+        b.clear();
+        b.liveColors = (1u << RED) | (1u << BLUE) | (1u << YELLOW);
+        b.turn = RED;
+        b.board[112] = RED | KING;    // a1
+        b.board[67]  = RED | ROOK;    // d4 -> d5 (51) double-checks Blue K@d8 and Yellow K@h5
+        b.board[3]   = BLUE | KING;   // d8
+        b.board[32]  = BLUE | ROOK;   // a6
+        b.board[55]  = YELLOW | KING; // h5
+        b.board[16]  = YELLOW | ROOK; // a7
+
+        Move cycle[6] = {
+            {67, 51}, // Red Rd4-d5++ (double check: +1 pt, resets rep, does NOT reset 50-move)
+            {32, 33}, // Blue Ra6-b6
+            {16, 17}, // Yellow Ra7-b7
+            {51, 67}, // Red Rd5-d4
+            {33, 32}, // Blue Rb6-a6
+            {17, 16}, // Yellow Rb7-a7
+        };
+
+        // 25 full cycles = 150 plies (3 active players -> 50-move draw at ply 150)
+        for (int step = 1; step <= 150; step++) {
+            b.makeMove(cycle[(step - 1) % 6], nullptr);
+            if (step < 150) {
+                if (b.turn == GAME_OVER || b.halfmoveClock != step) {
+                    printf("[FAIL] DrawScoring double-check cycle ended early at ply %d (turn=%d, hmc=%d)\n",
+                           step, b.turn, b.halfmoveClock);
+                    allPass = false;
+                    break;
+                }
+            } else {
+                if (b.turn != GAME_OVER || b.halfmoveClock != 150 ||
+                    b.points[RED] != 27 || b.points[BLUE] != 2 || b.points[YELLOW] != 2) {
+                    printf("[FAIL] DrawScoring double-check 50-move draw mismatch: turn=%d hmc=%d pts=%d/%d/%d\n",
+                           b.turn, b.halfmoveClock, b.points[RED], b.points[BLUE], b.points[YELLOW]);
+                    allPass = false;
+                }
+            }
+        }
+        b.unmakeMove(nullptr);
+        if (b.turn != YELLOW || b.halfmoveClock != 149 || b.points[RED] != 25) {
+            printf("[FAIL] DrawScoring double-check unmake failed: turn=%d hmc=%d red=%d\n",
+                   b.turn, b.halfmoveClock, b.points[RED]);
+            allPass = false;
+        }
+    }
+
     if (allPass) {
-        printf("[PASS] DrawScoring: threefold repetition, dead-king split, and unmake passed\n");
+        printf("[PASS] DrawScoring: threefold repetition, 50-move rule, dead-king split, and unmake passed\n");
     }
     return allPass;
 }

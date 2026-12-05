@@ -144,5 +144,134 @@ void main() {
       board.load('*bK6yK/8/8/8/8/8/8/rK6*gK 0/0/0/0 r 0');
       expect(board.liveColors, {red, yellow});
     });
+
+    test('50-move rule triggers at 50 * liveColors plies (2p=100, 3p=150, 4p=200)', () {
+      void runFiftyMoveTest(int numPlayers, int expectedPlies) {
+        final board = Board()..clear();
+        board.turn = red;
+        board.liveColors = {red, yellow};
+        board.board[96] = red | king;      // a2
+        board.board[112] = red | rook;     // a1
+        board.board[23] = yellow | king;   // h7
+        board.board[0] = yellow | rook;    // a8
+        if (numPlayers >= 3) {
+          board.liveColors.add(blue);
+          board.board[39] = blue | king;   // h6
+          board.board[32] = blue | rook;   // a6
+        }
+        if (numPlayers >= 4) {
+          board.liveColors.add(green);
+          board.board[71] = green | king;  // h4
+          board.board[64] = green | rook;  // a4
+        }
+
+        int redMoves = 0;
+        int redKingSq = 96;
+        int redRookSq = 112;
+        int blueRookSq = 32;
+        int yellowRookSq = 0;
+        int greenRookSq = 64;
+
+        for (int step = 1; step <= expectedPlies; step++) {
+          late Move m;
+          if (board.turn == red) {
+            if (redMoves > 0 && redMoves % 8 == 0) {
+              m = Move(redKingSq, redKingSq + 1);
+              redKingSq++;
+            } else {
+              int nextSq = 112 + ((redMoves + 1) % 8);
+              if (nextSq == redRookSq) nextSq = 112 + ((nextSq + 1) % 8);
+              m = Move(redRookSq, nextSq);
+              redRookSq = nextSq;
+            }
+            redMoves++;
+          } else if (board.turn == blue) {
+            final nextSq = (blueRookSq == 32) ? 33 : 32;
+            m = Move(blueRookSq, nextSq);
+            blueRookSq = nextSq;
+          } else if (board.turn == yellow) {
+            final nextSq = (yellowRookSq == 0) ? 1 : 0;
+            m = Move(yellowRookSq, nextSq);
+            yellowRookSq = nextSq;
+          } else {
+            final nextSq = (greenRookSq == 64) ? 65 : 64;
+            m = Move(greenRookSq, nextSq);
+            greenRookSq = nextSq;
+          }
+
+          board.makeMove(m);
+
+          if (step < expectedPlies) {
+            expect(board.turn, isNot(gameOver),
+                reason: '$numPlayers-player 50-move should not end at ply $step');
+            expect(board.halfmoveClock, step);
+          } else {
+            expect(board.turn, gameOver,
+                reason: '$numPlayers-player 50-move should draw at ply $expectedPlies');
+            expect(board.halfmoveClock, expectedPlies);
+            expect(board.points[red], 2);
+          }
+        }
+      }
+
+      runFiftyMoveTest(2, 100);
+      runFiftyMoveTest(3, 150);
+      runFiftyMoveTest(4, 200);
+    });
+
+    test('50-move clock resets on pawn move, capture, and resignation, and is copied', () {
+      final board = Board()..reset();
+      board.makeMove(Move(113, 82)); // Red Nb1-c3 (reversible)
+      board.makeMove(Move(16, 34));  // Blue Na7-c6 (reversible)
+      expect(board.halfmoveClock, 2);
+
+      final copy = Board.copy(board);
+      expect(copy.halfmoveClock, 2);
+
+      board.makeMove(Move(21, 37));  // Yellow pawn f7-f6 (irreversible)
+      expect(board.halfmoveClock, 0);
+
+      board.makeMove(Move(103, 85)); // Green Nh2-f3 (reversible)
+      expect(board.halfmoveClock, 1);
+
+      board.makeMove(resignMove);    // Red resigns (irreversible)
+      expect(board.halfmoveClock, 0);
+    });
+
+    test('Double check resets threefold repetition, but does NOT reset 50-move clock', () {
+      final board = Board()..clear();
+      board.liveColors = {red, blue, yellow};
+      board.turn = red;
+      board.board[112] = red | king;    // a1
+      board.board[67] = red | rook;     // d4 -> d5 (51) double-checks Blue K@d8 & Yellow K@h5
+      board.board[3] = blue | king;     // d8
+      board.board[32] = blue | rook;    // a6
+      board.board[55] = yellow | king;  // h5
+      board.board[16] = yellow | rook;  // a7
+
+      final cycle = [
+        Move(67, 51), // Red Rd4-d5++ (double check: +1 pt, resets rep, does NOT reset 50-move)
+        Move(32, 33), // Blue Ra6-b6
+        Move(16, 17), // Yellow Ra7-b7
+        Move(51, 67), // Red Rd5-d4
+        Move(33, 32), // Blue Rb6-a6
+        Move(17, 16), // Yellow Rb7-a7
+      ];
+
+      // 25 full cycles = 150 plies (3 active players -> 50-move draw at ply 150)
+      for (int step = 1; step <= 150; step++) {
+        board.makeMove(cycle[(step - 1) % 6]);
+        if (step < 150) {
+          expect(board.turn, isNot(gameOver),
+              reason: 'Double-check cycle should not end by repetition at ply $step');
+          expect(board.halfmoveClock, step);
+        } else {
+          expect(board.turn, gameOver,
+              reason: '50-move rule must still trigger at ply 150 despite double checks');
+          expect(board.halfmoveClock, 150);
+          expect(board.points, [27, 2, 2, 0]);
+        }
+      }
+    });
   });
 }

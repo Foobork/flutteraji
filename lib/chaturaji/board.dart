@@ -87,6 +87,8 @@ class Board {
   // repStart is the entry index of the last irreversible position.
   List<int> posHistory = [];
   int repStart = 0;
+  // Reversible plies since last capture, pawn move, or resignation.
+  int halfmoveClock = 0;
 
   static final Uint32List _zobristPiece = _initZobrist(64 * 40 * 2, 0x43484154);
   static final Uint32List _zobristTurn = _initZobrist(4 * 2, 0x5552414A);
@@ -115,6 +117,7 @@ class Board {
     ply = other.ply;
     posHistory = List<int>.from(other.posHistory);
     repStart = other.repStart;
+    halfmoveClock = other.halfmoveClock;
   }
 
   /// reset to start position
@@ -241,6 +244,7 @@ class Board {
     ply = 0;
     posHistory.clear();
     repStart = 0;
+    halfmoveClock = 0;
   }
 
   List<Move> generateMoves() {
@@ -315,6 +319,7 @@ class Board {
     }
 
     bool irreversible = move == resignMove;
+    bool scoredCheckBonus = false;
 
     if (move == resignMove) {
       markDead(turn);
@@ -395,8 +400,10 @@ class Board {
 
       if (newChecks == 2) {
         points[turn] += 1;
+        scoredCheckBonus = true;
       } else if (newChecks == 3) {
         points[turn] += 5;
+        scoredCheckBonus = true;
       }
     }
 
@@ -406,14 +413,22 @@ class Board {
       if (liveColors.length == 1) {
         deadKingPoints(liveColors.first);
       }
+      halfmoveClock = 0;
       turn = gameOver;
     } else {
       do {
         turn = (turn + 1) & colorMask;
       } while (!liveColors.contains(turn));
 
-      final reps = _recordCurrentPosition(irreversible: irreversible);
-      if (reps >= 3) {
+      final reps = _recordCurrentPosition(
+        irreversible: irreversible || scoredCheckBonus,
+      );
+      if (irreversible) {
+        halfmoveClock = 0;
+      } else {
+        halfmoveClock++;
+      }
+      if (reps >= 3 || halfmoveClock >= 50 * liveColors.length) {
         awardDrawPoints();
         turn = gameOver;
       }

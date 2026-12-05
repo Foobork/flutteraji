@@ -91,9 +91,10 @@ struct UndoInfo {
     uint8_t deadCount;
     uint8_t deadColors[4];
 
-    // Repetition history state before move
+    // Repetition & 50-move history state before move
     int prevRepStart;
     int prevHistoryCount;
+    int prevHalfmoveClock;
 };
 
 // --- Board ---
@@ -109,6 +110,7 @@ public:
     uint64_t posHistory[1024];
     int historyCount;
     int repStart;
+    int halfmoveClock;      // reversible plies since last capture, pawn move, or resignation
 
     // Incremental NNUE
     mutable Accumulator nnue_acc;
@@ -117,7 +119,7 @@ public:
     UndoInfo undoStack[1024];
     int undoCount;
 
-    Board() : historyCount(0), repStart(0), undoCount(0) {
+    Board() : historyCount(0), repStart(0), halfmoveClock(0), undoCount(0) {
         clear();
     }
 
@@ -128,6 +130,7 @@ public:
         turn = RED;
         historyCount = 0;
         repStart = 0;
+        halfmoveClock = 0;
         undoCount = 0;
         ply = 0;
         nnue_acc.zero();

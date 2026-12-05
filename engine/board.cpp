@@ -239,6 +239,7 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
     undo.deadCount = 0;
     undo.prevRepStart = repStart;
     undo.prevHistoryCount = historyCount;
+    undo.prevHalfmoveClock = halfmoveClock;
 
     // Ensure initial position is recorded even if board was set up manually (without load())
     if (historyCount == 0 && turn != GAME_OVER) {
@@ -353,28 +354,35 @@ void Board::makeMove(const Move& move, const NNUEModel* nnue) {
                 if (isColorLive(c)) { deadKingPoints(c); break; }
             }
         }
+        halfmoveClock = 0;
         turn = GAME_OVER;
     } else {
         do {
             turn = (turn + 1) & COLOR_MASK;
         } while (!isColorLive(turn));
 
-        // Record position hash and check threefold repetition
+        // Record position hash and check threefold repetition / 50-move rule
         uint64_t h = computePositionHash();
         if (historyCount < 1024) {
             posHistory[historyCount++] = h;
         }
         if (irreversible) {
+            halfmoveClock = 0;
+        } else {
+            halfmoveClock++;
+        }
+        int reps = 1;
+        if (irreversible || undo.newChecks > 0) {
             repStart = historyCount - 1;
         } else {
-            int reps = 0;
+            reps = 0;
             for (int i = repStart; i < historyCount; i++) {
                 if (posHistory[i] == h) reps++;
             }
-            if (reps >= 3) {
-                awardDrawPoints();
-                turn = GAME_OVER;
-            }
+        }
+        if (reps >= 3 || halfmoveClock >= 50 * popCount()) {
+            awardDrawPoints();
+            turn = GAME_OVER;
         }
     }
     ply++;
@@ -422,6 +430,7 @@ void Board::unmakeMove(const NNUEModel* nnue) {
     memcpy(points, undo.points, sizeof(points));
     repStart = undo.prevRepStart;
     historyCount = undo.prevHistoryCount;
+    halfmoveClock = undo.prevHalfmoveClock;
     ply--;
 
     if (undo.move != RESIGN_MOVE) {

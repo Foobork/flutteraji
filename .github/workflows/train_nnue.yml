@@ -4,21 +4,21 @@ on:
   workflow_dispatch:
     inputs:
       model_tag:
-        description: 'Model generation tag (e.g. gen13)'
+        description: 'Model generation tag (e.g. gen15)'
         required: true
-        default: 'gen13'
+        default: 'gen15'
       teacher:
         description: 'Teacher/baseline .nnue checkpoint path'
         required: true
-        default: 'nnue/checkpoints/gen12.nnue'
+        default: 'nnue/checkpoints/gen13.nnue'
       games_per_shard:
-        description: 'Self-play games per shard (12 shards total)'
+        description: 'Self-play games per shard (20 shards total)'
         required: true
-        default: '1000'
+        default: '600'
       iters:
         description: 'MCTS iterations per move in self-play'
         required: true
-        default: '1500'
+        default: '5000'
       temp_plies:
         description: 'Opening temperature plies'
         required: true
@@ -58,7 +58,7 @@ on:
       base_seed:
         description: 'Base RNG seed'
         required: true
-        default: '1313'
+        default: '1515'
       auto_promote:
         description: 'Auto-promote and push to main if 1v3 FFA verdict is PROMOTE'
         type: boolean
@@ -77,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
 
     steps:
       - name: Checkout repository
