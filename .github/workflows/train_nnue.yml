@@ -58,7 +58,17 @@ on:
       base_seed:
         description: 'Base RNG seed'
         required: true
-        default: '1212'
+        default: '1313'
+      auto_promote:
+        description: 'Auto-promote and push to main if 1v3 FFA verdict is PROMOTE'
+        type: boolean
+        required: false
+        default: true
+      run_arena:
+        description: 'Auto-launch 96-game 4-Way Cloud Arena and publish to GitHub Pages after promotion'
+        type: boolean
+        required: false
+        default: true
 
 jobs:
   selfplay:
@@ -127,10 +137,15 @@ jobs:
     name: Train & 1v3 FFA Eval (${{ github.event.inputs.model_tag }})
     needs: selfplay
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -164,7 +179,8 @@ jobs:
 
       - name: Train PyTorch NNUE (${{ github.event.inputs.epochs }} epochs, hidden=${{ github.event.inputs.hidden_size }})
         run: |
-          python nnue/train.py \
+          set -o pipefail
+          python -u nnue/train.py \
             --data nnue/data/${{ github.event.inputs.model_tag }}_merged.bin \
             --out nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt \
             --epochs ${{ github.event.inputs.epochs }} \
@@ -174,16 +190,18 @@ jobs:
             --policy-weight ${{ github.event.inputs.policy_weight }} \
             --hidden ${{ github.event.inputs.hidden_size }} \
             --threads $(nproc) \
-            --seed ${{ github.event.inputs.base_seed }}
+            --seed ${{ github.event.inputs.base_seed }} | tee engine/train_log_${{ github.event.inputs.model_tag }}.txt
 
       - name: Export NNUE Binary Weights
         run: |
           python nnue/export.py \
             -c nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt \
             -o nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue
+          ./engine/build/chaturaji probe --nnue nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue
 
       - name: Run Symmetric 1v3 FFA Match vs Teacher
         run: |
+          set -o pipefail
           ./engine/build/chaturaji ffa \
             --candidate nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue \
             --baseline ${{ github.event.inputs.teacher }} \
@@ -208,3 +226,67 @@ jobs:
             nnue/checkpoints/${{ github.event.inputs.model_tag }}.nnue
             nnue/checkpoints/${{ github.event.inputs.model_tag }}.pt
             engine/ffa_result_${{ github.event.inputs.model_tag }}.txt
+            engine/train_log_${{ github.event.inputs.model_tag }}.txt
+
+      - name: Evaluate Promotion Verdict
+        id: promote
+        if: ${{ inputs.auto_promote == true }}
+        run: |
+          PREV_TAG=$(basename "${{ github.event.inputs.teacher }}" .nnue)
+          echo "prev_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+          python tool/promote_model.py \
+            --tag "${{ github.event.inputs.model_tag }}" \
+            --prev "${PREV_TAG}" \
+            --ffa "engine/ffa_result_${{ github.event.inputs.model_tag }}.txt" \
+            --train-log "engine/train_log_${{ github.event.inputs.model_tag }}.txt" \
+            --hidden "${{ github.event.inputs.hidden_size }}" \
+            --out-env "$GITHUB_OUTPUT"
+
+      - name: Commit Promotion, Redeploy Pages & Launch 96-Game Cloud Arena
+        if: ${{ inputs.auto_promote == true && steps.promote.outputs.promoted == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.model_tag }}"
+          PREV_TAG="${{ steps.promote.outputs.prev_tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            "nnue/checkpoints/${TAG}.nnue" \
+            "nnue/checkpoints/${TAG}.pt" \
+            pubspec.yaml \
+            lib/engine/engine_loader_io.dart \
+            lib/gui/chaturaji_controller.dart \
+            tool/package_release.py \
+            tool/arena/arena.py \
+            tool/arena/flutteraji_worker/main.cpp \
+            README.md \
+            .antigravity/nnue_roadmap.md
+          git commit -m "Promote ${TAG} (NNUE v3, hidden=${{ github.event.inputs.hidden_size }}): ${{ steps.promote.outputs.ffa_score }} vs ${PREV_TAG} (${{ steps.promote.outputs.elo_str }})"
+          git pull --rebase origin main
+          git push origin main
+
+          gh workflow run deploy_web.yml --ref main
+
+          if [ "${{ inputs.run_arena }}" = "true" ]; then
+            gh workflow run arena.yml --ref main \
+              -f "tournament_id=${{ steps.promote.outputs.tournament_id }}" \
+              -f "title=${{ steps.promote.outputs.arena_title }}" \
+              -f "flutteraji_nnue=nnue/checkpoints/${TAG}.nnue" \
+              -f "flutteraji_note=${{ steps.promote.outputs.arena_note }}" \
+              -f "rounds=4" \
+              -f "time_ms=150" \
+              -f "seed=2026" \
+              -f "rust_branch=nnue-mcts" \
+              -f "publish=true"
+          fi
+
+          {
+            echo ""
+            echo "### Auto-Promotion Complete"
+            echo "- Promoted **${TAG}** (\`${{ steps.promote.outputs.ffa_score }}\`, **${{ steps.promote.outputs.elo_str }}**, \`${{ steps.promote.outputs.top1_acc }}\` top-1 policy acc)"
+            echo "- Dispatched \`deploy_web.yml\` to refresh GitHub Pages"
+            if [ "${{ inputs.run_arena }}" = "true" ]; then
+              echo "- Dispatched 96-game 4-Way Cloud Arena: \`${{ steps.promote.outputs.tournament_id }}\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
