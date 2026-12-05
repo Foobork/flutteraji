@@ -1,6 +1,43 @@
 {
   "tournaments": [
     {
+      "id": "2026-12-05_4way_150ms_gen16_v4",
+      "title": "4-Way Chaturaji Engine Championship (Gen 16 NNUE v4)",
+      "date": "2026-12-05",
+      "subtitle": "96 games \u00b7 150 ms/move \u00b7 Flutteraji (0.835) vs chaturaji-engine (0.707) vs Chaturaj",
+      "json": "2026-12-05_4way_150ms_gen16_v4/tournament.json",
+      "pgn4": "2026-12-05_4way_150ms_gen16_v4/tournament.pgn4",
+      "graph": "2026-12-05_4way_150ms_gen16_v4/tournament_graph.txt",
+      "readme": "2026-12-05_4way_150ms_gen16_v4/README.md",
+      "notes": "96 balanced clean-opening games (seed=2026, 150 ms/move single-threaded on identical GitHub Actions ubuntu-latest runners). Winner: Flutteraji (0.835 \u00b1 0.049 FFA).",
+      "engines": {
+        "Flutteraji": {
+          "repo": "https://github.com/Foobork/flutteraji",
+          "repoLabel": "Foobork/flutteraji",
+          "lang": "C++ (AVX2) / Flutter",
+          "summary": "FPU-PUCT MCTS (C=5.0, FPU=2.2) with cross-move subtree reuse, 2-player Claim-Win filter, and Gen 16 Dual-Head NNUE v4 (4x1408->256+20->128->val:64 value + tactical 10-feature PolicyNet, 57.0% top-1 policy accuracy, +39 Elo over Gen 13)."
+        },
+        "chaturaji-engine": {
+          "repo": "https://github.com/manfredmirsch/chaturaji-engine",
+          "repoLabel": "manfredmirsch/chaturaji-engine",
+          "lang": "Rust (release + LTO)",
+          "summary": "FPU-PUCT MCTS with subtree reuse, an embedded learned PolicyNet, and a 7.2M-step self-play NNUE (nnue-state release weights, commit ee10a25)."
+        },
+        "Chaturaj-Greedy": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python",
+          "summary": "Paranoid alpha-beta search with a hand-crafted material and threat evaluation heuristic from the Chaturaj project (commit 2a2194a)."
+        },
+        "Chaturaj-MLP": {
+          "repo": "https://github.com/ArnoUUU/Chaturaj",
+          "repoLabel": "ArnoUUU/Chaturaj",
+          "lang": "Python / PyTorch",
+          "summary": "AlphaZero-style PUCT MCTS paired with Chaturaj's 3M-parameter PyTorch MLP (BEST_taran0915_model.pt), running single-threaded on CPU (commit 2a2194a)."
+        }
+      }
+    },
+    {
       "id": "2026-12-05_4way_150ms_gen13_v3",
       "title": "4-Way Chaturaji Engine Championship (Gen 13 NNUE v3)",
       "date": "2026-12-05",
