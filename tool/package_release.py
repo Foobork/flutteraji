@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-VERSION = "v2.0.0"
+VERSION = "v2.1.0"
 DIST_DIR = REPO_ROOT / 'dist' / f'flutteraji-windows-x64-{VERSION}'
 ZIP_PATH = REPO_ROOT / 'dist' / f'flutteraji-windows-x64-{VERSION}.zip'
 
@@ -46,22 +46,22 @@ readme_content = f"""Flutteraji - Chaturaji Analysis Tool & Engine ({VERSION})
 Quick Start:
 1. Double-click `flutteraji.exe` to launch the graphical analysis board.
 2. The app automatically loads the native C++ AVX2 engine (`chaturaji.dll`)
-   and the Gen 12 NNUE v3 neural network champion (`nnue/checkpoints/gen12.nnue`).
+   and the Gen 16 NNUE v4 neural network champion (`nnue/checkpoints/gen16.nnue`).
 
 What's New in {VERSION}:
-- 🏆 Generation 12 NNUE v3 Champion (#1 in 96-game 4-Way Championship: 0.837 +- 0.041 FFA, 59.4% H2H vs chaturaji-engine)
-- 🧠 Dual-Head Policy+Value NNUE v3 (1408->256+20 dense->128 with 10 tactical per-move PolicyNet features, 48.7% top-1 accuracy)
+- 🏆 Generation 16 NNUE v4 Champion (#1 in 96-game 4-Way Championship: 0.835 +- 0.049 FFA, 65.6% H2H vs chaturaji-engine, +77 Elo over Gen 12)
+- 🧠 Dual-Head Policy+Value NNUE v4 (4x1408 king-bucketed -> 256+20 dense -> 128 -> val:64 with 10 tactical per-move PolicyNet features, 57.0% top-1 policy accuracy)
 - ⚡ Tuned FPU-PUCT MCTS (C=5.0, FPU=2.2), cross-move subtree reuse, and 2-player Claim-Win filter
-- 🎯 Full Chaturaji rules parity: double/triple check bonuses, threefold repetition +2 survivor bonus, dead-king splits
+- 🎯 Full Chaturaji rules parity: 50-move rule, repetition reset on double/triple check, check bonuses, threefold repetition +2 survivor bonus, dead-king splits
 - 🌐 Interactive Tournament & Game Viewer on GitHub Pages: https://foobork.github.io/flutteraji/tournaments/
 
 CLI Engine Usage:
   Open a terminal in this folder and run:
   - `chaturaji.exe validate`                                  (run perft & rules test suite)
   - `chaturaji.exe mcts`                                      (run MCTS search on start position)
-  - `chaturaji.exe probe --nnue nnue\\checkpoints\\gen12.nnue`  (evaluate value + PolicyNet v3 priors)
-  - `chaturaji.exe bench --nnue nnue\\checkpoints\\gen12.nnue`  (benchmark NNUE eval speed)
-  - `chaturaji.exe ffa --candidate nnue\\checkpoints\\gen12.nnue --baseline nnue\\checkpoints\\gen11.nnue --symmetric`
+  - `chaturaji.exe probe --nnue nnue\\checkpoints\\gen16.nnue`  (evaluate value + PolicyNet v4 priors)
+  - `chaturaji.exe bench --nnue nnue\\checkpoints\\gen16.nnue`  (benchmark NNUE eval speed)
+  - `chaturaji.exe ffa --candidate nnue\\checkpoints\\gen16.nnue --baseline nnue\\checkpoints\\gen13.nnue --symmetric`
 
 GitHub Repository:
   https://github.com/Foobork/flutteraji
